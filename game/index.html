@@ -180,6 +180,7 @@ body.cine #top,body.cine #hot,body.cine #side,body.cine #prompt,body.cine #use,b
 .bgi.kept{outline:2px solid #8FD18A;outline-offset:-2px}.bgi.kept::after{content:'';position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:#8FD18A}
 .bgf{color:var(--muted);font-size:12px;margin:6px 0}#bag.dlg,#chest.dlg{width:min(520px,94vw)}
 #map.dlg{width:min(800px,96vw)}#mapCv{width:100%;height:auto;border-radius:10px;display:block;margin:6px 0 10px;box-shadow:inset 0 0 0 2px rgba(80,50,20,.4)}
+button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 </style>
 </head>
 <body>
@@ -206,6 +207,7 @@ body.cine #top,body.cine #hot,body.cine #side,body.cine #prompt,body.cine #use,b
 <div id="winter"><div class="card"><h2 id="wtTitle"></h2><div id="wtBody"></div><button class="go" id="wtGo">Keep playing</button><button id="wtNew">Start over</button></div></div>
 <div id="shop" class="p dlg" role="dialog" aria-label="Seed shop"><h2>Seed shop</h2><p>Turnips are quick, parsnips pay more, cabbages pay most.</p><div id="shBody"></div><button class="close" id="shClose">Close</button></div>
 <div id="journal" class="p dlg" role="dialog" aria-label="Journal"><h2>Field journal</h2><div id="skills"></div><div id="jrBody"></div><button class="close" id="jrClose">Close</button></div>
+<div id="resetq" class="p dlg" role="dialog" aria-label="Start over?"><h2>Start over?</h2><p>This wipes your farm, money, friendships and story, and starts a new game on day 1. Your settings and controls stay as they are. It can’t be undone.</p><div class="row2"><button class="close" id="rqNo">Keep playing</button><button id="rqYes" class="danger">Start over</button></div></div>
 <div id="sleepq" class="p dlg" role="dialog" aria-label="Go to bed?"><h2>Go to bed?</h2><p id="sqTxt"></p><div class="row2"><button id="sqYes">Sleep</button><button class="close" id="sqNo">Not yet</button></div></div>
 <div id="fireside" class="p dlg" role="dialog" aria-label="By the fire"><h2 id="fsTitle">By the fire</h2><p id="fsSub"></p><div id="fsBody"></div><div class="row2"><button class="close" id="fsStay">Stay out a while</button><button id="fsCook">Cook a meal</button><button id="fsBed">Head to bed</button></div></div>
 <div id="lbT"></div><div id="lbB"></div><div id="cap"></div><button id="skip">Skip intro ▸</button>
@@ -217,7 +219,7 @@ body.cine #top,body.cine #hot,body.cine #side,body.cine #prompt,body.cine #use,b
 <div id="bag" class="p dlg" role="dialog" aria-label="Bag"><h2>Your bag</h2><div id="bgBody"></div><button class="close" id="bgClose">Close</button></div>
 <div id="chest" class="p dlg" role="dialog" aria-label="Storage chest"><h2>Storage chest</h2><p>Click something to move all of it across. The crate never sells what’s in the chest.</p><p class="shh">In your bag</p><div id="chBag" class="bgg"></div><p class="shh">In the chest</p><div id="chStore" class="bgg"></div><div class="row2"><button class="close" id="chClose">Close</button><button id="chAll">Store everything but meals</button></div></div>
 <div id="map" class="p dlg" role="dialog" aria-label="Map"><h2>The demesne</h2><p id="mapSub"></p><canvas id="mapCv" width="760" height="600"></canvas><button class="close" id="mapClose">Close</button></div>
-<div id="settings" class="p dlg" role="dialog" aria-label="Settings"><h2>Settings</h2><div id="fxList" hidden></div><h3>Volume</h3><div id="volList"></div><h3>Controls</h3><div id="keyList"></div><button id="keyReset">Reset keys</button><button id="tutSkip2">Skip the tutorial</button><button class="close" id="setClose">Close</button></div>
+<div id="settings" class="p dlg" role="dialog" aria-label="Settings"><h2>Settings</h2><div id="fxList" hidden></div><h3>Volume</h3><div id="volList"></div><h3>Controls</h3><div id="keyList"></div><button id="keyReset">Reset keys</button><button id="tutSkip2">Skip the tutorial</button><button id="resetBtn" class="danger">Start over from day 1</button><button class="close" id="setClose">Close</button></div>
 <div id="finale" class="p dlg" role="dialog" aria-label="The mill turns again"><h2>The mill turns again</h2><div id="fnBody"></div><button class="close" id="fnGo">Keep playing</button></div>
 <div id="toast"></div>
 <div id="fade"></div>
@@ -1312,9 +1314,9 @@ function pollPad(dt){const gs=navigator.getGamepads?navigator.getGamepads():[];l
  else if(CINE.on){if(press(0)||press(1)||press(9))skipCine();PAD.mx=PAD.mz=PAD.m=0}
  else if($('winter').style.display==='flex'){menu($('winter'));PAD.mx=PAD.mz=PAD.m=0}
  else if(S.boardOpen){if(press(1))closeBoard();else menu($('board'));PAD.mx=PAD.mz=PAD.m=0}
- else if(S.dlg){if(S.dlg==='talk'){if(press(0)||press(7))talkNext();else if(press(1))closeDlg()}else if(press(1)||(press(3)&&S.dlg!=='settings')||(press(9)&&S.dlg==='settings'))closeDlg();else menu($(S.dlg));PAD.mx=PAD.mz=PAD.m=0}
- else{if(press(0)||press(7))act();HOLD.pad=b(0)||b(7);if(press(5))cycleTool(1);if(press(4))cycleTool(-1);if(press(2)&&S.tool===2)cycleSeed();if(press(3))openDlg('journal');if(press(9))openDlg('settings')}
- PAD.ny=Math.abs(az)>.6;if(!PAD.con){PAD.con=true;if(running)toast('Controller on: left stick to move, Cross to use, L1 and R1 to switch tools, Triangle for the journal, Options for settings',5)}
+ else if(S.dlg){if(S.dlg==='talk'){if(press(0)||press(7))talkNext();else if(press(2)&&window.__padGift)window.__padGift();else if(press(1))closeDlg()}else if(S.dlg==='fish'){if(press(0)||press(7))fishPress();else if(press(1))fishEnd()}else if((S.dlg==='bag'&&press(6))||(S.dlg==='map'&&(press(17)||press(8))))closeDlg();else if(press(1)||(press(3)&&S.dlg!=='settings')||(press(9)&&S.dlg==='settings'))closeDlg();else menu($(S.dlg));PAD.mx=PAD.mz=PAD.m=0}
+ else{if(press(0)||press(7))act();HOLD.pad=b(0)||b(7);if(press(5))cycleTool(1);if(press(4))cycleTool(-1);if(press(2)&&S.tool===2)cycleSeed();if(press(3))openDlg('journal');if(press(9))openDlg('settings');if(press(6)&&window.__padBag)window.__padBag();if((press(17)||press(8))&&window.__padMap)window.__padMap();if(press(11)&&window.__padEat)window.__padEat()}
+ PAD.ny=Math.abs(az)>.6;if(!PAD.con){PAD.con=true;if(running)toast('Controller on: left stick to move, Cross to use, L1 and R1 to switch tools, L2 for the bag, touchpad for the map, R3 to eat, Triangle for the journal, Options for settings',6)}
  for(let i=0;i<gp.buttons.length;i++)PAD.btn[i]=b(i)}
 addEventListener('gamepadconnected',()=>{PAD.btn=[]});
 // ---------- golden hour, fireside evening, combo, collection shelf, weather, sleep confirm ----------
@@ -2422,7 +2424,18 @@ if(!window.process)addEventListener('keydown',e=>{const k=e.key.toLowerCase();if
   let got=false;if(!S.sword){S.sword=true;got=true;renderHot()}
   S.energy=Math.max(S.energy,60);SND('whoosh');toast(got?'Test: at the mine entrance, with the sword (key 7)':'Test: at the mine entrance',2.6);hud();canvas.focus()}}}
 
-window.__game={openMap,drawMap,fogReveal,FW,FH,
+
+// ===== p28: start over, and controller hooks for the newer screens =====
+$('resetBtn').onclick=()=>openDlg('resetq');$('rqNo').onclick=closeDlg;
+{const _sg=saveGame;saveGame=function(...a){if(window.__noSave)return false;return _sg.apply(this,a)}}
+$('rqYes').onclick=()=>{window.__noSave=true;try{localStorage.removeItem(SAVEK)}catch(e){}running=false;try{sessionStorage.setItem('demesne_fresh','1')}catch(e){}location.reload()};
+// after a reset, skip the title screen's Continue and go straight into a new game
+try{if(!window.process&&sessionStorage.getItem('demesne_fresh')){sessionStorage.removeItem('demesne_fresh');const tryGo=()=>{const go=$('go');if(go&&!go.disabled&&go.offsetParent!==null&&!running)go.click();else if(!running)setTimeout(tryGo,300)};setTimeout(tryGo,600)}}catch(e){}
+window.__padGift=()=>{const b=$('tkGift');if(b&&!b.disabled&&b.offsetParent!==null)(b.click?b.click():b.onclick&&b.onclick())};
+window.__padBag=()=>openBag();window.__padMap=()=>openMap();window.__padEat=()=>eatBest();
+
+window.__game={resetQ:()=>openDlg('resetq'),
+openMap,drawMap,fogReveal,FW,FH,
 newOrders:()=>newOrders(),ITEMS,
 openBag,renderBag,openChestDlg,moveItem,todaySpecials,SPECIALS,CHESTP,isKept,bagValue:()=>bagValue(),
 MFL,goFloor,foeHit,buildFloor,leaveDeepNow,useLadder,openChest,ROCKS,

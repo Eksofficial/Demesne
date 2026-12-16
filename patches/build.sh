@@ -16,4 +16,5 @@ python3 p14.py
 [ -f p25.py ] && python3 p25.py
 [ -f p26.py ] && python3 p26.py
 [ -f p27.py ] && python3 p27.py
+[ -f p28.py ] && python3 p28.py
 true
