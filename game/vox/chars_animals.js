@@ -144,54 +144,67 @@
   });
 
   // ------------------------------------------------------------------ DONKEY (target 14.5 tall)
+  // a tapering tube of blobs between two grid points: used for necks
+  function tube(v, p0, p1, r0, r1, col, seed, n) {
+    n = n || 6; for (let i = 0; i <= n; i++) { const t = i / n, r = lerp(r0, r1, t); v.blob(lerp(p0[0], p1[0], t), lerp(p0[1], p1[1], t), lerp(p0[2], p1[2], t), r, r * 1.05, r * 1.0, col, .12, seed + i); }
+  }
   VOX.reg('Donkey', () => {
-    const W = 13, H = 17, D = 26, cx = 6.5, zc = 11, LH = 5, R = quadRig(W, H, D, cx, zc);
-    R.B('Body', 'root', cx, 8, 11); R.B('Neck1', 'Body', cx, 9.5, 16.5); R.B('Neck2', 'Neck1', cx, 10.8, 18.2); R.B('Head', 'Neck2', cx, 11.5, 19);
-    R.B('EarL', 'Head', cx + 1.5, 14, 19.5); R.B('EarR', 'Head', cx - 1.5, 14, 19.5); R.B('Tail1', 'Body', cx, 10, 4.5); R.B('Tail2', 'Tail1', cx, 7, 4);
+    const W = 13, H = 25, D = 28, cx = 6.5, zc = 11, LH = 5, R = quadRig(W, H, D, cx, zc);
+    R.B('Body', 'root', cx, 8, 11); R.B('Neck1', 'Body', cx, 10, 16); R.B('Neck2', 'Neck1', cx, 13, 18); R.B('Head', 'Neck2', cx, 15.5, 19.5);
+    R.B('EarL', 'Head', cx + 1.5, 18, 19.5); R.B('EarR', 'Head', cx - 1.5, 18, 19.5); R.B('Tail1', 'Body', cx, 10, 4.5); R.B('Tail2', 'Tail1', cx, 7, 4);
     const legs = [['FrontUpperLegL', 8, 15.5], ['FrontUpperLegR', 5, 15.5], ['BackUpperLegL', 8, 6.5], ['BackUpperLegR', 5, 6.5]];
     for (const [n, gx, gz] of legs) R.B(n, 'root', gx, LH, gz);
     const GR = 0x8A8A90, LT = 0xC9C4B8, DK = 0x4A4A50;
     const coat = (x, y, z) => J(y < 7 && y > 4 ? mixc(GR, LT, .7) : GR, x, y, z, .1);
     R.P('Body', v => {
-      v.blob(cx, 8.3, 11, 3.5, 3.1, 7.3, (x, y, z) => (z > 14 && z < 16 && y > 9) || (y > 10.6 && abs(x - cx + .5) < 1) ? J(DK, x, y, z, .08) : coat(x, y, z), .2, 41);   // dark shoulder cross + back stripe
+      v.blob(cx, 8.3, 11, 3.5, 3.1, 7.3, (x, y, z) => (z > 14 && z < 16 && y > 9) || (y > 10.6 && abs(x - cx + .5) < 1) ? J(DK, x, y, z, .08) : coat(x, y, z), .2, 41);
+      v.blob(cx, 8.6, 15.5, 3.3, 3.2, 2.6, coat, .12, 44);                                                                                   // chest
     });
-    R.P('Neck1', v => { v.blob(cx, 10.3, 17, 2.3, 2.4, 2.6, (x, y, z) => J(y > 11 && abs(x - cx + .5) < 1 ? DK : GR, x, y, z, .1), .2, 42); });
-    R.P('Neck2', v => { v.blob(cx, 11.4, 18.8, 1.9, 1.9, 1.8, (x, y, z) => J(GR, x, y, z, .1), .1, 43); });
+    R.P('Neck1', v => { tube(v, [cx, 9.6, 15.5], [cx, 13.2, 18], 2.7, 2.2, (x, y, z) => J(y > 11.5 && abs(x - cx + .5) < 1 ? DK : GR, x, y, z, .1), 60, 5); });
+    R.P('Neck2', v => { tube(v, [cx, 13.4, 18], [cx, 15.8, 19.2], 2.1, 1.9, (x, y, z) => J(abs(x - cx + .5) < 1 && z < 19 ? DK : GR, x, y, z, .1), 70, 3); });
     R.P('Head', v => {
-      v.box(5, 10, 19, 8, 14, 22, (x, y, z) => J(GR, x, y, z, .08)); v.box(5, 9, 22, 8, 13, 25, (x, y, z) => J(LT, x, y, z, .06));
-      v.set(6, 9, 23, 0xD8A0A0); v.set(6, 12, 24, 0x2A2224); v.set(7, 12, 24, 0x2A2224); v.set(6, 11, 25, 0x2A2224);
-      for (const x of [4, 8]) { v.set(x, 12, 20, 0x141010); v.set(x, 12, 21, 0xFFFFFF); }
-      for (let x = 5; x < 8; x++) v.set(x, 14, 19, J(DK, x, 14, 17, .1));                                                                  // forelock
+      v.box(5, 14, 19, 8, 18, 23, (x, y, z) => J(GR, x, y, z, .08));                                             // skull
+      v.box(5, 12, 23, 8, 16, 26, (x, y, z) => J(LT, x, y, z, .06));                                             // long pale muzzle
+      v.box(5, 11, 25, 8, 14, 27, (x, y, z) => J(y < 13 ? DK : LT, x, y, z, .06));                              // nose and lips
+      v.set(6, 12, 27, 0x2A2224); v.set(5, 13, 26, 0x2A2224); v.set(7, 13, 26, 0x2A2224);                         // nostrils
+      for (const x of [4, 8]) { v.set(x, 16, 21, 0x141010); v.set(x, 16, 22, 0xFFFFFF); }                          // eyes
+      for (let z = 19; z < 22; z++) v.set(6, 18, z, J(DK, 6, 18, z, .1));                                        // forelock
     });
-    for (const [n, k] of [['EarL', 1], ['EarR', -1]]) R.P(n, v => { const x = Math.round(cx + k * 1.5 - .5); v.box(x, 14, 19, x + 1, 18, 20, (x2, y, z) => J(y > 16 ? DK : GR, x2, y, z, .1)); v.set(x, 15, 20, 0xD8B8B0); });
+    for (const [n, k] of [['EarL', 1], ['EarR', -1]]) R.P(n, v => { const x = Math.round(cx + k * 1.6 - .5); v.box(x, 18, 19, x + 1, 24, 21, (x2, y, z) => J(y > 22 ? DK : GR, x2, y, z, .1)); v.box(x, 19, 20, x + 1, 22, 21, (x2, y, z) => J(0xD8B8B0, x2, y, z, .06)); });
     R.P('Tail1', v => { v.box(6, 7, 3, 7, 11, 5, (x, y, z) => J(GR, x, y, z, .08)); }); R.P('Tail2', v => { v.box(6, 4, 3, 7, 8, 5, (x, y, z) => J(DK, x, y, z, .14)); });
     for (const [n, gx, gz] of legs) R.P(n, v => legGrid(v, gx, gz, LH, y => y > 2 ? GR : LT, 0x2E2A2A));
     return finish(R, { amp: .95, lh: LH, tail: .1, neck: [.6, .6] });
   });
 
-  // ------------------------------------------------------------------ HORSE (target 19.5 tall)
+  // ------------------------------------------------------------------ HORSE (a long arched neck, head carried down and forward)
   VOX.reg('Horse', () => {
-    const W = 13, H = 23, D = 32, cx = 6.5, zc = 13, LH = 8, R = quadRig(W, H, D, cx, zc);
-    R.B('Body', 'root', cx, 12, 13); R.B('Neck1', 'Body', cx, 14, 19.5); R.B('Neck2', 'Neck1', cx, 16.5, 21.5); R.B('Head', 'Neck2', cx, 18, 22.5);
-    R.B('EarL', 'Head', cx + 1.2, 20.5, 23); R.B('EarR', 'Head', cx - 1.2, 20.5, 23); R.B('Tail1', 'Body', cx, 14.5, 4.5); R.B('Tail2', 'Tail1', cx, 10, 3.5);
+    const W = 13, H = 31, D = 36, cx = 6.5, zc = 13, LH = 8, R = quadRig(W, H, D, cx, zc);
+    R.B('Body', 'root', cx, 12, 13); R.B('Neck1', 'Body', cx, 14, 18.5); R.B('Neck2', 'Neck1', cx, 19.5, 21.5); R.B('Head', 'Neck2', cx, 23.5, 23.5);
+    R.B('EarL', 'Head', cx + 1.2, 27.5, 23.5); R.B('EarR', 'Head', cx - 1.2, 27.5, 23.5); R.B('Tail1', 'Body', cx, 14.5, 4.5); R.B('Tail2', 'Tail1', cx, 10, 3.5);
     const legs = [['FrontUpperLegL', 8, 19], ['FrontUpperLegR', 5, 19], ['BackUpperLegL', 8, 7], ['BackUpperLegR', 5, 7]];
     for (const [n, gx, gz] of legs) R.B(n, 'root', gx, LH, gz);
     const CH = 0xA8582E, MN = 0x3A2418, WHT = 0xF2EEE6;
     const coat = (x, y, z) => J(CH, x, y, z, .1);
-    R.P('Body', v => { v.blob(cx, 12, 13, 3.6, 3.6, 7.8, (x, y, z) => y < 9.8 && z > 10 && z < 16 ? J(shadec(CH, .85), x, y, z, .08) : coat(x, y, z), .15, 51); v.blob(cx, 12.4, 7, 3.7, 3.6, 3.4, coat, .1, 52); });
-    R.P('Neck1', v => { v.blob(cx, 15.5, 20.2, 2.2, 3.6, 2.6, coat, .15, 53); for (let y = 15; y < 19; y++) v.set(6, y, 18, J(MN, 6, y, 18, .15)); });
-    R.P('Neck2', v => { v.blob(cx, 18, 22, 1.9, 2.5, 2.0, coat, .1, 54); for (let y = 17; y < 21; y++) v.set(6, y, 21, J(MN, 6, y, 21, .15)); });
-    R.P('Head', v => {
-      v.box(5, 18, 22, 8, 21, 26, (x, y, z) => J(CH, x, y, z, .08)); v.box(5, 16, 26, 8, 19, 29, (x, y, z) => J(shadec(CH, .9), x, y, z, .08));
-      v.box(6, 17, 22, 7, 21, 29, (x, y, z) => J(WHT, x, y, z, .04));                                                                      // blaze
-      v.set(5, 17, 29, 0x4A2A24); v.set(7, 17, 29, 0x4A2A24); v.set(6, 16, 28, 0xD8A0A0);
-      for (const x of [4, 8]) { v.set(x, 20, 24, 0x141010); v.set(x, 20, 25, 0xFFFFFF); }
-      for (let z = 21; z < 24; z++) v.set(6, 21, z, J(MN, 6, 21, z, .15)); v.set(5, 21, 22, J(MN, 5, 21, 22, .15)); v.set(7, 21, 22, J(MN, 7, 21, 22, .15)); // forelock
+    R.P('Body', v => {
+      v.blob(cx, 12, 13, 3.6, 3.6, 7.8, (x, y, z) => y < 9.8 && z > 10 && z < 16 ? J(shadec(CH, .85), x, y, z, .08) : coat(x, y, z), .15, 51);
+      v.blob(cx, 12.4, 7, 3.7, 3.6, 3.4, coat, .1, 52);                                                                                      // rump
+      v.blob(cx, 12.6, 18.2, 3.3, 3.7, 2.8, coat, .12, 55);                                                                                  // deep chest and withers
     });
-    for (const [n, k] of [['EarL', 1], ['EarR', -1]]) R.P(n, v => { const x = Math.round(cx + k * 1.2 - .5); v.box(x, 21, 22, x + 1, 23, 23, (x2, y, z) => J(CH, x2, y, z, .1)); v.set(x, 22, 23, 0xD8A890); });
+    R.P('Neck1', v => { tube(v, [cx, 14.5, 18.6], [cx, 20, 21.6], 3.0, 2.3, coat, 80, 6); for (let t = 0; t <= 6; t++) { const y = Math.round(lerp(15.5, 22, t / 6)), z = Math.round(lerp(17.2, 20.2, t / 6)); v.set(6, y, z, J(MN, 6, y, z, .15)); v.set(6, y + 1, z, J(MN, 6, y + 1, z, .15)); } });
+    R.P('Neck2', v => { tube(v, [cx, 20, 21.6], [cx, 24, 23.2], 2.2, 1.9, coat, 90, 4); for (let y = 21; y < 26; y++) v.set(6, y, 21, J(MN, 6, y, 21, .15)); });
+    R.P('Head', v => {
+      v.box(5, 22, 23, 8, 27, 27, (x, y, z) => J(CH, x, y, z, .08));                                              // skull
+      v.box(5, 19, 27, 8, 24, 30, (x, y, z) => J(shadec(CH, .93), x, y, z, .08));                                 // long face, sloping down
+      v.box(5, 17, 30, 8, 21, 32, (x, y, z) => J(shadec(CH, .85), x, y, z, .08));                                 // muzzle
+      v.box(6, 19, 27, 7, 25, 32, (x, y, z) => J(WHT, x, y, z, .04));                                             // blaze
+      v.set(5, 18, 32, 0x4A2A24); v.set(7, 18, 32, 0x4A2A24); v.set(6, 17, 31, 0xD8A0A0);
+      for (const x of [4, 8]) { v.set(x, 25, 25, 0x141010); v.set(x, 25, 26, 0xFFFFFF); }                         // eyes
+      for (let z = 23; z < 26; z++) v.set(6, 27, z, J(MN, 6, 27, z, .15)); v.set(5, 27, 24, J(MN, 5, 27, 24, .15)); v.set(7, 27, 24, J(MN, 7, 27, 24, .15)); // forelock
+    });
+    for (const [n, k] of [['EarL', 1], ['EarR', -1]]) R.P(n, v => { const x = Math.round(cx + k * 1.3 - .5); v.box(x, 27, 23, x + 1, 30, 24, (x2, y, z) => J(CH, x2, y, z, .1)); v.set(x, 28, 24, 0xD8A890); });
     R.P('Tail1', v => { v.box(6, 12, 3, 7, 15, 5, (x, y, z) => J(MN, x, y, z, .15)); v.box(5, 11, 3, 8, 12, 5, (x, y, z) => J(MN, x, y, z, .15)); });
     R.P('Tail2', v => { v.box(5, 6, 3, 8, 11, 5, (x, y, z) => J(MN, x, y, z, .18)); v.box(6, 4, 3, 7, 6, 4, (x, y, z) => J(MN, x, y, z, .18)); });
-    for (const [n, gx, gz] of legs) R.P(n, v => legGrid(v, gx, gz, LH, y => y < 3 ? (hash3(gx, gz, 4) > .3 ? WHT : CH) : CH, 0x2E2220));
+    for (const [n, gx, gz] of legs) R.P(n, v => legGrid(v, gx, gz, LH, y => y < 3 ? (hash3(gx, gz, 4) > .3 ? WHT : CH) : (y > 5 ? CH : shadec(CH, .92)), 0x2E2220, 2));
     return finish(R, { amp: 1.05, lh: LH, tail: .15, neck: [.5, .55], gamp: 1.05 });
   });
 })();
