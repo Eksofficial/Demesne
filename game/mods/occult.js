@@ -288,7 +288,7 @@ DEMESNE_MODS.push(function occultMod() {
     const now = performance.now(), dt = Math.min(.2, (now - last) / 1000); last = now; acc += dt;
     if (!running) return; const o = O();
     // Gran's pages unlock the book
-    const pg = S.story && S.story.pages; if (pg && Object.keys(pg).length && !o.pages) { o.pages = 1; o.fam = Math.max(o.fam, 0); banner('Gran’s grimoire', 'You can brew at the cauldron by the fire. G opens the book. V is Second Sight.'); o.lore += 1 }
+    const pg = S.story && S.story.pages; if (pg && Object.keys(pg).length && !o.pages) { o.pages = 1; o.fam = Math.max(o.fam, 0); toast('Gran’s book is yours now. G opens it.', 4); o.lore += 1 }
     if (pg && pg[2] && !o.fam) { o.fam = 1; toast('A black cat has taken to following you') }
     if (acc < .5) { catTick(dt); return }
     const step = acc; acc = 0; catTick(0);
