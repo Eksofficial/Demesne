@@ -771,7 +771,7 @@ function finishAct(A){const T=A.T;if(T.kind==='swing'){whiff(A);return}if(T.kind
  if(T.kind&&T.kind.startsWith('poi')){poiDone(T,P);return}
  if(T.kind==='tree'){const t=T.t;t.hp=Math.max(0,t.hp-comboHit(P)*axeDmg());t.shake=.45;SND('chop',P);const hp={x:t.x,y:t.y+.9,z:t.z};impact(t.g,hp,{punch:.1,shake:.16});hpShow(hp,t.hp,t.max||TREEHP);
   emit(hp,16,['#C89A6A','#E8C9A0','#8B5A3A','#F4DEC0'],{size:.15,up:4.2,spread:.4,sp:3.2,life:1.1});
-  emit({x:t.x,y:t.y+2.6,z:t.z},8,t.leaf,{size:.1,up:.8,g:2.2,spread:1.4,life:1.6,sp:1});gainXP('wood',2,{x:t.x,y:t.y,z:t.z});
+  emit({x:t.x,y:t.y+2.6,z:t.z},8,t.leaf||(t.kind==='pine'?LEAFPAL.Pine:LEAFPAL.Green),{size:.1,up:.8,g:2.2,spread:1.4,life:1.6,sp:1});gainXP('wood',2,{x:t.x,y:t.y,z:t.z});
   if(t.hp<=0){t.alive=false;t.landed=false;t.dir=player.rotation.y;SND('fall',P);camShake=.3;hitStop=.1;const n=3+Math.floor(rnd()*3)+(S.skill.wood.lv>=2?1:0);S.logs+=n;popText({x:t.x,y:t.y+.6,z:t.z},`Timber! +${n} logs`,'#FCEBD0',true);
    setTimeout(()=>fly('logs',{x:t.x,y:t.y,z:t.z},n),900);
    discover('logs');gainXP('wood',6);ev('chop');if(S.skill.wood.lv>=4&&rnd()<.2)setTimeout(()=>gotFind('heart',{x:t.x,y:t.y,z:t.z}),900);
@@ -959,7 +959,7 @@ const SND=(n,...a)=>AU&&AU.play(n,...a);
 
 const ring=$('ring');
 // ---------- core loop: items, crops, skills, forage, dig spots, journal, dailies, bridge, juice ----------
-const ITEMS={pumpkins:{n:['cabbage','cabbages'],p:40,c:'#8DB65A'},carrots:{n:['parsnip','parsnips'],p:28,c:'#E6D7A8'},turnips:{n:['turnip','turnips'],p:18,c:'#D9C6E6'},
+const ITEMS={pumpkins:{n:['cabbage','cabbages'],p:30,c:'#8DB65A'},carrots:{n:['parsnip','parsnips'],p:21,c:'#E6D7A8'},turnips:{n:['turnip','turnips'],p:14,c:'#D9C6E6'},
  goldens:{n:['golden cabbage','golden cabbages'],p:400,c:'#F6D24A'},logs:{n:['log','logs'],p:6,c:'#A8784C'},
  mushrooms:{n:['mushroom','mushrooms'],p:14,c:'#C8443A'},berries:{n:['basket of blackberries','baskets of blackberries'],p:10,c:'#6A2E66'},nuts:{n:['hazelnut','hazelnuts'],p:11,c:'#A87442'},
  stone:{n:['stone','stones'],p:5,c:'#A8A098'},copper:{n:['copper ore','copper ore'],p:22,c:'#D9824A'},gold:{n:['gold nugget','gold nuggets'],p:60,c:'#F6D24A'},
@@ -968,8 +968,8 @@ const PRICE=k=>Math.round(ITEMS[k].p*(S.skill&&S.skill.farm.lv>=5&&['pumpkins','
 const CROPS={turnip:{grow:1,item:'turnips',xp:4,name:'Turnip',col:'#D9C6E6'},carrot:{grow:2,item:'carrots',xp:6,name:'Parsnip',col:'#E6D7A8'},
  pumpkin:{grow:3,item:'pumpkins',xp:10,name:'Cabbage',col:'#8DB65A'},golden:{grow:4,item:'goldens',xp:40,name:'Golden cabbage',col:'#F6D24A'}};
 const SEEDSHOP=[['turnip',4,20,1],['carrot',4,32,2],['pumpkin',4,40,1]];
-Object.assign(ITEMS,{leeks:{n:['leek','leeks'],p:44,c:'#9CC46A'},kale:{n:['bunch of kale','bunches of kale'],p:32,c:'#4E7A5A'},garlic:{n:['garlic bulb','garlic bulbs'],p:58,c:'#EEE6D6'},
- onions:{n:['onion','onions'],p:28,c:'#D9A05A'},peas:{n:['basket of peas','baskets of peas'],p:46,c:'#7FC25A'},
+Object.assign(ITEMS,{leeks:{n:['leek','leeks'],p:33,c:'#9CC46A'},kale:{n:['bunch of kale','bunches of kale'],p:24,c:'#4E7A5A'},garlic:{n:['garlic bulb','garlic bulbs'],p:44,c:'#EEE6D6'},
+ onions:{n:['onion','onions'],p:21,c:'#D9A05A'},peas:{n:['basket of peas','baskets of peas'],p:35,c:'#7FC25A'},
  trout:{n:['brown trout','brown trout'],p:42,c:'#B89A6A'},perch:{n:['perch','perch'],p:30,c:'#9AB86A'},pike:{n:['pike','pike'],p:75,c:'#6E8A5A'},eel:{n:['eel','eels'],p:60,c:'#5A5A4A'},carp:{n:['golden carp','golden carp'],p:240,c:'#F2B84A'},
  stew:{n:['bowl of turnip stew','bowls of turnip stew'],p:72,c:'#C89A6A'},pie:{n:['blackberry pie','blackberry pies'],p:95,c:'#7A3A5A'},pottage:{n:['bowl of leek pottage','bowls of leek pottage'],p:120,c:'#A8C46A'},
  supper:{n:['fish supper','fish suppers'],p:135,c:'#E8C88A'},pasty:{n:['pea and onion pasty','pea and onion pasties'],p:150,c:'#D8A85A'}});
@@ -1211,7 +1211,7 @@ function overnight(forced){const need=coldNeed(S.day),burn=Math.min(S.wood,need)
  const md=marketDay(S.day);if(S.day===md){const missed=S.orders.filter(o=>!o.done).length;msg+=missed?` Market day passed with ${missed} order${missed>1?'s':''} unfilled.`:' Every order filled. Lovely week.';}
  S.day++;if(S.day>md||!S.orders.length)newOrders();
  choppable.forEach(t=>{if(t.alive||t.regrow===undefined||S.day<t.regrow)return;const k=S.day-t.regrow;const sc=Math.min(1,.4+.3*k);
-  if(t.stump){scene.remove(t.stump);t.stump=null}t.landed=false;t.lt=0;t.g.visible=true;t.g.rotation.set(0,0,0);t.fall=0;t.g.scale.setScalar(sc);t.growing=sc<1;t.r=.4;
+  if(t.stump){scene.remove(t.stump);t.stump=null}t.landed=false;t.lt=0;if(!t.g)return;t.g.visible=true;t.g.rotation.set(0,0,0);t.fall=0;t.g.scale.setScalar(sc);t.growing=sc<1;t.r=.4;
   if(sc>=1){t.alive=true;t.hp=TREEHP;t.regrow=undefined;t.r=.55}});
  nightWorld();return{energyPenalty:short*20,msg}}
 function winterCheck(){seasonCheck()}
@@ -1513,7 +1513,7 @@ const MILLG={roof:[]};
  for(const[x,z,n,s,ry]of[[-2.6,1.6,'mv_Bags',.5,.3],[-2.4,2.6,'mv_Barrel',.85,0],[-1.6,2.9,'mv_Crate',.8,.5]]){const o=model(n,s,{center:true});o.position.set(M.x+x,hgt(M.x+x,M.z+z),M.z+z);o.rotation.y=ry;scene.add(o);solids.push({x:M.x+x,z:M.z+z,r:.45})}}
 function refreshMill(){const st=S.mill||0;MILLG.roof.forEach(m=>m.visible=st>=4);MILLG.wheel.visible=st>=2;MILLG.foot.visible=st>=2;MILLG.gear.visible=st>=3;MILLG.broken.visible=st<2}
 S.mill=0;S.fr={};S.talkDay={};S.met={};refreshMill();
-const MSTAGE={1:{verb:'Build the new waterwheel',what:'The new waterwheel',c:{logs:30,stone:20}},2:{verb:'Fit the mill gears',what:'The gears',c:{copper:12,stone:10,coins:150}},3:{verb:'Thatch the mill roof',what:'The roof',c:{logs:25,coins:400}}};
+const MSTAGE={1:{verb:'Build the new waterwheel',what:'The new waterwheel',c:{logs:30,stone:20}},2:{verb:'Fit the mill gears',what:'The gears',c:{copper:12,stone:10,coins:250}},3:{verb:'Thatch the mill roof',what:'The roof',c:{logs:25,coins:650}}};
 const RNM={logs:['log','logs'],stone:['stone','stone'],copper:['copper ore','copper ore'],coins:['penny','pennies']};
 const costTxt=c=>Object.keys(c).map(k=>`${c[k]} ${RNM[k][c[k]===1?0:1]}`).join(' and ');
 const haveTxt=c=>Object.keys(c).map(k=>`${S[k]} ${RNM[k][1]}`).join(', ');
@@ -1978,7 +1978,7 @@ const CHARTER=[
  {id:'golden',s:2,t:'Grow a golden cabbage',by:END_DAY,ck:()=>!!S.goldGrown,rw:100},
  {id:'fair',s:2,t:'Enter a basket in the Spring Fair',by:END_DAY,ck:()=>!!S.fairIn,rw:0}];
 S.charter=S.charter||{};
-const TITHE={coins:250,logs:20,stone:10},BASKET={pumpkins:5,carrots:5,turnips:5};
+const TITHE={coins:400,logs:20,stone:10},BASKET={pumpkins:5,carrots:5,turnips:5};
 const chCost=c=>Object.keys(c).map(k=>`${c[k]} ${k==='coins'?'pennies':ITEMS[k]?ITEMS[k].n[c[k]>1?1:0]:k}`).join(', ');
 const chCan=c=>Object.keys(c).every(k=>(S[k]||0)>=c[k]);
 const chPay=c=>{for(const k in c)S[k]-=c[k]};

@@ -50,11 +50,23 @@ DEMESNE_MODS.push(function nourishMod() {
     const r = _ov(f);
     S.nour = Math.max(0, S.nour - 3);           // hunger comes back overnight
     const before = S.nour;
-    if (S.ateToday) { S.nour = Math.min(100, S.nour + 6); }   // a meal in the day pays for itself
-    S.ateToday = 0;
+    if (S.ateToday) { S.nour = Math.min(100, S.nour + 4); }   // a meal in the day pays for itself
+    S.ateToday = 0; S.nourGain = 0;
     return r;
   };
-  const wrapEat = name => { try { const o = eval(name); eval(name + '=function(){const r=o.apply(this,arguments);if(r!==false){S.nour=Math.min(100,S.nour+9);S.ateToday=1;if(S.nour>=30&&S.nour<40)toast("You feel a little stronger.")}return r}') } catch (e) { } };
+  const wrapEat = name => { try {
+    const o = eval(name);
+    const w = function () {
+      const r = o.apply(this, arguments);
+      if (r !== false && name === 'eatIt') {            // only eating feeds her; cooking alone does not, and a day can only fatten her so much
+        const g = Math.max(0, Math.min(6, 14 - (S.nourGain || 0))); S.nourGain = (S.nourGain || 0) + g;
+        S.nour = Math.min(100, S.nour + g); S.ateToday = 1;
+        if (S.nour >= 30 && S.nour < 40) toast('You feel a little stronger.');
+      }
+      return r;
+    };
+    eval(name + '=w');
+  } catch (e) { console.error('wrapEat', e) } };
   ['eatIt', 'cookIt'].forEach(wrapEat);
   window.__nourish = () => S.nour;
   // the title card and the diary should say so
