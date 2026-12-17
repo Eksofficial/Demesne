@@ -239,13 +239,14 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <script src="vox/props_build.js"></script>
 <script src="vox/props2.js"></script>
 <script src="vox/props3.js"></script>
+<script src="vox/props4.js"></script>
 <script src="vox/chars.js"></script>
 <script src="vox/chars_animals.js"></script>
 <script src="vox/chars_life.js"></script>
 <!-- Demesne Audio runtime (replaces the inline synth audio via mods/audio_bridge.js) -->
 <script src="audio/dau.js"></script>
 <script>window.DEMESNE_MODS=[]</script>
-<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script>
+<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script>
 <script src="mods/systems.js"></script>
 <script src="mods/villagers.js"></script>
 <script src="mods/ui.js"></script>
@@ -548,9 +549,10 @@ function realize(t){if(t.g)return;const w=t.inst,ims=INST[w.nm],parts=mparts(w.n
  solids.push({x:H.x,z:H.z,r:0,box:[H.x-3.1,H.x+3.7,H.z-1.7,H.z+2.95]});
  // a well, a cart and a few barrels and sacks about the yard
  const put=(n,h,x,z,ry,r)=>{const o=model(n,h,{center:true});o.position.set(x,hgt(x,z),z);o.rotation.y=ry;scene.add(o);if(r)solids.push({x,z,r});return o};
- put('mv_Well',2.2,H.x+5.6,H.z+1.2,-.4,.9);put('mv_Cart',1.5,H.x-5.2,H.z+4.4,.9,1.0);
+ put('mv_Well',2.2,H.x+5.6,H.z+1.2,-.4,.9);put('mv_Cart',1.15,H.x-5.2,H.z+4.4,.9,1.0);
  put('mv_Barrel',.85,BIN.x+1.25,BIN.z-.35,.3,.4);put('mv_Barrel',.85,BIN.x+1.6,BIN.z+.45,1.2,.4);put('mv_Bags',.5,BIN.x-1.1,BIN.z+.4,.4,.35);
- put('mv_Bench_1',.6,FIRE.x+2.1,FIRE.z+1.4,-.5,.5)}
+ put('mv_Bench_1',.6,FIRE.x+2.1,FIRE.z+1.4,-.5,.5);
+ for(const[lx,lz]of[[H.x+3.3,H.z+3.8],[FIRE.x-2.8,FIRE.z+1.2],[BIN.x+2.6,BIN.z+1.6]]){const o=model('vx_LampPost',2.2);o.position.set(lx,hgt(lx,lz),lz);scene.add(o);solids.push({x:lx,z:lz,r:.2})}}
 
 const smoke=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(G.ico,new THREE.MeshStandardMaterial({color:C('#EDE4EE'),transparent:true,opacity:.5,roughness:1,flatShading:true}));m.userData.t=i/6;scene.add(m);smoke.push(m)}
 
@@ -558,13 +560,13 @@ const smoke=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(G.ico,new THREE.MeshS
 const flames=[];
 {const y=hgt(FIRE.x,FIRE.z);{const bf=model('mv_Bonfire',.5,{center:true});bf.position.set(FIRE.x,y-.02,FIRE.z);bf.scale.set(1.45,1,1.45);scene.add(bf)}
  const fm=new THREE.MeshStandardMaterial({color:C('#FFB24A'),emissive:C('#FF8A1E'),emissiveIntensity:2.2,flatShading:true}),cm=new THREE.MeshStandardMaterial({color:C('#FFE7A0'),emissive:C('#FFD27A'),emissiveIntensity:2.6});
- [[0,0,.8,.32,fm],[.13,.05,.55,.2,fm],[-.12,-.06,.6,.2,fm],[0,0,.45,.16,cm]].forEach(([dx,dz,h,r,m2])=>{const f=mesh(G.cone,m2,FIRE.x+dx,y+.2+h/2,FIRE.z+dz,false);f.scale.set(r,h,r);f.userData.h=h;f.userData.y=y+.2;scene.add(f);flames.push(f)});
+ [[0,0,.8,.32,fm],[.13,.05,.55,.2,fm],[-.12,-.06,.6,.2,fm],[0,0,.45,.16,cm]].forEach(([dx,dz,h,r,m2])=>{const f=mesh((VOXP.gf||(VOXP.gf=VOXP.geo.flame(2,1))),m2,FIRE.x+dx,y+.2+h/2,FIRE.z+dz,false);f.scale.set(r,h,r);f.userData.h=h;f.userData.y=y+.2;scene.add(f);flames.push(f)});
  for(const[dx,dz,r]of[[-1.7,.2,1.4],[1.5,-.4,-1]]){const m=model('WoodLog',0,{s:.62,center:true});m.position.set(FIRE.x+dx,hgt(FIRE.x+dx,FIRE.z+dz),FIRE.z+dz);m.rotation.y=r+Math.PI/2;scene.add(m)}
  solids.push({x:FIRE.x,z:FIRE.z,r:.8});
  // shipping crate
  {const m=model('mv_Crate',1.05,{center:true});m.position.set(BIN.x,hgt(BIN.x,BIN.z),BIN.z);m.rotation.y=.15;scene.add(m);solids.push({x:BIN.x,z:BIN.z,r:.65})}
  // hay bales
- for(const[x,z,r]of[[HOUSE.x+4.6,HOUSE.z+3.6,.3],[HOUSE.x+5.6,HOUSE.z+4.6,1.2]]){const m=model('mv_Hay',1.05,{center:true});m.position.set(x,hgt(x,z),z);m.rotation.y=r;scene.add(m);solids.push({x,z,r:.6})}
+ for(const[x,z,r]of[[HOUSE.x+4.6,HOUSE.z+3.6,.3],[HOUSE.x+5.6,HOUSE.z+4.6,1.2]]){const m=model('mv_Hay',.75,{center:true});m.position.set(x,hgt(x,z),z);m.rotation.y=r;scene.add(m);solids.push({x,z,r:.6})}
  // plot fence: rails along the long sides, a gap in the top for the gate
  {const fb=mbox('fence_wood_straight'),fl=fb.max.z-fb.min.z,fs=.95/(fb.max.y-fb.min.y),seg=fl*fs,fy=hgt(PX0,PZ0);
   const run=(x0,x1,z)=>{const n=Math.max(1,Math.round((x1-x0)/seg)),k=(x1-x0)/n/seg;for(let i=0;i<n;i++){const o=model('fence_wood_straight',0,{s:fs,center:true});o.userData.inner.scale.z*=k;o.userData.inner.position.z*=k;o.rotation.y=Math.PI/2;o.position.set(x0+(i+.5)*(x1-x0)/n,fy-.03,z);scene.add(o)}solids.push({x:(x0+x1)/2,z,r:0,box:[x0-.05,x1+.05,z-.3,z+.3],fence:1})};
@@ -1100,8 +1102,7 @@ const protos={};{const capM=mat('#C8443A',{roughness:.5}),stemW=mat('#F2E6D2'),b
  const g1=new THREE.Group();for(const[x,z,s]of[[0,0,.34],[.2,.12,.24],[-.15,.17,.22]]){const m=model('cr_Mushroom_2',s,{center:true});m.position.set(x,0,z);m.rotation.y=x*9;g1.add(m)}protos.mushrooms=g1;
  const g2=model('BushBerries_1',.85,{center:true});protos.berries=g2;
  const g3=new THREE.Group();for(const[x,z]of[[0,0],[.12,.06],[-.1,.08],[.03,-.12],[.08,.15]]){const n=mesh(G.sph,nutM,x,.06,z);n.scale.set(.07,.08,.07);g3.add(n)}const lf=mesh(CROPLEAF,leafMat('#C8742E'),0,0,0,false);lf.scale.set(.9,.4,.9);g3.add(lf);protos.nuts=g3;
- const g4=new THREE.Group();const md=mesh(G.sph,tmat('dirt.jpg','#9a7a5e',{rep:.4}),0,0,0);md.scale.set(.42,.13,.42);g4.add(md);for(const[x,z]of[[.25,.2],[-.3,-.1],[.1,-.3]]){const p=mesh(G.ico0,mat('#B0A08A'),x,.06,z);p.scale.setScalar(.06);g4.add(p)}
- for(const a of[.6,2.4]){const w=mesh(G.cyl,mat('#D88A7A',{roughness:.5}),Math.cos(a)*.12,.14,Math.sin(a)*.12);w.scale.set(.025,.14,.025);w.rotation.z=.5;g4.add(w)}protos.dig=g4}
+ const g4=new THREE.Group();const md=model('vx_DigMound',0,{s:.8,center:true});g4.add(md);protos.dig=g4}
 const spots=[];
 function westOk(x,z){return x<riverX(z)-RW-1.2}
 function spotPlace(eastOk){for(let tr=0;tr<300;tr++){const x=R(-19*WK,eastOk?23*WK:15*WK),z=R(-21*WK,11*WK);if(!eastOk&&!westOk(x,z))continue;if(Math.abs(x-riverX(z))<RW+1.2)continue;
@@ -1129,7 +1130,7 @@ drawBridge();
 const onBridge=(x,z)=>S.bridge&&Math.abs(z-BZ)<.62&&x>BX0-.2&&x<BX1+.2;
 const groundY=(x,z)=>onBridge(x,z)?Math.max(hgt(x,z),DECK+.04):hgt(x,z);
 // a few ruined walls on the far bank
-{const wm=tmat('wall.jpg','#d8c8b0');let n=0;for(let tr=0;tr<300&&n<9;tr++){const x=R(14*WK,22*WK),z=R(-14*WK,4*WK);if(!free(x,z,1.1)||Math.abs(x-riverX(z))<RW+2)continue;const h=R(.6,1.8);const w=mesh(tbox(R(1,2),h,.4,1.2),wm,x,hgt(x,z)+h/2-.1,z);w.rotation.y=R(0,3);scene.add(w);solids.push({x,z,r:.8});taken.push([x,z,1]);n++}}
+{const wm=tmat('wall.jpg','#d8c8b0');let n=0;for(let tr=0;tr<300&&n<9;tr++){const x=R(14*WK,22*WK),z=R(-14*WK,4*WK);if(!free(x,z,1.1)||Math.abs(x-riverX(z))<RW+2)continue;const h=R(.6,1.8);const ww=R(1,2),w=model('vx_RuinWall',h,{center:true});w.userData.inner.scale.x*=ww/(1.67*h);w.position.set(x,hgt(x,z)-.1,z);w.rotation.y=R(0,3);scene.add(w);solids.push({x,z,r:.8});taken.push([x,z,1]);n++}}
 tiles.forEach(drawTile);renderSkills();
 $('shClose').onclick=closeDlg;$('jrClose').onclick=closeDlg;$('bJour').onclick=()=>S.dlg==='journal'?closeDlg():openDlg('journal');
 $('shBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=b.dataset.i;if(i===undefined)return;
@@ -1218,7 +1219,7 @@ const oreM={copper:mat('#E0834A',{roughness:.35,emissive:C('#7a2a08'),emissiveIn
 const RKD={stone:{hp:8,item:'stone',n:[1,2],col:['#B8B0A4','#8E867C','#D8D0C4','#6E665C'],xp:3,tint:'#B8B0A4'},copper:{hp:11,item:'copper',n:[1,2],col:['#E0834A','#B8B0A4','#8E867C','#FFB27A'],xp:6,tint:'#A39B8F'},gold:{hp:14,item:'gold',n:[1,2],col:['#F8D648','#B8B0A4','#FFF2A0','#8E867C'],xp:12,tint:'#958E86'}};
 const ROCKS=[];
 function makeRock(x,z,kind){const g=model(pick(['Rock_3','Rock_5']),kind==='stone'?R(.7,.95):R(.9,1.15),{center:true});g.userData.inner.rotation.y=R(0,6.28);
- if(kind!=='stone')for(let i=0;i<6;i++){const a=i*1.1+R(0,.5),rr=R(.22,.4);const cr=mesh(G.ico0,oreM[kind],Math.cos(a)*rr,R(.3,.7),Math.sin(a)*rr,false);cr.scale.set(.09,.18,.09).multiplyScalar(R(.8,1.4));cr.rotation.set(R(-.7,.7),R(0,3),R(-.7,.7));g.add(cr)}
+ if(kind!=='stone')for(let i=0;i<6;i++){const a=i*1.1+R(0,.5),rr=R(.22,.4);const cr=mesh((VOXP.gc||(VOXP.gc=VOXP.geo.crystal())),oreM[kind],Math.cos(a)*rr,R(.3,.7),Math.sin(a)*rr,false);cr.scale.set(.09,.18,.09).multiplyScalar(R(.8,1.4));cr.rotation.set(R(-.7,.7),R(0,3),R(-.7,.7));g.add(cr)}
  ownMats(g);g.traverse(c=>{if(c.isMesh&&c.material.color&&c.material!==oreM[kind])c.material.color.multiplyScalar(kind==='stone'?.72:.62)});g.position.set(x,hgt(x,z)-.05,z);scene.add(g);const h=RKD[kind].hp;const r={x,z,kind,g,hp:h,max:h,alive:true,r:.55};ROCKS.push(r);solids.push(r);return r}
 for(let i=0,tr=0;i<Math.round(26*DK)&&tr<1500;tr++){const p=placeFree(-20*WK,4*WK,-22.5*WK,12*WK,.95,80);if(!p||p.x>riverX(p.z)-RW-1.2||inClear(p.x,p.z)||Math.hypot(p.x-HOUSE.x,p.z-HOUSE.z)<9||Math.hypot(p.x-PX0-COLS/2,p.z-PZ0-ROWS/2)<7||inPen(p.x,p.z))continue;i++;makeRock(p.x,p.z,i%4===0?'copper':'stone')}
 for(const k of['stone','stone','stone','copper','copper','copper','copper','copper','gold','gold','gold','gold']){const p=placeFree(QUARRY.x0+1,25*WK,-23.2*WK,QUARRY.z1-.8,1.1);if(p)makeRock(p.x,p.z,k)}
@@ -1341,9 +1342,7 @@ $('fsStay').onclick=closeDlg;$('fsBed').onclick=()=>{closeDlg();SND('door',DOOR)
 // collection shelf by the cottage door
 var SHELF=null;const SHELFK=['stone','copper','gold','geode','heart','goldens','button','pipe','marble','arrow','shoe','penny','fossil','brooch','seed'];const SHELFP={x:DOOR.x-2.1,z:DOOR.z+.55};
 const shelfCount=()=>SHELFK.filter(k=>S.seen[k]).length;
-{const g=new THREE.Group(),wm=tmat('planks.jpg','#8a6a50'),pm=tmat('bark.jpg','#a88a70');for(const sx of[-.78,.78]){const p=mesh(tbox(.09,1.5,.09),pm,sx,.75,0);g.add(p)}
- for(let r=0;r<3;r++){const b=mesh(tbox(1.7,.06,.34),wm,0,.32+r*.46,0);g.add(b)}const top=mesh(tbox(1.8,.08,.38),wm,0,1.52,0);g.add(top);
- const sign=mesh(tbox(.6,.18,.04),mat('#E8D2A8'),0,1.68,.05,false);g.add(sign);g.position.set(SHELFP.x,hgt(SHELFP.x,SHELFP.z),SHELFP.z);g.rotation.y=0;scene.add(g);SHELF={g,sp:{}};solids.push({x:SHELFP.x,z:SHELFP.z,r:.65})}
+{const g=new THREE.Group();g.add(model('vx_Shelf',0,{s:1}));g.position.set(SHELFP.x,hgt(SHELFP.x,SHELFP.z),SHELFP.z);g.rotation.y=0;scene.add(g);SHELF={g,sp:{}};solids.push({x:SHELFP.x,z:SHELFP.z,r:.65})}
 window.shelfAdd=function(k,fresh){if(!SHELF||SHELF.sp[k]!==undefined)return;const i=SHELFK.indexOf(k);if(i<0||!PXI[k]){if(i>=0)SHELF.sp[k]=undefined;return}
  const tx=new THREE.TextureLoader().load(PXI[k]);tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.NearestFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,alphaTest:.5}));
  const col=i%5,row=2-Math.floor(i/5);s.position.set(-.6+col*.3,.32+row*.46+.16,.02);s.scale.setScalar(.3);SHELF.g.add(s);SHELF.sp[k]=s;
@@ -1514,15 +1513,14 @@ const MINEG={g:new THREE.Group(),flames:[]};scene.add(MINEG.g);
  // the tunnel mouth in the back cliff
  const tz=MINE.z-6.3*MS,ty=hgt(MINE.x,tz),wood=tmat('bark.jpg','#8A6A4E');
  const hole=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.6),new THREE.MeshBasicMaterial({color:0x0b0806}));hole.position.set(MINE.x,ty+1.3,tz-.1);G2.add(hole);
- [-1.3,1.3].forEach(dx=>{const o=mesh(G.box,wood,MINE.x+dx,ty+1.4,tz,true);o.scale.set(.32,2.9,.32);G2.add(o)});
- const lin=mesh(G.box,wood,MINE.x,ty+2.95,tz,true);lin.scale.set(3.3,.34,.4);G2.add(lin);
+ {const fr=model('vx_MineFrame',0,{s:1});fr.position.set(MINE.x,ty,tz);G2.add(fr)}
  // rails and a little cart
- const rail=tmat('planks.jpg','#7A5E44');for(let k=0;k<10;k++){const sl=mesh(G.box,rail,MINE.x,hgt(MINE.x,tz+1+k*.7)+.07,tz+1+k*.7,false);sl.scale.set(1.5,.08,.22);G2.add(sl)}
- {const c=model('mv_Cart',1.1,{center:true});c.position.set(MINE.x+3.6,hgt(MINE.x+3.6,MINE.z-3.9),MINE.z-3.9);c.rotation.y=.4;G2.add(c);solids.push({x:MINE.x+3.6,z:MINE.z-3.9,r:.9})}
+ for(let k=0;k<10;k++){const sl=model('vx_Sleeper',0,{s:1});sl.position.set(MINE.x,hgt(MINE.x,tz+1+k*.7),tz+1+k*.7);G2.add(sl)}
+ {const c=model('mv_Cart',.9,{center:true});c.position.set(MINE.x+3.6,hgt(MINE.x+3.6,MINE.z-3.9),MINE.z-3.9);c.rotation.y=.4;G2.add(c);solids.push({x:MINE.x+3.6,z:MINE.z-3.9,r:.9})}
  // torches on posts
  const fM=new THREE.MeshBasicMaterial({color:0xffb050});
- for(const[dx,dz]of[[-2.2,-5.2],[2.2,-5.2],[-6.6,.4],[5.8,2.2],[-9,-5],[9,-4.4],[-8,6.4],[7,7.4],[0,8.6]]){const x=MINE.x+dx*MS,z=MINE.z+dz*MS,y=hgt(x,z);const p=mesh(G.box,wood,x,y+.8,z,true);p.scale.set(.14,1.6,.14);G2.add(p);
-  const f=mesh(G.ico0,fM,x,y+1.75,z,false);f.scale.set(.13,.22,.13);G2.add(f);MINEG.flames.push(f)}
+ for(const[dx,dz]of[[-2.2,-5.2],[2.2,-5.2],[-6.6,.4],[5.8,2.2],[-9,-5],[9,-4.4],[-8,6.4],[7,7.4],[0,8.6]]){const x=MINE.x+dx*MS,z=MINE.z+dz*MS,y=hgt(x,z);const p=model('vx_TorchPost',0,{s:1});p.position.set(x,y,z);G2.add(p);
+  const f=mesh((VOXP.gf2||(VOXP.gf2=VOXP.geo.flame(2,2))),fM,x,y+1.75,z,false);f.scale.set(.13,.22,.13);G2.add(f);MINEG.flames.push(f)}
  MINEG.light=new THREE.PointLight(C('#FF9A48'),0,28,2);MINEG.light.position.set(MINE.x,y0+2.4,MINE.z-1.5);scene.add(MINEG.light);
  // ore worth fighting for
  for(const[k,dx,dz]of[['gold',-3.6,-3.6],['gold',4.4,-3.4],['gold',-1,-.6],['copper',-5.6,-1.2],['copper',6,0],['copper',1.8,2.4],['stone',-3.4,3],['gold',-8,-4.6],['gold',9,3],['copper',-9,2.4],['copper',3.4,6.6],['copper',-4.4,6],['stone',7.4,-1.6],['stone',-1.4,8.2],['stone',-10.4,-1.4],['gold',0.6,-6.6]])makeRock(MINE.x+dx*MS*.82,MINE.z+dz*MS*.82,k)}
@@ -1715,11 +1713,9 @@ const pGlow=(c,i=1.2)=>new THREE.MeshStandardMaterial({color:C(c),emissive:C(c),
 // 1) the old standing stone, north-west woods
 const STN={g:new THREE.Group(),spiral:null,strip:null,stripM:null};
 {const y=PY(POI.stone.x,POI.stone.z),g=STN.g;g.position.set(POI.stone.x,y,POI.stone.z);g.rotation.y=.35;scene.add(g);
- const st=mesh(GL.rock,stoneM,0,1.35,0);st.scale.set(.95,2.9,.7);st.rotation.y=.2;g.add(st);
- const cap=mesh(GL.rock,stoneM,.05,2.75,0);cap.scale.set(.7,.5,.55);g.add(cap);
- for(const[a,r,s]of[[.6,1.1,.45],[2.4,1.2,.35],[4.1,1.0,.3]]){const b=mesh(GL.rock,darkStoneM,Math.cos(a)*r,.12,Math.sin(a)*r);b.scale.set(s,s*.6,s);g.add(b)}
- const sp=new THREE.Mesh(new THREE.TorusGeometry(.2,.035,6,20,Math.PI*3.2),pGlow('#9FD0FF',.5));sp.position.set(0,1.75,.37);g.add(sp);STN.spiral=sp;
- const sp2=new THREE.Mesh(new THREE.TorusGeometry(.11,.03,6,16,Math.PI*2.4),pGlow('#9FD0FF',.5));sp2.position.set(0,1.75,.38);g.add(sp2);
+ g.add(model('vx_StandingStone',0,{s:1}));
+ const sp=new THREE.Mesh(VOXP.geo.spiral(.2,1.6),pGlow('#9FD0FF',.5));sp.position.set(0,1.75,.37);g.add(sp);STN.spiral=sp;
+ const sp2=new THREE.Mesh(VOXP.geo.spiral(.11,1.2),pGlow('#9FD0FF',.5));sp2.position.set(0,1.75,.38);g.add(sp2);
  solids.push({x:POI.stone.x,z:POI.stone.z,r:.75});
  // the evening shadow: a strip that follows the ground from the stone to the buried spot
  const N=14,pos=new Float32Array((N+1)*2*3),idx=[];const a={x:POI.stone.x,z:POI.stone.z},b=POI.dig;const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz),nx=-dz/L,nz=dx/L;
@@ -1729,22 +1725,17 @@ const STN={g:new THREE.Group(),spiral:null,strip:null,stripM:null};
 // 2) the wayside shrine, south-west woods
 const SHR={g:new THREE.Group(),flame:null,gift:null,glint:null};
 {const y=PY(POI.shrine.x,POI.shrine.z),g=SHR.g;g.position.set(POI.shrine.x,y,POI.shrine.z);g.rotation.y=1.15;g.scale.setScalar(1.3);scene.add(g);
- g.add(mesh(tbox(1.0,.55,.8),stoneM,0,.27,0));g.add(mesh(tbox(.9,1.2,.16),stoneM,0,1.15,-.3));
- for(const sx of[-.42,.42])g.add(mesh(tbox(.14,1.2,.6),stoneM,sx,1.15,-.05));
- for(const sx of[-1,1]){const r=mesh(tbox(.66,.08,.8),woodM2,sx*.28,1.92,-.05);r.rotation.z=-sx*.55;g.add(r)}
- const cs=mesh(G.cyl,mat('#F2E8D0'),.15,.72,-.05);cs.scale.set(.05,.3,.05);g.add(cs);
- const fl=mesh(G.cone,pGlow('#FFB24A',2.4),.15,.93,-.05,false);fl.scale.set(.045,.12,.045);g.add(fl);SHR.flame=fl;
- const gift=new THREE.Group();gift.visible=false;g.add(gift);SHR.gift=gift;{const c=mesh(G.sph,mat('#A9CB78'),-.15,.66,-.02);c.scale.setScalar(.13);gift.add(c)}
- const gl=mesh(new THREE.TorusGeometry(.07,.02,6,14),pGlow('#E8EEF6',1.4),-.15,.7,.05,false);gl.visible=false;g.add(gl);SHR.glint=gl;
+ g.add(model('vx_Shrine',0,{s:1}));
+ const fl=mesh((VOXP.gf||(VOXP.gf=VOXP.geo.flame(2,1))),pGlow('#FFB24A',2.4),.15,.93,-.05,false);fl.scale.set(.045,.12,.045);g.add(fl);SHR.flame=fl;
+ const gift=new THREE.Group();gift.visible=false;g.add(gift);SHR.gift=gift;{const c=model('cr_Pumpkin_4',.26,{center:true});c.position.set(-.15,.55,-.02);gift.add(c)}
+ const gl=mesh(VOXP.geo.ring(.07,.02),pGlow('#E8EEF6',1.4),-.15,.7,.05,false);gl.visible=false;g.add(gl);SHR.glint=gl;
  solids.push({x:POI.shrine.x,z:POI.shrine.z,r:.7})}
 // 4) the door in the hill, west of the mill
 const BRW={g:new THREE.Group(),slab:null,sock:{},ravens:[],open:0,sink:0};
 {const y=PY(POI.door.x,POI.door.z),g=BRW.g;g.position.set(POI.door.x,y,POI.door.z);scene.add(g);
- const mound=mesh(G.sph,tmat('grass.jpg','#A8C068',{rep:2}),0,-.35,-1.8);mound.scale.set(3.2,2.2,2.3);g.add(mound);
- for(const sx of[-1,1])g.add(mesh(tbox(.6,2.4,.7),stoneM,sx*1.05,1.1,0));g.add(mesh(tbox(2.9,.55,.8),stoneM,0,2.5,0));
- g.add(mesh(tbox(1.5,2.0,.3),mat('#140E0A'),0,1.0,-.2,false));
- const slab=mesh(tbox(1.5,2.0,.25),tmat('stone.jpg','#C2B8A6'),0,1.0,.24);g.add(slab);BRW.slab=slab;
- [['sun',-.42],['ring',0],['seal',.42]].forEach(([k,x])=>{const s=mesh(G.cyl,mat('#2A2420'),x,1.35,.13,false);s.rotation.x=Math.PI/2;s.scale.set(.16,.05,.16);slab.add(s);s.position.y=.35;BRW.sock[k]=s});
+ g.add(model('vx_BarrowFrame',0,{s:1}));
+ const slab=new THREE.Group();{const sm=model('vx_BarrowSlab',2.0,{center:true});sm.position.y=-1.0;slab.add(sm)}slab.position.set(0,1.0,.24);g.add(slab);BRW.slab=slab;
+ [['sun',-.42],['ring',0],['seal',.42]].forEach(([k,x])=>{const s=mesh((VOXP.gd||(VOXP.gd=VOXP.geo.disc())),mat('#2A2420'),x,1.35,.13,false);s.rotation.x=Math.PI/2;s.scale.set(.16,.05,.16);slab.add(s);s.position.y=.35;BRW.sock[k]=s});
  for(let i=0;i<3;i++){const r=new THREE.Group(),bm=mat('#1E1A22');const body=mesh(G.sph,bm,0,0,0,false);body.scale.set(.09,.07,.2);r.add(body);
   const wl=[];for(const sx of[-1,1]){const w=mesh(G.box,bm,sx*.2,0,0,false);w.scale.set(.36,.015,.14);r.add(w);wl.push(w)}r.userData={wl,ph:i*2.1,rad:2.6+i*.8,h:3.8+i*.6,sp:.45+i*.08};scene.add(r);BRW.ravens.push(r)}
  solids.push({x:POI.door.x,z:POI.door.z,r:0,box:[POI.door.x-1.5,POI.door.x+1.5,POI.door.z-1,POI.door.z+.5]})}
@@ -2189,8 +2180,7 @@ if(S.mineDeep===undefined)S.mineDeep=1;if(S.deepChest===undefined)S.deepChest=0;
 const MFL={f:1,rocks:[],foes:[],deco:new THREE.Group(),down:null,up:null,chest:null,last:null};scene.add(MFL.deco);
 const MR1=ROCKS.filter(r=>inMine(r.x,r.z,1));
 const LADP={x:MINE.x+6.9,z:MINE.z+3.9},ARRP={x:MINE.x-8.4,z:MINE.z+.3},UPP={x:MINE.x-9.9,z:MINE.z+2.1};
-function ladderMesh(){const g=new THREE.Group(),wm=mat('#7A5A3A'),hm=mat('#120C0A',{roughness:1});const hole=mesh(new THREE.CircleGeometry(.75,20),hm,0,.03,0,false);hole.rotation.x=-Math.PI/2;g.add(hole);
- for(const sx of[-.28,.28]){const r=mesh(tbox(.07,1.9,.07),wm,sx,.55,0);r.rotation.x=-.25;g.add(r)}for(let i=0;i<5;i++){const y=-.25+i*.36;const r=mesh(tbox(.6,.05,.05),wm,0,y,-y*.25+.06);g.add(r)}return g}
+function ladderMesh(){const g=new THREE.Group();g.add(model('vx_Ladder',0,{s:1}));return g}
 MFL.down=ladderMesh();MFL.down.visible=false;scene.add(MFL.down);MFL.up=ladderMesh();MFL.up.visible=false;scene.add(MFL.up);
 const torch=new THREE.PointLight(C('#FFB070'),0,11,1.6);scene.add(torch);
 const deepEl=document.createElement('div');deepEl.id='deepfx';document.body.appendChild(deepEl);
@@ -2298,8 +2288,7 @@ if(!window.process)addEventListener('keydown',e=>{const k=e.key.toLowerCase();if
 {const _bv=bagValue;bagValue=function(){let v=0;for(const k in ITEMS)if(!isKept(k))v+=(S[k]||0)*PRICE(k);for(const k in S.finds)v+=S.finds[k]*FINDS[k].p;return v}}
 // ---- the storage chest by the cottage door ----
 const CHESTP={x:DOOR.x+1.8,z:DOOR.z+.35};
-{const g=new THREE.Group(),wm=tmat('planks.jpg','#8a6a50'),im=mat('#4A4038',{metalness:.5,roughness:.5});g.add(mesh(tbox(1,.5,.62),wm,0,.25,0));const lid=mesh(tbox(1.04,.14,.66),wm,0,.57,0);g.add(lid);
- for(const sx of[-.36,.36]){g.add(mesh(tbox(.07,.66,.68),im,sx,.33,0))}const lk=mesh(tbox(.12,.14,.04),im,0,.44,.33);g.add(lk);g.position.set(CHESTP.x,hgt(CHESTP.x,CHESTP.z),CHESTP.z);g.rotation.y=-.2;scene.add(g);solids.push({x:CHESTP.x,z:CHESTP.z,r:.55})}
+{const g=new THREE.Group();g.add(model('vx_Chest',0,{s:1}));g.position.set(CHESTP.x,hgt(CHESTP.x,CHESTP.z),CHESTP.z);g.rotation.y=-.2;scene.add(g);solids.push({x:CHESTP.x,z:CHESTP.z,r:.55})}
 EXTRA_T.push((R_,d2)=>{if(d2(CHESTP)<2.2)R_({kind:'chest',at:CHESTP,label:'Open the storage chest',tool:4})});
 function renderChest(){const bag=Object.keys(ITEMS).filter(k=>S[k]>0),st=Object.keys(S.store).filter(k=>ITEMS[k]&&S.store[k]>0);
  $('chBag').innerHTML=bag.length?bag.map(k=>cell(k,S[k],{sub:'Store'})).join(''):'<p class="bgf">Empty</p>';

@@ -303,8 +303,8 @@
       if (staff) S('staff', { pz: s * 1.5 });
       if (hasSkirt) S('skirt', { rx: -.18 + abs(sin(ph)) * .12 });
     });
-    AD('1H_Melee_Attack_Chop', 1.07, (u, S) => { baseIdle(S, 0, 0); strike(S, u, { t1: .38, t2: .55, t3: .72, up: -2.7, rzUp: -.15, rzHit: -.05, hit: -1.15, fol: -.95, wUp: 1.7, wHit: 2.8, wFol: 2.6, twist: .1 }); });
-    AD('2H_Melee_Attack_Chop', 1.63, (u, S) => { baseIdle(S, 0, 0); strike(S, u, { t1: .42, t2: .58, t3: .74, up: -2.9, rzUp: -.1, rzHit: -.05, hit: -1.0, fol: -.85, wUp: 1.9, wHit: 2.9, wFol: 2.7, l: [-2.4, -1.05], body: 1.4 }); S('armL', { rz: .05 }); });
+    AD('1H_Melee_Attack_Chop', 1.07, (u, S) => { baseIdle(S, 0, 0); strike(S, u, { t1: .38, t2: .55, t3: .72, up: -2.7, rzUp: -.15, rzHit: -.05, hit: -1.3, fol: -1.25, wUp: 1.7, wHit: 2.5, wFol: 2.45, twist: .1, body: .6 }); });
+    AD('2H_Melee_Attack_Chop', 1.63, (u, S) => { baseIdle(S, 0, 0); strike(S, u, { t1: .42, t2: .58, t3: .74, up: -2.9, rzUp: -.1, rzHit: -.05, hit: -1.2, fol: -1.15, wUp: 1.9, wHit: 2.6, wFol: 2.5, l: [-2.4, -1.05], body: 1.4 }); S('armL', { rz: .05 }); });
     AD('1H_Melee_Attack_Slice_Diagonal', 1.0, (u, S) => { baseIdle(S, 0, 0); strike(S, u, { t1: .35, t2: .5, t3: .7, up: -2.4, rzUp: -.7, rzHit: .5, hit: -1.2, fol: -1.0, wUp: 1.5, wHit: 2.8, wFol: 2.6, twist: -.5 }); });
     AD('1H_Melee_Attack_Slice_Horizontal', 1.07, (u, S) => {
       baseIdle(S, 0, 0); const wu = es(u, 0, .36), hd = es(u, .36, .52), st = es(u, .52, .7), fo = es(u, .7, 1);

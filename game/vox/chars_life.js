@@ -38,7 +38,7 @@
     for (let i = 0; i < 6; i++) v.set(3, 2 + i, 8 + Math.min(i, 5) + 0, 0);
     v.line(3, 2, 8, 3, 6, 11, 0x8AA8B2); v.line(3, 3, 8, 3, 7, 11, 0x8AA8B2); v.box(2, 6, 11, 5, 8, 12, 0x6C8892); v.set(3, 7, 12, 0x4F6A74);   // spout + rose
     for (const [y, z] of [[7, 3], [8, 3], [9, 3], [9, 4], [9, 5], [8, 6], [7, 6]]) v.set(3, y, z, J(0x6C8892, 3, y, z, .1));        // handle arc
-    const g = obj(v, 1, { ox: 3.5, oy: 9, oz: 4.5 }); g.name = 'Can'; return g;
+    const g = obj(v, 1, { ox: 3.5, oy: 5.5, oz: 4.5 }); g.name = 'Can'; return g;
   });
   VOX.reg('Pick', () => {
     const v = new Vox(3, 14, 15);

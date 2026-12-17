@@ -22,8 +22,8 @@ const sun=new THREE.DirectionalLight(0xffe0b0,1.1);sun.position.set(6,8,5);sun.c
 Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshLambertMaterial({color:0x6f8a3c}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const mixers=[];let x=0;const sp=+(qs.get('sp')||2.4);
-for(const spec of names){const [n,sc,st]=spec.split('@');const f=VOXGEN[n];if(!f){document.getElementById('i').textContent='unknown '+n+' have '+Object.keys(VOXGEN);continue}
- const r=f();const g=THREE.SkeletonUtils.clone(r.scene);g.position.x=x;g.rotation.y=(+(qs.get('ry')||0))*Math.PI/180;scene.add(g);x+=sp;
+for(const spec of names){const [n,sc,st]=spec.split('@');const f=n.startsWith('L:')?(()=>({scene:(()=>{const r=VOXLIFE[n.slice(2)](n==='L:duck'?1:n==='L:bird'?'#7A5A44':undefined,'#D8704A');return r.shell?(r.shell.add(r.legs),r.legs.visible=true,r.shell):r})(),anims:[]})):VOXGEN[n];if(!f){document.getElementById('i').textContent='unknown '+n+' have '+Object.keys(VOXGEN);continue}
+ const r=f();const g=r.anims.length?THREE.SkeletonUtils.clone(r.scene):r.scene;g.position.x=x;g.rotation.y=(+(qs.get('ry')||0))*Math.PI/180;scene.add(g);x+=sp;
  const mx=new THREE.AnimationMixer(g);if(st!==undefined)qs.set('freeze',1);const cn=sc||qs.get('clip')||'Idle';const tt=st!==undefined?st:qs.get('t');const clip=r.anims.find(a=>a.name===cn);
  if(clip){const a=mx.clipAction(clip);a.play();if(tt!==null){a.paused=true;a.time=+tt*clip.duration;mx.update(0)}}
  if(qs.get('tool')&&n!=='Goblin'){let hand=null;g.traverse(c=>{if(c.name==='handslotr')hand=c});const T=VOXGEN[qs.get('tool')]();hand&&hand.add(T.scene.children[0]?T.scene:T.scene)}

@@ -42,3 +42,11 @@ DEMESNE_MODS.push(function uiMod() {
     if (h) b.insertAdjacentHTML('beforeend', h);
   };
 });
+// the audio studio lives beside the game; make it reachable from the title card
+DEMESNE_MODS.push(function studioLink() {
+  const c = document.querySelector('#start .card'); if (!c) return;
+  const a = document.createElement('a');
+  a.href = 'audio/studio.html'; a.target = '_blank'; a.textContent = 'Open the audio studio (sound design tools)';
+  a.style.cssText = 'display:block;margin-top:10px;font-size:12px;opacity:.7;color:inherit;text-decoration:underline';
+  c.appendChild(a);
+});

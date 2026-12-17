@@ -128,7 +128,7 @@ function bark(x, y, z, base) {
 // leafMode: 'G' -> class1 'Green'; 'O' -> 'Orange' (+ some 'Yellow' blobs); fams as FAMS indices
 function oak(seed, P) {
   P = P || {};
-  const Q = P.Q || .74, q = n => n * Q;
+  const Q = P.Q || .62, q = n => n * Q;
   const R = mulberry(seed * 977 + 13), v = new Vox(36, 44, 36), cx = 18, cz = 18;
   const th = Math.round(q((P.th || 15) + (R() * 4 | 0))), wob = R() * TAU, thick = P.thick || 1;
   const tp = y => [cx + Math.sin(y * .2 + wob) * 1.1, cz + Math.cos(y * .18 + wob) * 1.1];
@@ -183,7 +183,7 @@ for (let i = 0; i < 4; i++) reg('CommonTree_Autumn_' + (i + 1), () => oak(i + 11
 
 function pine(seed, P) {
   P = P || {};
-  const Q = P.Q || .64, R = mulberry(seed * 131 + 7), v = new Vox(30, 52, 30), cx = 15, cz = 15;
+  const Q = P.Q || .56, R = mulberry(seed * 131 + 7), v = new Vox(30, 52, 30), cx = 15, cz = 15;
   const cls = 1, top = Math.round(Q * (60 + (R() * 3 | 0)));
   const nB = P.nb || (5 + (R() * 3 | 0)), ph = R() * TAU;
   v.cyl(cx, cz, 2.2, 0, 3, (x, y, z) => bark(x, y, z, 0x4A362A));
