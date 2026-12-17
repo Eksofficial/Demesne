@@ -246,7 +246,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <!-- Demesne Audio runtime (replaces the inline synth audio via mods/audio_bridge.js) -->
 <script src="audio/dau.js"></script>
 <script>window.DEMESNE_MODS=[]</script>
-<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script><script src="mods/tutorial.js"></script><script src="mods/icons.js"></script><script src="mods/winter.js"></script>
+<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script><script src="mods/tutorial.js"></script><script src="mods/icons.js"></script><script src="mods/winter.js"></script><script src="mods/inventory.js"></script>
 <script src="mods/systems.js"></script>
 <script src="mods/villagers.js"></script>
 <script src="mods/ui.js"></script>
@@ -720,7 +720,6 @@ function targetInfo(){const C=[];const R_=x=>{C.push(x)};const p=player.position
  {const n=near(choppable,4);if(n&&ahead(n[0],n[1],1.4))R_({kind:'tree',t:n[0],label:'Chop the tree',tool:0,cost:S.skill.wood.lv>=3?1:2})}
  {const n=near(ROCKS,3.4);if(n&&ahead(n[0],n[1],1.7)){const r=n[0];R_({kind:'rock',r,label:r.kind==='stone'?'Mine the rock':`Mine the ${r.kind} ore`,tool:5,cost:S.skill.mine.lv>=3?1:2})}}
  {const n=near(BRAMBLES,3.6);if(n)R_(S.sword?{kind:'bramble',b:n[0],label:'Hack through the brambles',tool:6,cost:1}:{label:'Thick brambles. Something sharp would cut through',none:true})}
- if(S.sword){const n=near(TUFTS,2.8);if(n)R_({kind:'grass',u:n[0],label:'Cut the tall grass',tool:6,cost:0})}
  {const n=near(sheep,3.6,a=>a.position);if(n){const a=n[0],u=a.userData;R_({kind:'pet',a,label:u.gift?`${u.name} has something for you`:u.petToday?`Pet ${u.name} again`:`Pet ${u.name}`,tool:4})}}
  if(d2(BIN)<3.6){const v=bagValue();R_({kind:'bin',label:v?`Shipping crate: sell your bag for ${v} pennies`:'Shipping crate: buy seeds and tools',tool:4})}
  if(d2(BOARD)<4.4)R_({kind:'board',label:'Read the order board',tool:4});
@@ -733,7 +732,7 @@ function targetInfo(){const C=[];const R_=x=>{C.push(x)};const p=player.position
  // like Luma Island: the tool in your hand decides what you do; hands and interactions work with anything
  const fits=c=>!c.none&&c.tool===S.tool,free=c=>!c.none&&(c.tool===undefined||c.tool===4);
  const T=C.find(fits)||C.find(free)||C.find(c=>!c.none)||C[0];
- if(!T.none&&T.tool!==undefined&&T.tool!==4&&T.tool!==S.tool){T.wrong=true;T.need=T.tool;T.label=`${T.label} · needs the ${TOOLN[T.tool]} (${T.tool+1})`}
+ if(!T.none&&T.tool!==undefined&&T.tool!==4&&T.tool!==S.tool){T.wrong=true;T.need=T.tool}
  return T}
 const sel=new THREE.Mesh(new THREE.PlaneGeometry(.98,.98),new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:.35,depthWrite:false}));sel.rotation.x=-Math.PI/2;scene.add(sel);sel.visible=false;
 const selEdge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(.98,.98)),new THREE.LineBasicMaterial({color:0xfff2c8}));selEdge.rotation.x=-Math.PI/2;scene.add(selEdge);
@@ -749,7 +748,7 @@ function whiff(A){const P=A.pos,k=A.k;
  if(k==='water'){emit({x:P.x,y:P.y+.5,z:P.z},14,['#BFE6F2','#FFFFFF','#8CC8DA'],{size:.06,up:.6,g:6,spread:.25,life:.6});return}
  if(k==='dig'){if(P.y<-.2)return;SND('thud',P);emit({x:P.x,y:P.y+.1,z:P.z},10,['#8B6A4A','#6E523A','#A88A68'],{size:.08,up:2.2,spread:.3,life:.6});return}}
 const REPEAT={tree:1,tile:1,spot:1,rock:1,bramble:1,grass:1,goblin:1};
-function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetInfo();if(quiet&&(!T||T.none||T.wrong||!REPEAT[T.kind]))return;if((!T||T.none||T.wrong)&&SWING[S.tool]){toolSwing();return}
+function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetInfo();if(T&&T.wrong&&!quiet&&!(T.tool===6&&!S.sword)){setTool(T.need);T.wrong=false}if(quiet&&(!T||T.none||T.wrong||!REPEAT[T.kind]))return;if((!T||T.none||T.wrong)&&SWING[S.tool]){toolSwing();return}
  if(!T){SND('deny');return toast('Nothing to do here')}if(T.none){SND('deny');return toast(T.label)}
  if(T.wrong){SND('deny');return toast(`Switch to the ${TOOLN[T.need]} with ${T.need+1}`+(matchMedia('(pointer:coarse)').matches?' or tap it below':', Q or E'))}
  if(T.cost&&S.energy<T.cost){if(quiet)return;SND('deny');return toast('Too tired. Sleep in the cottage')}

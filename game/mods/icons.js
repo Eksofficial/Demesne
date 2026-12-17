@@ -29,4 +29,8 @@ DEMESNE_MODS.push(function iconsMod() {
     return _rh();
   };
   renderHot();
+  // held tools were too big next to the shovel (which is right), so the others come down to size
+  const _tm = toolMesh;
+  toolMesh = function (id) { const g = _tm(id); if (id !== 'hoe') g.scale.multiplyScalar(id === 'seeds' ? .7 : id === 'can' ? .62 : .6); return g };
+  try { setTool(S.tool) } catch (e) { }
 });

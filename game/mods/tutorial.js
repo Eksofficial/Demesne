@@ -1,7 +1,7 @@
 // mod: tutorial. Three extra steps for the new systems (the cottage, Gran's grimoire, hunger) and a card that never sits under a popup.
 DEMESNE_MODS.push(function tutorialMod() {
   const st = document.createElement('style');
-  st.textContent = '#tut{z-index:45!important;right:14px!important;top:70px!important;box-sizing:border-box;max-width:calc(100vw - 28px)}#banner{top:34%!important}';
+  st.textContent = '#tut{z-index:19!important;right:14px!important;top:70px!important;box-sizing:border-box;max-width:calc(100vw - 28px)}#banner{top:34%!important}';
   document.head.appendChild(st);
   const at = i => TSTEPS.findIndex(s => s.t === i);
   const extra = [
