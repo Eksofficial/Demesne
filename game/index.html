@@ -1889,7 +1889,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;const time=now
  {const gy=groundY(player.position.x,player.position.z),dy=gy-player.position.y;player.position.y=Math.abs(dy)>1.2?gy:player.position.y+dy*Math.min(1,dt*16)}
  {const u=player.userData;
   if(S.act){const A=S.act;A.t+=dt;const p=Math.min(1,A.t/A.dur);
-   if(!A.anim){A.anim=1;const K={cheer:'Cheer',mill:'1H_Melee_Attack_Chop',poi:'Interact',poidig:'2H_Melee_Attack_Chop',poifish:'Use_Item',chop:'1H_Melee_Attack_Chop',mine:'1H_Melee_Attack_Chop',slash:'1H_Melee_Attack_Slice_Horizontal',pet:'Interact',dig:'2H_Melee_Attack_Chop',build:'1H_Melee_Attack_Chop',plant:'PickUp',harvest:'PickUp',water:'Use_Item',stack:'Interact',bin:'Interact',fire:'Interact',door:'Interact'}[A.k]||'Interact';
+   if(!A.anim){A.anim=1;const K={cheer:'Cheer',mill:'1H_Melee_Attack_Chop',poi:'Interact',poidig:'2H_Melee_Attack_Chop',poifish:'Use_Item',chop:'1H_Melee_Attack_Chop',mine:'1H_Melee_Attack_Chop',slash:(S.slashAlt=!S.slashAlt)?'Sword_Slash_A':'Sword_Slash_B',pet:'Interact',dig:'2H_Melee_Attack_Chop',build:'1H_Melee_Attack_Chop',plant:'PickUp',harvest:'PickUp',water:'Use_Item',stack:'Interact',bin:'Interact',fire:'Interact',door:'Interact'}[A.k]||'Interact';
     anim(K,(A.k==='build'||A.k==='mill')?{dur:.75,force:1}:{once:true,dur:A.dur*(A.k==='chop'||A.k==='dig'?1.1:1),fade:.1})}
    ring.style.display=A.swing?'none':'block';const v=player.position.clone();v.y+=2.5;v.project(camera);ring.style.left=((v.x+1)/2*innerWidth)+'px';ring.style.top=((1-v.y)/2*innerHeight)+'px';ring.style.setProperty('--p',(p*100).toFixed(1));
    if(p>=1){S.act=null;finishAct(A);holdCD=.12}}

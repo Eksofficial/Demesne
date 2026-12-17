@@ -328,6 +328,23 @@
       S('armL', { rx: -.25, rz: .15 }); S('body', { py: -.5 * st - .5 * an + .1 * wu, ry: lerp(.15 * wu, -.2, st) });
       S('legL', { rx: -.2 * st }); S('lowerlegl', { rx: .15 + .4 * st }); S('legR', { rx: .3 * st }); S('lowerlegr', { rx: .15 + .3 * st });
     });
+    // sword swings: a short coil, a fast cross-body cut with a lunging step, a follow-through, then back to guard. A is forehand, B is the backhand return.
+    const swordCut = (u, S, back) => {
+      baseIdle(S, 0, 0);
+      const d = back ? -1 : 1;
+      const co = es(u, 0, .14), st = es(u, .14, .34), fo = es(u, .34, .62), rc = es(u, .62, 1), k = 1 - rc;
+      const sweep = lerp(lerp(0, -1.0 * d, co), 2.1 * d, st) - .3 * d * fo;                       // the arm swings round the body
+      S('armR', { rz: lerp(-.07, back ? -1.0 : -1.45, co) * k + -.07 * rc, rx: (-.35 * co + .25 * st) * k, ry: sweep * k });
+      S('lowerarmr', { rx: (lerp(-.2, -.9, co) * (1 - st) - .1 * st) * k - .2 * rc }); S('wristr', { rx: lerp(.5, 2.9, co) });
+      S('torso', { ry: (lerp(lerp(0, -.55 * d, co), .6 * d, st) - .12 * d * fo) * k, rx: lean + (.1 * st) * k });
+      S('head', { ry: (lerp(0, .3 * d, co) - .5 * d * st) * k, rx: -.04 * st });
+      S('armL', { rx: -.3 * k, rz: .2 + .25 * st * k }); S('lowerarml', { rx: -.4 * k - .2 * rc });
+      S('body', { py: (-.55 * co - .35 * st + .1 * fo) * k, px: .35 * st * k, ry: (lerp(.12 * co * d, -.22 * d, st)) * k });
+      S('legL', { rx: (.3 * co - .65 * st + .3 * fo) * k, rz: .08 * st * k }); S('lowerlegl', { rx: .15 + (.5 * st) * k });
+      S('legR', { rx: (-.35 * co + .45 * st) * k }); S('lowerlegr', { rx: .15 + (.4 * co + .2 * st) * k });
+    };
+    AD('Sword_Slash_A', .9, (u, S) => swordCut(u, S, false));
+    AD('Sword_Slash_B', .9, (u, S) => swordCut(u, S, true));
     AD('Interact', 1.3, (u, S) => {
       baseIdle(S, u, sin(TAU * u)); const k = es(u, 0, .25) * (1 - es(u, .75, 1)), p = sin(TAU * 3 * u);
       S('armR', { rx: -.9 * k - .1 * k * p, rz: -.1 - .2 * k }); S('lowerarmr', { rx: -.2 - .7 * k + .15 * k * p }); S('armL', { rx: -.4 * k + .06 * p * k, rz: .15 }); S('lowerarml', { rx: -.2 - .5 * k });

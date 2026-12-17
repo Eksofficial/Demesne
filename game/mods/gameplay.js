@@ -1,6 +1,6 @@
 // mod: gameplay. Responsive sword: the blow lands at the start of the swing, not the end.
 DEMESNE_MODS.push(function gameplayMod() {
-  DUR.slash = .3;
+  DUR.slash = .4;
   const SLASH_AT = .07;
   const _fa = finishAct;
   finishAct = function (A) {
