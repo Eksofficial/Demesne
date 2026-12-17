@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Demesne · voxel farmyard prototype</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1220;font-family:system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:14px;bottom:12px;color:#f6e7d0;font:500 13px/1.55 system-ui;text-shadow:0 1px 3px #1d1220;pointer-events:none;opacity:.9}
+#hud b{color:#F3B85A}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1d1220;color:#e8d2b8;font:600 20px system-ui;z-index:5}
+</style></head>
+<body><canvas id="c"></canvas><div id="hud"></div><div id="load">Raising the farmyard…</div>
+<script src="../three.min.js"></script>
+<script src="vox.js"></script>
+<script>window.MODELS={};</script>
+<script src="models_build.js"></script>
+<script src="models_nature.js"></script>
+<script src="models_chars.js"></script>
+<script src="farmyard.js"></script>
+</body></html>
