@@ -18,6 +18,11 @@ window.MODEL_LIST=[
 window.loadModels=function(onProgress,onSlow){
  const L=new THREE.GLTFLoader();const out={};let done=0;const n=MODEL_LIST.length;const pending=new Set();
  const keyOf=p=>p.replace(/^.*\//,'').replace(/\.(glb|gltf)$/,'');
+ // voxel models first (see vox/): same names the game already asks for
+ const left=[];for(const p of MODEL_LIST){const k=keyOf(p);if(window.VOXGEN&&window.VOXGEN[k]){try{out[k]=window.VOXGEN[k]();done++;continue}catch(e){console.error('voxel model '+k,e)}}left.push(p)}
+ // extra voxel-only models (vx_*) that the game asks for by name
+ if(window.VOXGEN)for(const k in VOXGEN){if(!out[k]){try{out[k]=VOXGEN[k]()}catch(e){console.error('voxel model '+k,e)}}}
+ if(onProgress)onProgress(done/n);
  function once(path,tryN){return new Promise((res,rej)=>{
   const key=keyOf(path);let fin=false;const end=(f,v)=>{if(fin)return;fin=true;clearTimeout(tm);f(v)};
   const tm=setTimeout(()=>end(rej,new Error('timed out: '+key)),25000);
@@ -31,5 +36,5 @@ window.loadModels=function(onProgress,onSlow){
     const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.isMeshStandardMaterial){m.metalness=0;m.roughness=Math.max(m.roughness,.82);m.envMapIntensity=0}})}});
    out[key]={scene:g.scene,anims:g.animations};if(window.__MDL)delete window.__MDL[key];pending.delete(key);done++;if(onProgress)onProgress(done/n)})}
  const slow=setInterval(()=>{if(onSlow&&pending.size)onSlow([...pending])},12000);
- const queue=MODEL_LIST.slice();const workers=[...Array(6)].map(async()=>{while(queue.length)await one(queue.shift())});
+ const queue=left.slice();const workers=[...Array(6)].map(async()=>{while(queue.length)await one(queue.shift())});
  return Promise.all(workers).then(()=>{clearInterval(slow);return out},e=>{clearInterval(slow);throw new Error((e&&e.message)||'load failed')})};

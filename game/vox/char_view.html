@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Voxel character viewer</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#cdbfd8}canvas{display:block;width:100%;height:100%}#i{position:fixed;left:8px;top:6px;font:12px system-ui;color:#3a2a30}</style></head>
+<body><canvas id="c"></canvas><div id="i"></div>
+<script src="../three.min.js"></script>
+<script src="../SkeletonUtils.js"></script>
+<script src="vox.js"></script>
+<script src="props.js"></script>
+<script src="chars.js"></script>
+<script src="chars_animals.js"></script>
+<script src="chars_life.js"></script>
+<script>
+// ?m=Rogue_slim,vMage&clip=Walking_A&t=0.3&az=30&el=15&d=4&ty=1&tool=Axe
+const qs=new URLSearchParams(location.search);
+const names=(qs.get('m')||'Rogue_slim').split(',').filter(Boolean);
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xcdbfd8).convertSRGBToLinear();
+scene.add(new THREE.HemisphereLight(0xd9cbe8,0x7a6a50,.55));
+const sun=new THREE.DirectionalLight(0xffe0b0,1.1);sun.position.set(6,8,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshLambertMaterial({color:0x6f8a3c}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const mixers=[];let x=0;const sp=+(qs.get('sp')||2.4);
+for(const spec of names){const [n,sc,st]=spec.split('@');const f=VOXGEN[n];if(!f){document.getElementById('i').textContent='unknown '+n+' have '+Object.keys(VOXGEN);continue}
+ const r=f();const g=THREE.SkeletonUtils.clone(r.scene);g.position.x=x;g.rotation.y=(+(qs.get('ry')||0))*Math.PI/180;scene.add(g);x+=sp;
+ const mx=new THREE.AnimationMixer(g);if(st!==undefined)qs.set('freeze',1);const cn=sc||qs.get('clip')||'Idle';const tt=st!==undefined?st:qs.get('t');const clip=r.anims.find(a=>a.name===cn);
+ if(clip){const a=mx.clipAction(clip);a.play();if(tt!==null){a.paused=true;a.time=+tt*clip.duration;mx.update(0)}}
+ if(qs.get('tool')&&n!=='Goblin'){let hand=null;g.traverse(c=>{if(c.name==='handslotr')hand=c});const T=VOXGEN[qs.get('tool')]();hand&&hand.add(T.scene.children[0]?T.scene:T.scene)}
+ mixers.push(mx);document.getElementById('i').textContent=n+' clips: '+r.anims.map(a=>a.name+' '+a.duration.toFixed(2)).join(', ')}
+const cx=(x-sp)/2;const cam=new THREE.PerspectiveCamera(30,1,.1,200);
+let az=+(qs.get('az')||25)*Math.PI/180,el=+(qs.get('el')||12)*Math.PI/180,dist=+(qs.get('d')||Math.max(5,x*1.2));const ty=+(qs.get('ty')||.9);
+function place(){cam.position.set(cx+dist*Math.cos(el)*Math.sin(az),ty+dist*Math.sin(el),dist*Math.cos(el)*Math.cos(az));cam.lookAt(cx,ty,0)}
+function rs(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+let drag=null;canvas.onpointerdown=e=>drag=[e.clientX,e.clientY];addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{if(!drag)return;az-=(e.clientX-drag[0])*.008;el=clamp(el+(e.clientY-drag[1])*.006,.05,1.4);drag=[e.clientX,e.clientY]});
+window.__ready=0;function loop(){if(qs.get('t')===null&&!qs.get('freeze'))mixers.forEach(m=>m.update(.016));place();renderer.render(scene,cam);window.__ready++;requestAnimationFrame(loop)}
+loop();
+</script></body></html>
