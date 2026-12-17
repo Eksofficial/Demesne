@@ -2,16 +2,19 @@
 DEMESNE_MODS.push(function uiMod() {
   const css = document.createElement('style');
   css.textContent = `
-:root{--panel:#E9DDBE;--line:#5A4026}
-.dlg{background:linear-gradient(#EADFC3,#DCCDA6)!important;color:#2B1D10;font-family:Georgia,'Palatino Linotype',serif;border-radius:4px!important;border:2px solid #4A331C!important;box-shadow:0 0 0 3px #E9DDBE,0 0 0 4px #4A331C,0 10px 28px rgba(20,10,0,.5)}
-.dlg h2,.dlg h3{font-family:Georgia,serif;letter-spacing:.04em;color:#3B2410}
+:root{--panel:rgba(26,17,12,.97);--line:rgba(255,214,150,.5)}
+.p,.dlg,#toast,#prompt,#tut,#top{background:rgba(26,17,12,.97)!important;color:#FFF3DC!important;border-color:rgba(255,214,150,.5)!important;text-shadow:none}
+.dlg{border-radius:10px!important;box-shadow:0 0 0 3px rgba(26,17,12,.9),0 0 0 4px rgba(255,214,150,.35),0 10px 28px rgba(0,0,0,.6)}
+.dlg h2,.dlg h3{font-family:Georgia,serif;letter-spacing:.04em;color:#F3B85A}
 .dlg button{font-family:Georgia,serif}
-.dlg .close{color:#2B1D10!important;background:#CDB98A!important;border:1px solid #4A331C!important}
+.dlg .close{color:#2B1D10!important;background:#E9C88A!important;border:1px solid #F3B85A!important}
+#banner{background:rgba(20,12,9,.98)!important}
+#cap{background:rgba(18,11,8,.78);padding:8px 16px;border-radius:10px;text-shadow:0 1px 2px #000}
 #charter,#daily{display:none!important}
-#thought{margin-top:6px;max-width:260px;font:italic 14px/1.35 Georgia,serif;color:#F2E8CC;text-shadow:0 1px 3px #000;opacity:.92}
-.diaryE{margin:8px 0;padding-left:8px;border-left:2px solid #8A6A40;font-style:italic;font-family:'Segoe Script','Bradley Hand','Comic Sans MS',cursive;font-size:14px;line-height:1.35}
-.diaryE b{font-style:normal;font-family:Georgia,serif;font-size:11px;opacity:.7;display:block}
-.pgE{margin:10px 0;padding:8px 10px;background:rgba(255,255,255,.25);border:1px dashed #8A6A40;font-size:13.5px;line-height:1.4}`;
+#thought{margin-top:6px;max-width:260px;font:italic 14px/1.35 Georgia,serif;color:#FFF3DC;background:rgba(20,12,9,.82);padding:6px 10px;border-radius:8px;opacity:1}
+.diaryE{margin:8px 0;padding-left:8px;border-left:2px solid #F3B85A;font-style:italic;font-family:'Segoe Script','Bradley Hand','Comic Sans MS',cursive;font-size:14px;line-height:1.35;color:#FFF3DC}
+.diaryE b{font-style:normal;font-family:Georgia,serif;font-size:11px;opacity:.75;display:block}
+.pgE{margin:10px 0;padding:8px 10px;background:rgba(255,230,180,.09);border:1px dashed #C9A060;font-size:13.5px;line-height:1.45;color:#FFF3DC}`;
   document.head.appendChild(css);
   const side = $('side'); const th = document.createElement('div'); th.id = 'thought'; side && side.appendChild(th);
   // one thought instead of a checklist: the single most pressing, in the player's own voice

@@ -92,7 +92,7 @@
     o = Object.assign({ skin: SKINS[0], tunic: 0xC8932E, hose: 0x6B4A2E, hair: 0x6B4A2B, hat: null, beard: null, robe: 0, apron: 0, belt: 0x4A3220, staff: false, age: 30, W: 6, D: 4, belly: false, shoes: 0x2B2018, rolled: false, seed: 1, eyes: 0x1E1612 }, o);
     const W = o.W, D = o.D, skin = o.skin, old = o.age > 55;
     const R = mkRig();
-    const lx = W > 6 ? 2 : 1.5, sx = W / 2 + 1;
+    const lx = W > 6 ? 2 : 1.5, sx = W / 2 + (o.thin ? .5 : 1), lw = o.thin ? 2 : 3, aw = o.thin ? 1 : 2;
     const sk = (x, y, z) => J(skin, x, y, z, .06);
     const hem = shadec(o.tunic, .72);
     R.bone('root', null, 0, 0, 0); R.bone('hips', 'root', 0, 5, 0); R.bone('spine', 'hips', 0, 0, 0); R.bone('chest', 'spine', 0, 3, 0);
@@ -100,22 +100,21 @@
       R.bone('upperarm' + s, 'chest', k * sx, 3, 0); R.bone('lowerarm' + s, 'upperarm' + s, 0, -3, 0); R.bone('wrist' + s, 'lowerarm' + s, 0, -3, 0); R.bone('hand' + s, 'wrist' + s, 0, -.3, 0); R.bone('handslot' + s, 'hand' + s, 0, -.4, .4);
     }
     R.bone('head', 'chest', 0, 3, 0);
-    for (const [s, k] of [['l', 1], ['r', -1]]) { R.bone('upperleg' + s, 'hips', k * lx, 0, 0); R.bone('lowerleg' + s, 'upperleg' + s, 0, -2.5, 0); R.bone('foot' + s, 'lowerleg' + s, 0, -2.5, 0); R.bone('toes' + s, 'foot' + s, 0, -.5, 1.5); }
+    for (const [s, k] of [['l', 1], ['r', -1]]) { R.bone('upperleg' + s, 'hips', k * lx, 0, 0); R.bone('lowerleg' + s, 'upperleg' + s, 0, -2, 0); R.bone('foot' + s, 'lowerleg' + s, 0, -3, 0); R.bone('toes' + s, 'foot' + s, 0, -.5, 1.5); }
     if (o.robe) R.bone('skirt', 'hips', 0, 0, 0);
     if (o.staff) R.bone('staff', 'root', -sx, 0, 2.6);
     Object.assign(R.alias, { head: 'head', torso: 'spine', armL: 'upperarml', armR: 'upperarmr', legL: 'upperlegl', legR: 'upperlegr', body: 'hips', wristR: 'wristr', wristL: 'wristl' });
 
+    const cut = (v, y0, y1) => { const n = new Vox(v.w, v.h, v.d); for (let y = y0; y < y1; y++) for (let z = 0; z < v.d; z++) for (let x = 0; x < v.w; x++) { const c = v.get(x, y, z); if (c) n.a[n.idx(x, y, z)] = c; } return n; };
     const legV = (hose, hose2, side) => {
-      const v = new Vox(3, 5, 4);
-      v.box(0, 1, 0, 3, 5, 3, (x, y, z) => J(y === 3 ? mixc(hose, 0xA9946A, .5) : hose, x + side * 7, y, z, .12));
-      v.box(0, 0, 0, 3, 1, 4, (x, y, z) => J(o.shoes, x, y, z, .15));
-      v.box(0, 1, 0, 3, 2, 3, (x, y, z) => J(shadec(o.shoes, 1.25), x, y, z, .15));
-      v.set(1, 3, 2, J(hose2 ? mixc(hose2, 0xFFFFFF, .15) : mixc(hose, 0xffffff, .2), 1, 3, 2, .1));
+      const v = new Vox(lw, 5, 4);
+      v.box(0, 1, 0, lw, 5, 3, (x, y, z) => J(y === 3 ? mixc(hose, 0xA9946A, .5) : hose, x + side * 7, y, z, .12));
+      v.box(0, 0, 0, lw, 1, 4, (x, y, z) => J(o.shoes, x, y, z, .15));
+      v.box(0, 1, 0, lw, 2, 3, (x, y, z) => J(shadec(o.shoes, 1.25), x, y, z, .15));
+      v.set(lw >> 1, 3, 2, J(hose2 ? mixc(hose2, 0xFFFFFF, .15) : mixc(hose, 0xffffff, .2), 1, 3, 2, .1));
       return v;
     };
-    R.part('upperlegl', legV(o.hose, o.hose2, 1), [1.5, 5, 1.5]);
-    R.part('upperlegr', legV(o.hose2 || o.hose, null, 0), [1.5, 5, 1.5]);
-
+    for (const [sd, side, h1, h2] of [['l', 1, o.hose, o.hose2], ['r', 0, o.hose2 || o.hose, null]]) { const v = legV(h1, h2, side); R.part('upperleg' + sd, cut(v, 3, 5), [lw / 2, 5, 1.5]); R.part('lowerleg' + sd, cut(v, 0, 3), [lw / 2, 3, 1.5]); }
     if (o.robe) {
       const v = new Vox(14, 5, 12), cx = 7, cz = 6;
       for (let y = 1; y < 5; y++) for (let z = 0; z < 12; z++) for (let x = 0; x < 14; x++) {
@@ -153,8 +152,8 @@
     }
 
     const armV = side => {
-      const v = new Vox(2, 6, 2), sleeve = o.sleeve || o.tunic;
-      v.box(0, 0, 0, 2, 6, 2, (x, y, z) => {
+      const v = new Vox(aw, 6, 2), sleeve = o.sleeve || o.tunic;
+      v.box(0, 0, 0, aw, 6, 2, (x, y, z) => {
         if (y === 0) return J(skin, x + side, y, z, .08);
         if (o.rolled) { if (y <= 2) return J(skin, x + side, y, z, .08); if (y === 3) return J(mixc(sleeve, 0xFFF0D0, .3), x, y, z, .08); }
         else if (y === 1 && o.cuff) return J(o.cuff, x, y, z, .08);
@@ -162,8 +161,7 @@
       });
       return v;
     };
-    R.part('upperarml', armV(1), [1, 6, 1]);
-    R.part('upperarmr', armV(0), [1, 6, 1]);
+    for (const [sd, side] of [['l', 1], ['r', 0]]) { const v = armV(side); R.part('upperarm' + sd, cut(v, 3, 6), [aw / 2, 6, 1]); R.part('lowerarm' + sd, cut(v, 0, 3), [aw / 2, 3, 1]); }
     if (o.armExtra) o.armExtra(R);
 
     { // head (grid 9x17x9, neck base at gy=6)
@@ -190,6 +188,16 @@
         for (const x of [2, 6]) for (let z = 2; z < 5; z++) for (let hy = 2; hy < 4; hy++) S(x, hy, z, hairC(x, hy, z));
         for (let x = 2; x < 7; x++) if (hash3(x, 9, 9) < .65 && o.fringe !== false) S(x, 3, 6, hairC(x, 3, 6));
         if (!hat) { for (let z = 2; z < 6; z++) for (let x = 2; x < 7; x++) if (hash3(x, 5, z) < .45) S(x, 5, z, hairC(x, 5, z)); S(5, 5, 4, hairC(5, 5, 4)); S(4, 6, 4, hairC(4, 6, 4)); }
+      }
+      if (o.longHair) {   // shoulder-length hair tied back in a short tail, side locks, fringe
+        const hc2 = (x, y, z) => J(o.hair, x, y, z, .2);
+        for (let hy = 1; hy < 5; hy++) for (let x = 2; x < 7; x++) S(x, hy, 1, hc2(x, hy, 1));
+        for (let hy = -2; hy < 2; hy++) for (let x = 3; x < 6; x++) S(x, hy, 1, hc2(x, hy, 1));
+        for (let hy = -4; hy < -1; hy++) S(4, hy, 0, hc2(4, hy, 0)); S(3, -3, 0, hc2(3, -3, 0)); S(5, -3, 0, hc2(5, -3, 0));
+        for (const x of [1, 7]) for (let hy = 1; hy < 4; hy++) for (let z = 2; z < 5; z++) S(x, hy, z, hc2(x, hy, z));
+        for (const x of [2, 6]) for (let hy = 0; hy < 2; hy++) S(x, hy, 2, hc2(x, hy, 2));
+        S(3, 5, 6, hc2(3, 5, 6)); S(4, 4, 6, hc2(4, 4, 6)); S(3, 4, 6, hc2(3, 4, 6)); S(5, 4, 6, hc2(5, 4, 6));
+        for (let x = 3; x < 6; x++) S(x, 1, 0, 0xB8A27A);
       }
       if (o.brows) { for (const x of [3, 5]) S(x, 3, 6, J(o.brows, x, 3, 6, .1)); if (old) { S(2, 3, 6, J(o.brows, 2, 3, 6, .1)); S(6, 3, 6, J(o.brows, 6, 3, 6, .1)); } }
       if (hat === 'straw') {
@@ -255,91 +263,97 @@
     }
 
     // ---- clips (game clip names) ----
+    // Smooth, eased cycles: knee + elbow flex, pelvis sway and counter-rotation, bob; actions have anticipation, overshoot and follow-through.
     const lean = o.lean || 0, amp = o.stride || 1, staff = !!o.staff, hasSkirt = !!o.robe;
-    const grip = (S, w) => { S('wristr', { rx: w }); };   // wrist angle of the tool hand: 0 = tool up, 1.57 = forward, 3.14 = along the arm (strike)
-    const hold = (S, w) => { if (staff) S('armR', { rx: -.45, rz: -.05 }); else grip(S, w === undefined ? .5 : w); };
+    const pos = x => Math.max(0, x), P = x => Math.pow(pos(x), 1.3);
+    const hold = (S, w) => { if (staff) { S('armR', { rx: -.45, rz: -.05 }); S('lowerarmr', { rx: -.5 }); } else S('wristr', { rx: w === undefined ? .5 : w }); };
     const baseIdle = (S, u, br) => {
-      S('head', { ry: sin(TAU * u + 1) * .16 + sin(TAU * 2 * u) * .05, rx: lean * .6 + sin(TAU * u * 2 + .5) * .03, py: br * .12 });
-      S('torso', { rx: lean + br * .012 });
-      S('armL', { rx: sin(TAU * u + .5) * .05, rz: .06 + br * .02, py: br * .12 });
-      if (!staff) S('armR', { rx: -sin(TAU * u + 1.5) * .05, rz: -.06 - br * .02, py: br * .12 }); else S('armR', { rx: -.45 + br * .015, rz: -.05, py: br * .12 });
+      const sw = sin(TAU * u + .5);
+      S('body', { py: br * .08 - .05, px: sw * .3, rz: sw * .02, ry: sw * .03 });
+      S('legL', { rx: .05 + .03 * sw, rz: .02 }); S('lowerlegl', { rx: .1 - .05 * sw }); S('legR', { rx: .04 - .03 * sw, rz: -.02 }); S('lowerlegr', { rx: .1 + .05 * sw });
+      S('torso', { rx: lean + br * .015, rz: -sw * .02, ry: -sw * .03 });
+      S('head', { ry: sin(TAU * u + 1) * .15 + sin(TAU * 2 * u) * .05, rx: lean * .6 + sin(TAU * u * 2 + .5) * .03 - .02, rz: sw * .02, py: br * .1 });
+      S('armL', { rx: sin(TAU * u + .5) * .05, rz: .07 + br * .02, py: br * .1 }); S('lowerarml', { rx: -.2 - br * .03 });
+      if (!staff) { S('armR', { rx: -sin(TAU * u + 1.5) * .05, rz: -.07 - br * .02, py: br * .1 }); S('lowerarmr', { rx: -.2 - br * .03 }); }
       hold(S);
     };
-    // tool strike skeleton: windup / strike / follow-through. returns progress values
+    // strike skeleton: anticipation dip -> windup (elbow cocked) -> fast eased strike -> follow-through settle
     const strike = (S, u, p) => {
-      // p: {a0:[rx..]} arm angle keyframes: rest -> windup -> strike -> follow
-      const wu = es(u, 0, p.t1), hd = es(u, p.t1, p.t2), st = es(u, p.t2, p.t3), fo = es(u, p.t3, 1);
-      const arm = lerp(lerp(lerp(0, p.up, wu), p.up - .25, hd), p.hit, st) + (p.fol - p.hit) * fo;
-      const rz = lerp(lerp(lerp(-.05, p.rzUp, wu), p.rzUp, hd), p.rzHit, st);
-      const w = lerp(lerp(lerp(.5, p.wUp, wu), p.wUp - .2, hd), p.wHit, st) + (p.wFol - p.wHit) * fo;
+      const an = es(u, 0, .12) * (1 - es(u, .12, p.t1)), wu = es(u, .06, p.t1), hd = es(u, p.t1, p.t2), st = es(u, p.t2, p.t3), fo = es(u, p.t3, 1);
+      const arm = lerp(lerp(lerp(0, p.up, wu), p.up - .3, hd), p.hit, st) + (p.fol - p.hit) * fo + .12 * an;
+      const rz = lerp(lerp(lerp(-.07, p.rzUp, wu), p.rzUp, hd), p.rzHit, st);
+      const w = lerp(lerp(lerp(.5, p.wUp, wu), p.wUp - .25, hd), p.wHit, st) + (p.wFol - p.wHit) * fo;
       S('armR', { rx: arm, rz, ry: (p.ry || 0) * (st - fo * .5) });
+      S('lowerarmr', { rx: lerp(lerp(-.2, -1.25, wu), -.15, st) - .15 * fo });
       S('wristr', { rx: w });
-      const lean2 = lerp(lerp(0, -.15, wu), .5, st) - .2 * fo; S('torso', { rx: lean + lean2 * (p.body || 1), ry: (p.twist || 0) * (st - wu * .8) });
-      S('head', { rx: lerp(0, -.1, wu) + .2 * st });
-      S('armL', { rx: p.l ? lerp(lerp(0, p.l[0], wu), p.l[1], st) : -.2 * wu + .3 * st, rz: .15 });
-      S('body', { py: -.8 * (st - fo * .6) * (p.body || 1) + .2 * wu });
-      S('legL', { rx: .2 * st, rz: .04 }); S('legR', { rx: -.3 * st - .1 * wu, rz: -.04 });
+      const lean2 = lerp(lerp(.08 * an, -.17, wu), .5, st) - .22 * fo; S('torso', { rx: lean + lean2 * (p.body || 1), ry: (p.twist || 0) * (st - wu * .8) + .08 * (wu - st) });
+      S('head', { rx: lerp(0, -.12, wu) + .22 * st - .05 * fo });
+      S('armL', { rx: p.l ? lerp(lerp(0, p.l[0], wu), p.l[1], st) : -.25 * wu + .3 * st, rz: .15 }); S('lowerarml', { rx: p.l ? -.9 * wu - .2 * st : -.4 });
+      S('body', { py: -.7 * an - .9 * (st - fo * .6) * (p.body || 1) + .25 * wu * (1 - st), ry: -.12 * wu + .2 * st - .08 * fo });
+      S('legL', { rx: -.3 * wu - .35 * st + .25 * fo, rz: .05 }); S('lowerlegl', { rx: .2 + .5 * an + .3 * st });
+      S('legR', { rx: .2 * wu + .35 * st - .2 * fo, rz: -.05 }); S('lowerlegr', { rx: .15 + .45 * st });
     };
     const defs = [];
     const AD = (name, dur, fn) => defs.push({ name, dur, fn });
     AD('Idle', 2.4, (u, S) => { baseIdle(S, u, sin(TAU * u)); });
     AD('Walking_A', 1.07, (u, S) => {
-      const ph = TAU * u, s = sin(ph), sw = .7 * amp, bounce = abs(cos(ph));
-      S('body', { py: bounce * -.5 + .35 });
-      S('legL', { rx: s * sw }); S('legR', { rx: -s * sw });
-      S('armL', { rx: -s * sw * .85, rz: .05 }); if (staff) S('armR', { rx: -.45 + s * .1, rz: -.05 }); else S('armR', { rx: s * sw * .85, rz: -.05 });
-      S('torso', { ry: s * .09, rx: lean + .04 }); S('head', { ry: -s * .09, rx: lean * .6, py: bounce * .15 });
-      hold(S, .5 + (staff ? 0 : .2 * s));
-      if (staff) S('staff', { pz: s * 1.1 });
-      if (hasSkirt) S('skirt', { rx: s * .08 * 0 + (bounce - .6) * .08 });
+      const ph = TAU * u, s = sin(ph), c = cos(ph), sw = .6 * amp;
+      S('body', { py: .05 - .24 * cos(2 * ph), px: s * .28, ry: s * .14, rz: -s * .035 });
+      S('legL', { rx: s * sw, rz: .02 }); S('lowerlegl', { rx: .1 + .95 * P(-c) }); S('legR', { rx: -s * sw, rz: -.02 }); S('lowerlegr', { rx: .1 + .95 * P(c) });
+      S('torso', { ry: -s * .17, rx: lean + .05 + .02 * cos(2 * ph), rz: s * .03 });
+      S('head', { ry: s * .03, rx: lean * .6 - .04, py: abs(c) * .1 });
+      S('armL', { rx: -s * .6, rz: .06 + .03 * pos(-s) }); S('lowerarml', { rx: -(.25 + .5 * P(s)) });
+      if (staff) { S('armR', { rx: -.45 + s * .06, rz: -.05 }); S('lowerarmr', { rx: -.5 }); S('staff', { pz: s * 1.1 }); }
+      else { S('armR', { rx: s * .6, rz: -.06 - .03 * pos(s) }); S('lowerarmr', { rx: -(.25 + .5 * P(-s)) }); S('wristr', { rx: .5 + .25 * s }); }
+      if (hasSkirt) S('skirt', { rx: .07 * c + .04, rz: s * .04 });
     });
     AD('Running_A', .5, (u, S) => {
-      const ph = TAU * u, s = sin(ph), sw = 1.05 * amp;
-      S('body', { py: abs(sin(ph)) * .9 - .1 });
-      S('legL', { rx: s * sw }); S('legR', { rx: -s * sw });
-      S('armL', { rx: -s * sw * .85 - .15, rz: .08 }); if (staff) S('armR', { rx: -.9 + s * .15, rz: -.08 }); else S('armR', { rx: s * sw * .85 - .15, rz: -.08 });
-      S('torso', { ry: s * .14, rx: lean + .2 }); S('head', { ry: -s * .12, rx: -.12 + lean * .6 });
-      hold(S, .5 + (staff ? 0 : .25 * s));
-      if (staff) S('staff', { pz: s * 1.5 });
-      if (hasSkirt) S('skirt', { rx: -.18 + abs(sin(ph)) * .12 });
+      const ph = TAU * u, s = sin(ph), c = cos(ph), sw = .95 * amp;
+      S('body', { py: .5 * (1 - cos(2 * ph)) * .8 - .15, px: s * .2, ry: s * .2, rz: -s * .04 });
+      S('legL', { rx: s * sw + .1, rz: .02 }); S('lowerlegl', { rx: .25 + 1.5 * P(-c) }); S('legR', { rx: -s * sw + .1, rz: -.02 }); S('lowerlegr', { rx: .25 + 1.5 * P(c) });
+      S('torso', { ry: -s * .24, rx: lean + .22, rz: s * .03 }); S('head', { ry: s * .08, rx: -.14 + lean * .6 });
+      S('armL', { rx: -s * .85 - .1, rz: .1 }); S('lowerarml', { rx: -(.9 + .5 * P(s)) });
+      if (staff) { S('armR', { rx: -.9 + s * .12, rz: -.08 }); S('lowerarmr', { rx: -.6 }); S('staff', { pz: s * 1.5 }); }
+      else { S('armR', { rx: s * .85 - .1, rz: -.1 }); S('lowerarmr', { rx: -(.9 + .5 * P(-s)) }); S('wristr', { rx: .5 + .3 * s }); }
+      if (hasSkirt) S('skirt', { rx: -.18 + .14 * abs(s) });
     });
     AD('1H_Melee_Attack_Chop', 1.07, (u, S) => { baseIdle(S, 0, 0); strike(S, u, { t1: .38, t2: .55, t3: .72, up: -2.7, rzUp: -.15, rzHit: -.05, hit: -1.3, fol: -1.25, wUp: 1.7, wHit: 2.5, wFol: 2.45, twist: .1, body: .6 }); });
     AD('2H_Melee_Attack_Chop', 1.63, (u, S) => { baseIdle(S, 0, 0); strike(S, u, { t1: .42, t2: .58, t3: .74, up: -2.9, rzUp: -.1, rzHit: -.05, hit: -1.2, fol: -1.15, wUp: 1.9, wHit: 2.6, wFol: 2.5, l: [-2.4, -1.05], body: 1.4 }); S('armL', { rz: .05 }); });
     AD('1H_Melee_Attack_Slice_Diagonal', 1.0, (u, S) => { baseIdle(S, 0, 0); strike(S, u, { t1: .35, t2: .5, t3: .7, up: -2.4, rzUp: -.7, rzHit: .5, hit: -1.2, fol: -1.0, wUp: 1.5, wHit: 2.8, wFol: 2.6, twist: -.5 }); });
     AD('1H_Melee_Attack_Slice_Horizontal', 1.07, (u, S) => {
-      baseIdle(S, 0, 0); const wu = es(u, 0, .36), hd = es(u, .36, .52), st = es(u, .52, .7), fo = es(u, .7, 1);
-      S('armR', { rz: lerp(-.05, -1.55, wu), rx: -.2 * wu, ry: lerp(lerp(0, -.9, wu), 2.0, st) - .25 * fo });
-      S('wristr', { rx: lerp(.5, 2.9, wu) }); S('torso', { ry: lerp(lerp(0, -.5, wu), .5, st) - .1 * fo, rx: lean + .12 * st }); S('head', { ry: lerp(0, .3, wu) - .45 * st });
-      S('armL', { rx: -.2, rz: .15 }); S('body', { py: -.5 * st + .1 * wu }); S('legL', { rx: .15 * st }); S('legR', { rx: -.3 * st });
+      baseIdle(S, 0, 0); const an = es(u, 0, .1) * (1 - es(u, .1, .3)), wu = es(u, .05, .36), st = es(u, .52, .7), fo = es(u, .7, 1);
+      S('armR', { rz: lerp(-.07, -1.55, wu), rx: -.2 * wu, ry: lerp(lerp(0, -.9, wu), 2.0, st) - .25 * fo });
+      S('lowerarmr', { rx: lerp(-.2, -.8, wu) * (1 - st) - .1 * st }); S('wristr', { rx: lerp(.5, 2.9, wu) });
+      S('torso', { ry: lerp(lerp(0, -.5, wu), .5, st) - .1 * fo, rx: lean + .12 * st }); S('head', { ry: lerp(0, .3, wu) - .45 * st });
+      S('armL', { rx: -.25, rz: .15 }); S('body', { py: -.5 * st - .5 * an + .1 * wu, ry: lerp(.15 * wu, -.2, st) });
+      S('legL', { rx: -.2 * st }); S('lowerlegl', { rx: .15 + .4 * st }); S('legR', { rx: .3 * st }); S('lowerlegr', { rx: .15 + .3 * st });
     });
     AD('Interact', 1.3, (u, S) => {
-      baseIdle(S, u, sin(TAU * u)); const k = Math.sin(PI * seg(u, 0, 1)), p = sin(TAU * 3 * u);
-      S('armR', { rx: -1.15 * k - .1 * k * p, rz: -.12 - .2 * k }); S('armL', { rx: -.55 * k + .08 * p * k, rz: .15 + .1 * k * 0 });
-      S('torso', { rx: lean + .12 * k }); S('head', { rx: lean * .6 + .12 * k + .06 * p * k, ry: sin(TAU * u) * .12 });
-      if (!staff) S('wristr', { rx: .4 }); else S('armR', { rx: -.45 - .5 * k, rz: -.05 });
+      baseIdle(S, u, sin(TAU * u)); const k = es(u, 0, .25) * (1 - es(u, .75, 1)), p = sin(TAU * 3 * u);
+      S('armR', { rx: -.9 * k - .1 * k * p, rz: -.1 - .2 * k }); S('lowerarmr', { rx: -.2 - .7 * k + .15 * k * p }); S('armL', { rx: -.4 * k + .06 * p * k, rz: .15 }); S('lowerarml', { rx: -.2 - .5 * k });
+      S('torso', { rx: lean + .12 * k, ry: -.06 * k }); S('head', { rx: lean * .6 + .12 * k + .06 * p * k, ry: sin(TAU * u) * .12 });
+      if (!staff) S('wristr', { rx: .4 }); else { S('armR', { rx: -.45 - .5 * k, rz: -.05 }); S('lowerarmr', { rx: -.5 - .3 * k }); }
     });
     AD('PickUp', 1.3, (u, S) => {
-      baseIdle(S, 0, 0); const dn = es(u, 0, .35), up = es(u, .55, .95), k = dn * (1 - up);
-      S('torso', { rx: lean + 1.0 * k }); S('head', { rx: lean * .6 - .45 * k }); S('body', { py: -2.2 * k, pz: .3 * k });
-      S('legL', { rx: -.9 * k }); S('legR', { rx: -.9 * k }); S('armL', { rx: -1.0 * k + (-.8) * up * (1 - up) * 0, rz: .05 }); S('armR', { rx: -1.0 * k, rz: -.05 });
-      const hi = es(u, .6, .85) * (1 - es(u, .88, 1)); S('armR', { rx: -1.0 * k - .6 * hi, rz: -.05 }); S('armL', { rx: -1.0 * k - .6 * hi, rz: .05 });
+      baseIdle(S, 0, 0); const dn = es(u, .02, .38), up = es(u, .52, .95), k = dn * (1 - up), hi = es(u, .6, .85) * (1 - es(u, .88, 1));
+      S('torso', { rx: lean + .95 * k }); S('head', { rx: lean * .6 - .4 * k }); S('body', { py: -1.2 * k, pz: -.4 * k });
+      S('legL', { rx: -1.1 * k }); S('lowerlegl', { rx: .1 + 1.4 * k }); S('legR', { rx: -1.0 * k }); S('lowerlegr', { rx: .1 + 1.3 * k });
+      S('armL', { rx: -.9 * k - .6 * hi, rz: .05 }); S('armR', { rx: -.9 * k - .6 * hi, rz: -.05 }); S('lowerarml', { rx: -.3 - .9 * hi }); S('lowerarmr', { rx: -.3 - .9 * hi });
       if (hasSkirt) S('skirt', { rx: -.5 * k });
     });
     AD('Use_Item', 1.6, (u, S) => {
       baseIdle(S, 0, 0); const a = es(u, 0, .25), b = es(u, .25, .45), c = es(u, .75, 1), k = a * (1 - c), tilt = b * (1 - es(u, .7, .85));
-      S('armR', { rx: -1.15 * k, rz: -.1 * k }); S('wristr', { rx: lerp(.5, .8, k) + 1.1 * tilt }); S('armL', { rx: -.5 * k, rz: .1 });
-      S('torso', { rx: lean + .16 * k }); S('head', { rx: .22 * k }); S('body', { py: -.4 * k });
+      S('armR', { rx: -.95 * k, rz: -.1 * k }); S('lowerarmr', { rx: -.2 - .6 * k }); S('wristr', { rx: lerp(.5, .8, k) + 1.1 * tilt }); S('armL', { rx: -.4 * k, rz: .1 }); S('lowerarml', { rx: -.2 - .5 * k });
+      S('torso', { rx: lean + .16 * k }); S('head', { rx: .22 * k }); S('body', { py: -.4 * k }); S('lowerlegl', { rx: .1 + .2 * k }); S('lowerlegr', { rx: .1 + .2 * k });
     });
     AD('Cheer', 1.67, (u, S) => {
-      baseIdle(S, 0, 0); const ph = TAU * 3 * u, k = Math.sin(PI * u) ** .5, hop = abs(sin(ph * .5 + .6));
-      S('armR', { rz: (-2.55 + sin(ph) * .22) * k - .05 * (1 - k), rx: -.1 * k }); S('armL', { rz: (2.55 - sin(ph + 1) * .22) * k + .06 * (1 - k), rx: -.1 * k });
-      S('body', { py: hop * 1.1 * k }); S('head', { rx: -.3 * k, ry: sin(ph * .5) * .15 * k }); S('torso', { rx: lean - .05 * k });
-      S('legL', { rx: -.15 * k * hop, rz: .08 * k }); S('legR', { rx: -.15 * k * hop, rz: -.08 * k });
-      if (staff) S('staff', { py: hop * 1.1 * k * 0 });
+      baseIdle(S, 0, 0); const ph = TAU * 3 * u, k = Math.sin(PI * u) ** .5, hop = abs(sin(ph * .5 + .6)), crouch = 1 - hop;
+      S('armR', { rz: (-2.55 + sin(ph) * .22) * k - .07 * (1 - k), rx: -.1 * k }); S('armL', { rz: (2.55 - sin(ph + 1) * .22) * k + .07 * (1 - k), rx: -.1 * k });
+      S('lowerarmr', { rx: -.25 - .3 * sin(ph) * k }); S('lowerarml', { rx: -.25 + .3 * sin(ph + 1) * k });
+      S('body', { py: (hop * 1.1 - .5 * crouch) * k }); S('head', { rx: -.3 * k, ry: sin(ph * .5) * .15 * k }); S('torso', { rx: lean - .05 * k });
+      S('legL', { rx: -.15 * k * hop, rz: .08 * k }); S('legR', { rx: -.15 * k * hop, rz: -.08 * k }); S('lowerlegl', { rx: .1 + (.2 + .9 * crouch) * k }); S('lowerlegr', { rx: .1 + (.2 + .9 * crouch) * k });
       if (hasSkirt) S('skirt', { rx: -.2 * hop * k });
-      wristFix(S);
     });
-    const wristFix = S => { };
     const anims = makeClips(R, defs);
     return { scene: R.build(), anims, R };
   }
@@ -347,7 +361,8 @@
 
   const flourSpeckle = (S, seed) => { for (let i = 0; i < 9; i++) { const x = 1 + Math.floor(hash3(i, seed, 1) * 7), z = 1 + Math.floor(hash3(i, seed, 2) * 7); S(x, 4 + (hash3(i, seed, 3) > .6 ? 1 : 0), z, 0xEDE8DC); } };
 
-  VOX.reg('Rogue_slim', () => makePerson({ skin: SKINS[0], tunic: 0xC8932E, hose: 0x6B4A2E, hair: 0x6B4A2B, hat: 'straw', rolled: true, belt: 0x4A3220, age: 28, brows: 0x4F3720, seed: 1, stride: 1.05 }));
+  VOX.reg('Rogue_slim', () => makePerson({ skin: 0xEBC9A8, tunic: 0xD8CBB0, hose: 0x4E3C2E, shoes: 0x3A2A1E, hair: 0xB8512A, longHair: true, thin: true, W: 4, D: 3, rolled: true, belt: 0x5A4228, apron: 0x7A5434, age: 22, brows: 0x8A4A28, seed: 1, stride: 1.0, smile: true,
+    torsoFx: (v, T, g) => { T(1, 1, g.D, 0xA88858); T(1, 0, g.D, 0xA88858); T(2, -1, g.D, 0x5E7A5A); T(2, -2, g.D, 0x5E7A5A); T(1, 3, g.D, 0x9A7048); T(0, 2, 1, 0xE9DFC8); } }));
   VOX.reg('vMage', () => makePerson({ skin: SKINS[2], tunic: 0x6E5A8A, robe: 0x6E5A8A, robeHem: 0x4F4068, hose: 0x4A4036, hat: 'hood', hood: 0x75619A, hair: 0xB8B2B0, beard: 'long', beardCol: 0xD8D4D0, beardLen: true, belt: 0xB5A07A, age: 74, lean: .2, stride: .55, staff: true, brows: 0xE6E2DE, W: 6, D: 4, seed: 4, sleeve: 0x6A567E, cuff: 0x8F7BB0, smile: true,
     torsoFx: (v, T, g) => { for (let ty = 0; ty < 3; ty++) T(g.W / 2 - 1, ty, g.D, J(0xB5A07A, 1, ty, 1, .1)); T(g.W / 2 - 1, -1, g.D, 0x8F7BB0); T(g.W / 2 - 1, -2, g.D, 0xC9A24A); } }));
   VOX.reg('vKnight', () => makePerson({ skin: SKINS[1], tunic: 0xEDE4CF, hose: 0x7A5C3A, hair: 0x8A5A2A, hat: 'cap', cap: 0x8A3B2A, apron: 0x4E6E8E, belt: 0x5A4228, W: 8, D: 4, belly: true, age: 45, rolled: true, brows: 0x6A4A28, seed: 9, stride: .9,

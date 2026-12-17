@@ -277,7 +277,7 @@ DEMESNE_MODS.push(function occultMod() {
 
   // ---------- moon HUD ----------
   const mh = document.createElement('div');
-  mh.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:5;font:12px/1 serif;color:#ECE3C8;opacity:.75;pointer-events:none;text-shadow:0 1px 2px #000';
+  mh.style.cssText = 'position:fixed;left:12px;bottom:170px;z-index:5;font:12px/1 serif;color:#ECE3C8;opacity:.75;pointer-events:none;text-shadow:0 1px 2px #000';
   document.body.appendChild(mh);
   const glyph = ['●', '☽', '◐', '◗', '○', '◖', '◑', '☾'];
   function hudMoon() { const o = O(); mh.textContent = (o.pages ? '' : '') + glyph[moon()] + ' ' + MOON[moon()] + (o.sight ? '  ·  Sight' : '') + (o.ill && Object.values(o.ill).some(s => s.s === 'sick') ? '  ·  ☠ sickness in the village' : ''); }
