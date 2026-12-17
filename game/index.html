@@ -748,9 +748,9 @@ function whiff(A){const P=A.pos,k=A.k;
  if(k==='water'){emit({x:P.x,y:P.y+.5,z:P.z},14,['#BFE6F2','#FFFFFF','#8CC8DA'],{size:.06,up:.6,g:6,spread:.25,life:.6});return}
  if(k==='dig'){if(P.y<-.2)return;SND('thud',P);emit({x:P.x,y:P.y+.1,z:P.z},10,['#8B6A4A','#6E523A','#A88A68'],{size:.08,up:2.2,spread:.3,life:.6});return}}
 const REPEAT={tree:1,tile:1,spot:1,rock:1,bramble:1,grass:1,goblin:1};
-function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetInfo();if(T&&T.wrong&&!quiet&&!(T.tool===6&&!S.sword)){setTool(T.need);T.wrong=false}if(quiet&&(!T||T.none||T.wrong||!REPEAT[T.kind]))return;if((!T||T.none||T.wrong)&&SWING[S.tool]){toolSwing();return}
+function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetInfo();if(quiet&&(!T||T.none||T.wrong||!REPEAT[T.kind]))return;if((!T||T.none||T.wrong)&&SWING[S.tool]){toolSwing();return}
  if(!T){SND('deny');return toast('Nothing to do here')}if(T.none){SND('deny');return toast(T.label)}
- if(T.wrong){SND('deny');return toast(`Switch to the ${TOOLN[T.need]} with ${T.need+1}`+(matchMedia('(pointer:coarse)').matches?' or tap it below':', Q or E'))}
+ if(T.wrong){SND('deny');return}
  if(T.cost&&S.energy<T.cost){if(quiet)return;SND('deny');return toast('Too tired. Sleep in the cottage')}
  if(T.kind==='board'){openBoard();return}if(T.kind==='cook'){openCook();return}if(T.kind==='chest'){openChestDlg();return}if(T.kind==='mladder'){useLadder(T.dir);return}if(T.kind==='mchest'){openChest();return}if(T.kind==='fish'){fishStart();return}
  if(T.kind==='shelf'){openDlg('journal');return}
