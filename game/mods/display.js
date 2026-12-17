@@ -1,7 +1,7 @@
 // mod: display. Settings sliders for the screen shader and pixel size, a cleaner night, and the dev teleport that goes both ways.
 DEMESNE_MODS.push(function displayMod() {
-  if (CFG.shd === undefined) CFG.shd = 100;
-  if (CFG.pxs === undefined) CFG.pxs = 0;   // 0 = automatic
+  if (CFG.shd === undefined) CFG.shd = 85;
+  if (CFG.pxs === undefined) CFG.pxs = 1.2;   // 0 = automatic
   const P0 = Object.assign({}, FX[6]);
   const nightF = h => h >= 21 || h < 5 ? 1 : h >= 19 ? (h - 19) / 2 : h < 6.5 ? 1 - (h - 5) / 1.5 : 0;
   function apply() {
