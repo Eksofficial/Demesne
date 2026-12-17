@@ -60,7 +60,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 .coinf{width:16px;height:16px;border-radius:50%;background:#D4D8DE;border:2px solid #8E949C}
 .bump{animation:bump .35s}@keyframes bump{40%{transform:scale(1.35)}}@keyframes pulse{50%{transform:scale(1.5)}}
 #inv span{display:flex;align-items:center;gap:3px}#inv b{font-weight:600}#inv em{font-size:13px;color:var(--muted);font-style:normal}#cv{display:inline-block}
-#banner{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 20px;border-radius:18px;background:rgba(58,38,28,.95);border:2px solid var(--amber);box-shadow:0 0 30px rgba(243,184,90,.45);max-width:90vw}
+#banner{position:fixed;left:50%;top:30%;max-width:min(520px,90vw)!important;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 20px;border-radius:18px;background:rgba(58,38,28,.95);border:2px solid var(--amber);box-shadow:0 0 30px rgba(243,184,90,.45);max-width:90vw}
 #banner b{display:block;font-size:22px}#banner span{display:block;color:var(--muted);font-size:14px}.bic{flex:none}
 .dlg{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:86vh;overflow:auto;padding:16px 18px;display:none;z-index:20;background:rgba(58,38,28,.97)}
 .dlg h2{margin:0 0 4px;font-size:24px}.dlg p{margin:0 0 10px;color:var(--muted);font-size:14px}.dlg h3{margin:12px 0 6px;font-size:15px;color:var(--amber)}
@@ -414,7 +414,7 @@ const PC={};function mparts(n){if(PC[n])return PC[n];const sc=MD[n].scene,b=mbox
  sc.traverse(c=>{if(!c.isMesh)return;const g=c.geometry.clone();g.applyMatrix4(c.matrixWorld);g.translate(0,-b.min.y,0);list.push({g,m:Array.isArray(c.material)?c.material[0]:c.material})});return PC[n]=list}
 // trees between the camera and the farmer fade out with a soft dither, so they never block the view
 const FADE={value:12},PLU={value:new THREE.Vector3(0,-99,0)};function camFade(m){m.onBeforeCompile=sh=>{sh.uniforms.uFade=FADE;sh.uniforms.uPl=PLU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 fw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nfw=instanceMatrix*fw;\n#endif\nvFW=(modelMatrix*fw).xyz;}');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;uniform float uFade;uniform vec3 uPl;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float fd=distance(vFW,cameraPosition);vec2 q=mod(floor(gl_FragCoord.xy),4.);float th=(q.x*4.+mod(q.y*3.+q.x,4.))/16.;if(smoothstep(uFade-.6,uFade+.6,fd)<th+.03)discard;vec3 ab=uPl-cameraPosition;float tt=clamp(dot(vFW-cameraPosition,ab)/dot(ab,ab),0.,1.);float dl=distance(vFW,cameraPosition+ab*tt);if(tt<.93&&vFW.y>uPl.y+.25&&smoothstep(1.7,2.3,dl)<th+.03)discard;}')};m.customProgramCacheKey=()=>'camfade'}
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;uniform float uFade;uniform vec3 uPl;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float fd=distance(vFW,cameraPosition);vec2 q=mod(floor(gl_FragCoord.xy),4.);float th=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(smoothstep(uFade-.6,uFade+.6,fd)<th+.03)discard;vec3 ab=uPl-cameraPosition;float tt=clamp(dot(vFW-cameraPosition,ab)/dot(ab,ab),0.,1.);float dl=distance(vFW,cameraPosition+ab*tt);if(tt<.93&&vFW.y>uPl.y+.25&&smoothstep(1.7,2.3,dl)<th+.03)discard;}')};m.customProgramCacheKey=()=>'camfade'}
 const CHS=24,CHUNKS=new Map(),INSTS=[];let VISK=new Set(),visGen=0;
 function chunkOf(x,z){const i=Math.floor(x/CHS),j=Math.floor(z/CHS),k=i+','+j;let c=CHUNKS.get(k);if(!c){c={k,x:(i+.5)*CHS,z:(j+.5)*CHS};CHUNKS.set(k,c)}return c}
 // one instanced mesh per model part, as before, but it only holds the copies in chunks near the camera
@@ -1868,7 +1868,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;const time=now
  if(running&&!fading){S.min+=dt*4;if(S.min>=26*60)sleep(true)}
  const h=S.min/60;
  // light by time of day
- lerpC(sunCol,SUN,h);sun.color.copy(sunCol);const day=h<20?1:Math.max(.03,1-(h-20)/1.5);sun.intensity=1.7*day;hemi.intensity=.1+.55*day;
+ lerpC(sunCol,SUN,h);sun.color.copy(sunCol);const day=h<20?1:Math.max(.03,1-(h-20)/1.5);sun.intensity=1.7*day;hemi.intensity=.3+.4*day;
  lerpC(c1,FOG,h);scene.background.copy(c1);post.uniforms.fogTop.value.copy(c1).convertLinearToSRGB();post.uniforms.fogBot.value.copy(c1).convertLinearToSRGB().lerp(new THREE.Color('#E8D8C8'),.25*day);post.uniforms.time.value=time;
  const ang=(h-6)/14*Math.PI;sun.position.set(player.position.x+Math.cos(ang)*-18,6+Math.sin(Math.min(Math.PI,Math.max(0,ang)))*16,player.position.z-10);sun.target.position.copy(player.position);if(caveK>.01){sun.intensity*=1-.72*caveK;hemi.intensity*=1-.15*caveK;hemi.intensity+=.35*caveK}
  fireL.intensity=(day<.9?3.2:2)+Math.sin(time*13)*.3+Math.sin(time*7.3)*.25;
