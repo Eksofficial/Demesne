@@ -246,7 +246,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <!-- Demesne Audio runtime (replaces the inline synth audio via mods/audio_bridge.js) -->
 <script src="audio/dau.js"></script>
 <script>window.DEMESNE_MODS=[]</script>
-<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script>
+<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script><script src="mods/tutorial.js"></script><script src="mods/icons.js"></script>
 <script src="mods/systems.js"></script>
 <script src="mods/villagers.js"></script>
 <script src="mods/ui.js"></script>
@@ -414,7 +414,7 @@ const PC={};function mparts(n){if(PC[n])return PC[n];const sc=MD[n].scene,b=mbox
  sc.traverse(c=>{if(!c.isMesh)return;const g=c.geometry.clone();g.applyMatrix4(c.matrixWorld);g.translate(0,-b.min.y,0);list.push({g,m:Array.isArray(c.material)?c.material[0]:c.material})});return PC[n]=list}
 // trees between the camera and the farmer fade out with a soft dither, so they never block the view
 const FADE={value:12},PLU={value:new THREE.Vector3(0,-99,0)};function camFade(m){m.onBeforeCompile=sh=>{sh.uniforms.uFade=FADE;sh.uniforms.uPl=PLU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 fw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nfw=instanceMatrix*fw;\n#endif\nvFW=(modelMatrix*fw).xyz;}');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;uniform float uFade;uniform vec3 uPl;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float fd=distance(vFW,cameraPosition);vec2 q=mod(floor(gl_FragCoord.xy),4.);float th=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(smoothstep(uFade-.6,uFade+.6,fd)<th+.03)discard;vec3 ab=uPl-cameraPosition;float tt=clamp(dot(vFW-cameraPosition,ab)/dot(ab,ab),0.,1.);float dl=distance(vFW,cameraPosition+ab*tt);if(tt<.93&&vFW.y>uPl.y+.25&&smoothstep(1.7,2.3,dl)<th+.03)discard;}')};m.customProgramCacheKey=()=>'camfade'}
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;uniform float uFade;uniform vec3 uPl;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float fd=distance(vFW,cameraPosition);vec2 q=mod(floor(gl_FragCoord.xy),4.);float th=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(smoothstep(uFade-.6,uFade+.6,fd)<th+.03)discard;vec3 ab=uPl-cameraPosition;float tt=clamp(dot(vFW-cameraPosition,ab)/dot(ab,ab),0.,1.);float dl=distance(vFW,cameraPosition+ab*tt);if(tt<.93&&vFW.y>uPl.y+.25&&smoothstep(2.5,3.4,dl)<th+.03)discard;}')};m.customProgramCacheKey=()=>'camfade'}
 const CHS=24,CHUNKS=new Map(),INSTS=[];let VISK=new Set(),visGen=0;
 function chunkOf(x,z){const i=Math.floor(x/CHS),j=Math.floor(z/CHS),k=i+','+j;let c=CHUNKS.get(k);if(!c){c={k,x:(i+.5)*CHS,z:(j+.5)*CHS};CHUNKS.set(k,c)}return c}
 // one instanced mesh per model part, as before, but it only holds the copies in chunks near the camera
@@ -1887,7 +1887,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;const time=now
   if(!collide(nx,player.position.z))player.position.x=nx;if(!collide(player.position.x,nz))player.position.z=nz;
   if(goal&&collide(nx,nz)&&Math.hypot(goal.x-player.position.x,goal.z-player.position.z)<goal.stop+1.2){const th=goal.then;goal=null;if(th)act()}
   const tr=Math.atan2(mx,mz);let dr=tr-player.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));player.rotation.y+=dr*Math.min(1,dt*14);walkT+=dt*10}
- player.position.y=groundY(player.position.x,player.position.z);
+ {const gy=groundY(player.position.x,player.position.z),dy=gy-player.position.y;player.position.y=Math.abs(dy)>1.2?gy:player.position.y+dy*Math.min(1,dt*16)}
  {const u=player.userData;
   if(S.act){const A=S.act;A.t+=dt;const p=Math.min(1,A.t/A.dur);
    if(!A.anim){A.anim=1;const K={cheer:'Cheer',mill:'1H_Melee_Attack_Chop',poi:'Interact',poidig:'2H_Melee_Attack_Chop',poifish:'Use_Item',chop:'1H_Melee_Attack_Chop',mine:'1H_Melee_Attack_Chop',slash:'1H_Melee_Attack_Slice_Horizontal',pet:'Interact',dig:'2H_Melee_Attack_Chop',build:'1H_Melee_Attack_Chop',plant:'PickUp',harvest:'PickUp',water:'Use_Item',stack:'Interact',bin:'Interact',fire:'Interact',door:'Interact'}[A.k]||'Interact';

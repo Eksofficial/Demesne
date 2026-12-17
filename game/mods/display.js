@@ -12,6 +12,8 @@ DEMESNE_MODS.push(function displayMod() {
     crt.uniforms.satv.value = 1 + (P0.sat - 1) * k * (1 - .35 * nf);
     post.uniforms.dith.value = P0.dith * k;
   }
+  // a soft light that follows her, so she never disappears into canopy shadow
+  const pl = new THREE.PointLight(0xFFE2B8, .55, 7, 1.6); pl.position.set(0, 2.6, .8); player.add(pl);
   let lastPix = null;
   function pixApply() { const want = CFG.pxs > 0 ? CFG.pxs : P0.pix; if (want !== lastPix) { lastPix = want; FX[6].pix = want; resize() } }
   (function loop() { apply(); pixApply(); requestAnimationFrame(loop) })();
