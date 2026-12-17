@@ -245,7 +245,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <!-- Demesne Audio runtime (replaces the inline synth audio via mods/audio_bridge.js) -->
 <script src="audio/dau.js"></script>
 <script>window.DEMESNE_MODS=[]</script>
-<script src="mods/story.js"></script><script src="mods/occult.js"></script>
+<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script>
 <script src="mods/systems.js"></script>
 <script src="mods/villagers.js"></script>
 <script src="mods/ui.js"></script>
@@ -260,6 +260,7 @@ THREE.ShaderChunk.lights_physical_pars_fragment='uniform vec4 uSnowU;\n'+THREE.S
 THREE.ShaderChunk.lights_physical_fragment='#ifndef NOSNOW\nif(uSnowU.w>.001){float snw=uSnowU.w*smoothstep(.28,.72,dot(normal,uSnowU.xyz));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.93),snw);}\n#endif\n'+THREE.ShaderChunk.lights_physical_fragment;
 function nosnow(m){(Array.isArray(m)?m:[m]).forEach(x=>{if(x)x.defines=Object.assign({},x.defines,{NOSNOW:''})})}
 // ---------- seeded random + noise ----------
+const TREEHP=8,axeDmg=()=>[1,1,2,4][Math.min(3,S.axe||1)]+(S.skill&&S.skill.wood.lv>=5?1:0),pickDmg=()=>[1,1,2,4][Math.min(3,S.pickT||1)]+(S.skill&&S.skill.mine.lv>=5?1:0);
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const R=(a,b)=>a+rnd()*(b-a);const pick=a=>a[Math.floor(rnd()*a.length)];
 function hash(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
@@ -503,8 +504,8 @@ const jitter=(h,v=.08)=>{const c=new THREE.Color(h);const hsl={};c.getHSL(hsl);c
 
 // ---------- forest (instanced, background) and choppable trees ----------
 const solids=[]; // collision circles {x,z,r,alive}
-const QUARRY={x0:16.8*WK,z1:-14.2*WK};const MINE={x:PB.x1-12,z:PB.z1-10};const MILL={x:riverX(-19.5*WK)-RW-2.3,z:-19.5*WK};
-const POI={stone:{x:-13*WK,z:-18.5*WK},dig:{x:-6.5*WK,z:-17.5*WK},shrine:{x:-14.5*WK,z:9.5*WK},door:{x:-9.6*WK,z:-22.6*WK}};const POIT=[[POI.stone.x,POI.stone.z,4.6],[POI.dig.x,POI.dig.z,2.8],[POI.shrine.x,POI.shrine.z,4.2],[POI.door.x,POI.door.z,4],[POI.door.x,POI.door.z+4,2.2],[POI.shrine.x,POI.shrine.z+3.5,2.6],[POI.stone.x,POI.stone.z+4,2.6],[MINE.x,MINE.z,10.5],[MINE.x-11,MINE.z,3]];for(let k=1;k<6;k++){const t=k/6;POIT.push([POI.stone.x+(POI.dig.x-POI.stone.x)*t,POI.stone.z+(POI.dig.z-POI.stone.z)*t,2.6],[POI.stone.x+(POI.dig.x-POI.stone.x)*t,POI.stone.z+(POI.dig.z-POI.stone.z)*t+3.2,2.4],[POI.stone.x+(POI.dig.x-POI.stone.x)*t,POI.stone.z+(POI.dig.z-POI.stone.z)*t+6,1.6])}for(let k=0;k<=10;k++){const t=k/10;POIT.push([18+(MINE.x-11-18)*t,-1+(MINE.z+1-(-1))*t,2.6])}for(const dx of[-6,0,6])POIT.push([MINE.x+dx,MINE.z+12,5]);const nearPOI=(x,z,m=0)=>POIT.some(t=>(x-t[0])**2+(z-t[1])**2<(t[2]+m)**2);solids.push({x:MILL.x,z:MILL.z,r:0,box:[MILL.x-1.85,MILL.x+1.85,MILL.z-2.2,MILL.z+2.05]});const inQuarry=(x,z)=>x>QUARRY.x0-.8&&z<QUARRY.z1+.8&&x<27*WK&&z>-26*WK;
+const QUARRY={x0:16.8*WK,z1:-14.2*WK};const MINE={x:PB.x1-15,z:PB.z1-12};const MILL={x:riverX(-19.5*WK)-RW-2.3,z:-19.5*WK};
+const POI={stone:{x:-13*WK,z:-18.5*WK},dig:{x:-6.5*WK,z:-17.5*WK},shrine:{x:-14.5*WK,z:9.5*WK},door:{x:-9.6*WK,z:-22.6*WK}};const POIT=[[POI.stone.x,POI.stone.z,4.6],[POI.dig.x,POI.dig.z,2.8],[POI.shrine.x,POI.shrine.z,4.2],[POI.door.x,POI.door.z,4],[POI.door.x,POI.door.z+4,2.2],[POI.shrine.x,POI.shrine.z+3.5,2.6],[POI.stone.x,POI.stone.z+4,2.6],[MINE.x,MINE.z,15],[MINE.x-14,MINE.z,3]];for(let k=1;k<6;k++){const t=k/6;POIT.push([POI.stone.x+(POI.dig.x-POI.stone.x)*t,POI.stone.z+(POI.dig.z-POI.stone.z)*t,2.6],[POI.stone.x+(POI.dig.x-POI.stone.x)*t,POI.stone.z+(POI.dig.z-POI.stone.z)*t+3.2,2.4],[POI.stone.x+(POI.dig.x-POI.stone.x)*t,POI.stone.z+(POI.dig.z-POI.stone.z)*t+6,1.6])}for(let k=0;k<=10;k++){const t=k/10;POIT.push([18+(MINE.x-14-18)*t,-1+(MINE.z+1-(-1))*t,2.6])}for(const dx of[-11,-4,4,11])POIT.push([MINE.x+dx,MINE.z+15,6]);const nearPOI=(x,z,m=0)=>POIT.some(t=>(x-t[0])**2+(z-t[1])**2<(t[2]+m)**2);solids.push({x:MILL.x,z:MILL.z,r:0,box:[MILL.x-1.85,MILL.x+1.85,MILL.z-2.2,MILL.z+2.05]});const inQuarry=(x,z)=>x>QUARRY.x0-.8&&z<QUARRY.z1+.8&&x<27*WK&&z>-26*WK;
 const PEN={x:-15.5*WK,z:-4*WK};const inPen=(x,z)=>((x-PEN.x)/4.2)**2+((z-PEN.z)/5.6)**2<1;
 function blockedTree(x,z){return nearPOI(x,z,.6)||(Math.abs(x-MILL.x+.5)<4.5&&z>MILL.z&&z<MILL.z+9)||(x-MILL.x)**2+(z-MILL.z)**2<34||(x>-1.2*WK&&x<3.4*WK&&z>-18*WK&&z<HOUSE.z+3)||inClear(x,z)||Math.abs(x-riverX(z))<RW+.9||(x>PX0-2.5&&x<PX0+COLS+2.5&&z>PZ0-2&&z<PZ0+ROWS+2.5)||inQuarry(x,z)||inPen(x,z)||(Math.abs(z+1)<1.7&&x>0&&x<15*WK)}
 const taken=POIT.map(t=>[t[0],t[1],t[2]]);const free=(x,z,r)=>taken.every(t=>(x-t[0])**2+(z-t[1])**2>(r+t[2])**2);
@@ -531,10 +532,10 @@ const choppable=[];
 function makeTree(x,z,kind){const nm=pick(TREES[kind]),y=hgt(x,z);const g=model(nm,treeH(nm)*.82);g.userData.inner.rotation.y=R(0,6.28);
  const lp=nm.includes('Autumn')||nm.includes('Birch')?LEAFPAL.Orange:/Pine/.test(nm)?LEAFPAL.Pine:LEAFPAL.Green;g.userData.inner.traverse(c=>{if(!c.isMesh)return;c.material=c.material.clone();camFade(c.material);if(/Green|Orange|Yellow/.test(c.material.name))c.material.color=C(pick(lp))});
  g.position.set(x,y-.05,z);scene.add(g);
- const t={x,z,y,g,hp:3,alive:true,fall:0,dir:0,shake:0,kind,leaf:lp};choppable.push(t);solids.push(t);t.r=.55;return t}
+ const t={x,z,y,g,hp:TREEHP,alive:true,fall:0,dir:0,shake:0,kind,leaf:lp};choppable.push(t);solids.push(t);t.r=.55;return t}
 [[-14,-10.5,'round'],[-10.6,-9.8,'pine'],[-6,-17.5,'round'],[-3.5,-18.6,'pine'],[.8,-16.8,'round'],[-15,6.5,'round'],[-7,10.8,'pine'],[.6,11,'round'],[-19.5,-11.5,'round'],[-11.2,-6.5,'round'],[-11.4,1.9,'pine'],[-9.5,-13.5,'pine'],[-7.8,-15.2,'round'],[2.2,-12.5,'round'],[1.6,-1.4,'pine'],[-12.4,8.6,'round'],[-17.5,5.5,'pine'],[.9,8.2,'round'],[-12.2,3.2,'round'],[-1.5,-15.8,'pine'],[2.6,3.2,'round']].map(a=>[a[0]*WK,a[1]*WK,a[2]]).filter(a=>!blockedTree(a[0],a[1])).forEach(a=>makeTree(...a));
 // every tree in the forest around the farm can be chopped: it stays instanced until the first swing, then becomes its own model
-WILD.forEach(w=>{const[x,,z]=w.a;const t={x,z,y:hgt(x,z),inst:w,hp:3,alive:true,fall:0,dir:0,shake:0,kind:/Pine/.test(w.nm)?'pine':'round',r:.55,wild:true};choppable.push(t);solids.push(t)});
+WILD.forEach(w=>{const[x,,z]=w.a;const t={x,z,y:hgt(x,z),inst:w,hp:TREEHP,alive:true,fall:0,dir:0,shake:0,kind:/Pine/.test(w.nm)?'pine':'round',r:.55,wild:true};choppable.push(t);solids.push(t)});
 const _m0=new THREE.Matrix4().makeScale(0,0,0),_col=new THREE.Color();
 function realize(t){if(t.g)return;const w=t.inst,ims=INST[w.nm],parts=mparts(w.nm),[x,y,z,s,ry,ys]=w.a;const g=new THREE.Group(),inner=new THREE.Group();
  parts.forEach((p,k)=>{const im=ims[k];im.getColorAt(w.i,_col);const m=im.material.clone();camFade(m);m.color.copy(_col);const me=new THREE.Mesh(p.g,m);me.castShadow=true;me.receiveShadow=true;inner.add(me);
@@ -679,8 +680,8 @@ function targetInfo(){const C=[];const R_=x=>{C.push(x)};const p=player.position
  if(!S.bridge&&d2(BRIDGE)<3.2)R_(S.logs>=BCOST.logs&&S.stone>=BCOST.stone&&S.coins>=BCOST.coins?{kind:'bridge',label:`Repair the bridge (${BCOST.logs} logs, ${BCOST.stone} stone, ${BCOST.coins} pennies)`,tool:4,cost:10}:{label:`Broken bridge. Fix it with ${BCOST.logs} logs, ${BCOST.stone} stone and ${BCOST.coins} pennies (you carry ${S.logs} logs and ${S.stone} stone)`,none:true});
  const near=(list,max,pos=a=>a)=>{let b=null,bd=max;for(const a of list){if(a.alive===false)continue;const d=d2(pos(a));if(d<bd){bd=d;b=a}}return b?[b,bd]:null};
  const ahead=(o,bd,lim)=>{const dx=o.x-p.x,dz=o.z-p.z,l=Math.hypot(dx,dz)||1;return (dx*f.x+dz*f.z)/l>.2||bd<lim};
- {const n=near(choppable,4);if(n&&ahead(n[0],n[1],1.4))R_({kind:'tree',t:n[0],label:'Chop the tree',tool:0,cost:S.skill.wood.lv>=3?2:4})}
- {const n=near(ROCKS,3.4);if(n&&ahead(n[0],n[1],1.7)){const r=n[0];R_({kind:'rock',r,label:r.kind==='stone'?'Mine the rock':`Mine the ${r.kind} ore`,tool:5,cost:S.skill.mine.lv>=3?2:3})}}
+ {const n=near(choppable,4);if(n&&ahead(n[0],n[1],1.4))R_({kind:'tree',t:n[0],label:'Chop the tree',tool:0,cost:S.skill.wood.lv>=3?1:2})}
+ {const n=near(ROCKS,3.4);if(n&&ahead(n[0],n[1],1.7)){const r=n[0];R_({kind:'rock',r,label:r.kind==='stone'?'Mine the rock':`Mine the ${r.kind} ore`,tool:5,cost:S.skill.mine.lv>=3?1:2})}}
  {const n=near(BRAMBLES,3.6);if(n)R_(S.sword?{kind:'bramble',b:n[0],label:'Hack through the brambles',tool:6,cost:1}:{label:'Thick brambles. Something sharp would cut through',none:true})}
  if(S.sword){const n=near(TUFTS,2.8);if(n)R_({kind:'grass',u:n[0],label:'Cut the tall grass',tool:6,cost:0})}
  {const n=near(sheep,3.6,a=>a.position);if(n){const a=n[0],u=a.userData;R_({kind:'pet',a,label:u.gift?`${u.name} has something for you`:u.petToday?`Pet ${u.name} again`:`Pet ${u.name}`,tool:4})}}
@@ -731,7 +732,7 @@ function finishAct(A){const T=A.T;if(T.kind==='swing'){whiff(A);return}if(T.kind
  S.energy=Math.max(0,S.energy-(T.cost||0));S.min+=T.cost?6:0;const P=A.pos;
  if(T.kind==='mill'){millStage(P);return}
  if(T.kind&&T.kind.startsWith('poi')){poiDone(T,P);return}
- if(T.kind==='tree'){const t=T.t;t.hp=Math.max(0,t.hp-comboHit(P));t.shake=.45;SND('chop',P);const hp={x:t.x,y:t.y+.9,z:t.z};impact(t.g,hp,{punch:.1,shake:.16});hpShow(hp,t.hp,t.max||3);
+ if(T.kind==='tree'){const t=T.t;t.hp=Math.max(0,t.hp-comboHit(P)*axeDmg());t.shake=.45;SND('chop',P);const hp={x:t.x,y:t.y+.9,z:t.z};impact(t.g,hp,{punch:.1,shake:.16});hpShow(hp,t.hp,t.max||TREEHP);
   emit(hp,16,['#C89A6A','#E8C9A0','#8B5A3A','#F4DEC0'],{size:.15,up:4.2,spread:.4,sp:3.2,life:1.1});
   emit({x:t.x,y:t.y+2.6,z:t.z},8,t.leaf,{size:.1,up:.8,g:2.2,spread:1.4,life:1.6,sp:1});gainXP('wood',2,{x:t.x,y:t.y,z:t.z});
   if(t.hp<=0){t.alive=false;t.landed=false;t.dir=player.rotation.y;SND('fall',P);camShake=.3;hitStop=.1;const n=3+Math.floor(rnd()*3)+(S.skill.wood.lv>=2?1:0);S.logs+=n;popText({x:t.x,y:t.y+.6,z:t.z},`Timber! +${n} logs`,'#FCEBD0',true);
@@ -1167,7 +1168,7 @@ function closeBoard(){$('board').style.display='none';S.boardOpen=false;canvas.f
 $('bdClose').onclick=closeBoard;
 $('bdList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const o=S.orders[+b.dataset.i];if(!canFill(o))return;
  for(const k in o.need)S[k]-=o.need[k];S.coins+=o.reward;S.standing+=o.st;S.filled++;o.done=true;SND('coin');flyCoins(BOARD,o.reward);ev('order');toast(`${o.who} paid ${o.reward} pennies`);hud();renderBoard()});
-$('bdFoot').addEventListener('click',e=>{if(e.target.id!=='bdAxe'||e.target.disabled)return;S.coins-=150;S.axe=2;choppable.forEach(t=>{if(t.alive)t.hp=Math.min(t.hp,2)});SND('buy');toast('Sharper axe! Trees fall in 2 chops');hud();renderBoard()});
+$('bdFoot').addEventListener('click',e=>{if(e.target.id!=='bdAxe'||e.target.disabled)return;S.coins-=150;S.axe=2;SND('buy');toast('Sharper axe! Trees fall in 2 chops');hud();renderBoard()});
 // called by sleep(): burn firewood, regrow trees, run the calendar
 function overnight(forced){const need=coldNeed(S.day),burn=Math.min(S.wood,need),short=need-burn;S.wood-=burn;S.burned+=burn;drawWood();
  let msg=short?`A cold night: the woodpile ran short by ${short}. You woke up stiff.`:`A warm night. The hearth burned ${burn} log${burn>1?'s':''}.`;
@@ -1175,7 +1176,7 @@ function overnight(forced){const need=coldNeed(S.day),burn=Math.min(S.wood,need)
  S.day++;if(S.day>md||!S.orders.length)newOrders();
  choppable.forEach(t=>{if(t.alive||t.regrow===undefined||S.day<t.regrow)return;const k=S.day-t.regrow;const sc=Math.min(1,.4+.3*k);
   if(t.stump){scene.remove(t.stump);t.stump=null}t.landed=false;t.lt=0;t.g.visible=true;t.g.rotation.set(0,0,0);t.fall=0;t.g.scale.setScalar(sc);t.growing=sc<1;t.r=.4;
-  if(sc>=1){t.alive=true;t.hp=Math.max(1,(S.axe>2?1:S.axe>1?2:3)-(S.skill.wood.lv>=5?1:0));t.regrow=undefined;t.r=.55}});
+  if(sc>=1){t.alive=true;t.hp=TREEHP;t.regrow=undefined;t.r=.55}});
  nightWorld();return{energyPenalty:short*20,msg}}
 function winterCheck(){seasonCheck()}
 function oldWinterCheck(){if(S.day<=AUTUMN_DAYS||S.winterShown)return;S.winterShown=true;const ok=S.wood>=WINTER_GOAL;
@@ -1214,7 +1215,7 @@ function placeFree(x0,x1,z0,z1,clear=1.1,tries=240){for(let i=0;i<tries;i++){con
  let bad=false;for(const s of solids){if(s.gone||s.box)continue;if((x-s.x)**2+(z-s.z)**2<(Math.max(s.r,0)+clear)**2){bad=true;break}}if(bad||collide(x,z))continue;return{x,z}}return null}
 // ---- mining: rocks with stone, copper and gold ----
 const oreM={copper:mat('#E0834A',{roughness:.35,emissive:C('#7a2a08'),emissiveIntensity:.5}),gold:mat('#F8D648',{roughness:.3,emissive:C('#8a6200'),emissiveIntensity:.7})};
-const RKD={stone:{hp:3,item:'stone',n:[1,2],col:['#B8B0A4','#8E867C','#D8D0C4','#6E665C'],xp:3,tint:'#B8B0A4'},copper:{hp:4,item:'copper',n:[1,2],col:['#E0834A','#B8B0A4','#8E867C','#FFB27A'],xp:6,tint:'#A39B8F'},gold:{hp:5,item:'gold',n:[1,2],col:['#F8D648','#B8B0A4','#FFF2A0','#8E867C'],xp:12,tint:'#958E86'}};
+const RKD={stone:{hp:8,item:'stone',n:[1,2],col:['#B8B0A4','#8E867C','#D8D0C4','#6E665C'],xp:3,tint:'#B8B0A4'},copper:{hp:11,item:'copper',n:[1,2],col:['#E0834A','#B8B0A4','#8E867C','#FFB27A'],xp:6,tint:'#A39B8F'},gold:{hp:14,item:'gold',n:[1,2],col:['#F8D648','#B8B0A4','#FFF2A0','#8E867C'],xp:12,tint:'#958E86'}};
 const ROCKS=[];
 function makeRock(x,z,kind){const g=model(pick(['Rock_3','Rock_5']),kind==='stone'?R(.7,.95):R(.9,1.15),{center:true});g.userData.inner.rotation.y=R(0,6.28);
  if(kind!=='stone')for(let i=0;i<6;i++){const a=i*1.1+R(0,.5),rr=R(.22,.4);const cr=mesh(G.ico0,oreM[kind],Math.cos(a)*rr,R(.3,.7),Math.sin(a)*rr,false);cr.scale.set(.09,.18,.09).multiplyScalar(R(.8,1.4));cr.rotation.set(R(-.7,.7),R(0,3),R(-.7,.7));g.add(cr)}
@@ -1222,7 +1223,7 @@ function makeRock(x,z,kind){const g=model(pick(['Rock_3','Rock_5']),kind==='ston
 for(let i=0,tr=0;i<Math.round(26*DK)&&tr<1500;tr++){const p=placeFree(-20*WK,4*WK,-22.5*WK,12*WK,.95,80);if(!p||p.x>riverX(p.z)-RW-1.2||inClear(p.x,p.z)||Math.hypot(p.x-HOUSE.x,p.z-HOUSE.z)<9||Math.hypot(p.x-PX0-COLS/2,p.z-PZ0-ROWS/2)<7||inPen(p.x,p.z))continue;i++;makeRock(p.x,p.z,i%4===0?'copper':'stone')}
 for(const k of['stone','stone','stone','copper','copper','copper','copper','copper','gold','gold','gold','gold']){const p=placeFree(QUARRY.x0+1,25*WK,-23.2*WK,QUARRY.z1-.8,1.1);if(p)makeRock(p.x,p.z,k)}
 
-function hitRock(r,P){if(!r.alive)return;const K=RKD[r.kind],rp={x:r.x,y:hgt(r.x,r.z)+.5,z:r.z};r.hp=Math.max(0,r.hp-comboHit(rp));SND('mine',rp);impact(r.g,rp,{punch:.22,shake:.16,col:r.kind==='gold'?'#FFE07A':'#FFF2C8'});
+function hitRock(r,P){if(!r.alive)return;const K=RKD[r.kind],rp={x:r.x,y:hgt(r.x,r.z)+.5,z:r.z};r.hp=Math.max(0,r.hp-comboHit(rp)*pickDmg());SND('mine',rp);impact(r.g,rp,{punch:.22,shake:.16,col:r.kind==='gold'?'#FFE07A':'#FFF2C8'});
  emit(rp,14,K.col,{size:.15,up:4,spread:.5,sp:3});hpShow(rp,r.hp,r.max);
  if(r.hp>0)return;r.alive=false;r.gone=true;r.back=S.day+2;SND('crack',rp);hitStop=Math.max(hitStop,.1);camShake=.36;emit(rp,30,K.col,{size:.21,up:5.5,spread:.8,sp:4,life:1.3});ringFx(rp,2.3);
  setTimeout(()=>scene.remove(r.g),40);const n=K.n[0]+Math.floor(rnd()*(K.n[1]-K.n[0]+1))+(S.skill.mine.lv>=2&&r.kind==='stone'?1:0);S[K.item]+=n;
@@ -1259,7 +1260,7 @@ function petAnimal(a){const u=a.userData,ap={x:a.position.x,y:a.position.y,z:a.p
 function giveGift(a){const u=a.userData,gp={x:a.position.x,y:a.position.y+.6,z:a.position.z};
  if(u.type==='Cow'||u.type==='Alpaca'){const k=u.type==='Cow'?'milk':'wool';S[k]++;fly(k,gp,1);popText(gp,`${u.name} gives you a ${ITEMS[k].n[0]}`,'#FCEBD0',true);SND('find');if(discover(k))banner(`New: ${jName(k)}`,'Added to your journal',ITEMS[k].c,icon(k,34))}
  else{popText(gp,`${u.name} nudges something toward you`,'#FCEBD0',true);gotFind(u.type==='Horse'&&rnd()<.5?'shoe':rollFind(false),gp)}}
-function nightWorld(){for(const r of ROCKS)if(!r.alive&&S.day>=r.back){r.alive=true;r.gone=false;r.hp=r.max=Math.max(1,RKD[r.kind].hp-(S.skill.mine.lv>=5?1:0)-(S.pickT>1?1:0));scene.add(r.g)}
+function nightWorld(){for(const r of ROCKS)if(!r.alive&&S.day>=r.back){r.alive=true;r.gone=false;r.hp=r.max=RKD[r.kind].hp;scene.add(r.g)}
  for(const u of TUFTS)if(!u.alive&&rnd()<.55){u.alive=true;u.g.visible=true}
  for(const a of sheep){const u=a.userData;if(u.petToday&&u.love>=2)u.gift=true;u.petToday=false}}
 // ---- wildlife: rabbits, songbirds, a passing flock, butterflies, fireflies, ducks and jumping fish ----
@@ -1498,33 +1499,33 @@ for(const o of VDATA){const g=new THREE.Group();const body=rigged(o.m);body.trav
  if(A.Idle){A.Idle.play();mixer.update(Math.random()*2)}g.position.set(v.x,hgt(v.x,v.z),v.z);g.rotation.y=.4;scene.add(g);solids.push(v);VILL.push(v);
  const b=document.createElement('div');b.className='vbub';b.textContent='!';document.body.appendChild(b);v.bub=b}
 // ---------- the old mine past the bridge, with three goblins ----------
-var caveK=0;const inMine=(x,z,m=1)=>((x-MINE.x)/(8.6*m))**2+((z-MINE.z)/(6.6*m))**2<1;
+var caveK=0;const MS=1.5;const inMine=(x,z,m=1)=>((x-MINE.x)/(8.6*MS*m))**2+((z-MINE.z)/(6.6*MS*m))**2<1;
 const MINEG={g:new THREE.Group(),flames:[]};scene.add(MINEG.g);
 {const y0=hgt(MINE.x,MINE.z),G2=MINEG.g;
  // dark rubble floor that follows the ground
  const fg=new THREE.CircleGeometry(1,56,0,Math.PI*2);fg.rotateX(-Math.PI/2);const pa=fg.attributes.position;
- for(let i=0;i<pa.count;i++){const x=MINE.x+pa.getX(i)*9.6,z=MINE.z+pa.getZ(i)*7.6;pa.setXYZ(i,x,hgt(x,z)+.05,z)}fg.computeVertexNormals();
+ for(let i=0;i<pa.count;i++){const x=MINE.x+pa.getX(i)*9.6*MS,z=MINE.z+pa.getZ(i)*7.6*MS;pa.setXYZ(i,x,hgt(x,z)+.05,z)}fg.computeVertexNormals();
  const fl=new THREE.Mesh(fg,tmat('dirt.jpg','#6E625A',{rep:4}));fl.receiveShadow=true;G2.add(fl);
  // rock walls: a tall back cliff with the tunnel, side walls, and a low front with a gap for the path in
  const wall=(x,z,h,r)=>{const o=model(pick(['Rock_3','Rock_5','Rock_Moss_4']),h,{center:true});o.position.set(x,hgt(x,z)-.25,z);o.rotation.y=R(0,6.28);o.scale.x*=R(1,1.4);G2.add(o);solids.push({x,z,r})};
- for(let a=0;a<Math.PI*2;a+=.2){const cx=Math.cos(a),sz=Math.sin(a);const x=MINE.x+cx*9.4,z=MINE.z+sz*7.4;
+ for(let a=0;a<Math.PI*2;a+=.13){const cx=Math.cos(a),sz=Math.sin(a);const x=MINE.x+cx*9.4*MS,z=MINE.z+sz*7.4*MS;
   if(Math.abs(a-Math.PI)<.5)continue; // the way in, facing the river
   const back=sz<-.35,front=sz>.2;wall(x,z,back?R(3.4,4.6):front?R(.45,.7):R(1.6,2.3)*(1-.5*Math.max(0,sz)),back?1.5:front?.55:1.1)}
  // the tunnel mouth in the back cliff
- const tz=MINE.z-6.3,ty=hgt(MINE.x,tz),wood=tmat('bark.jpg','#8A6A4E');
+ const tz=MINE.z-6.3*MS,ty=hgt(MINE.x,tz),wood=tmat('bark.jpg','#8A6A4E');
  const hole=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.6),new THREE.MeshBasicMaterial({color:0x0b0806}));hole.position.set(MINE.x,ty+1.3,tz-.1);G2.add(hole);
  [-1.3,1.3].forEach(dx=>{const o=mesh(G.box,wood,MINE.x+dx,ty+1.4,tz,true);o.scale.set(.32,2.9,.32);G2.add(o)});
  const lin=mesh(G.box,wood,MINE.x,ty+2.95,tz,true);lin.scale.set(3.3,.34,.4);G2.add(lin);
  // rails and a little cart
- const rail=tmat('planks.jpg','#7A5E44');for(let k=0;k<6;k++){const sl=mesh(G.box,rail,MINE.x,hgt(MINE.x,tz+1+k*.7)+.07,tz+1+k*.7,false);sl.scale.set(1.5,.08,.22);G2.add(sl)}
- {const c=model('mv_Cart',1.1,{center:true});c.position.set(MINE.x+2.4,hgt(MINE.x+2.4,MINE.z-2.6),MINE.z-2.6);c.rotation.y=.4;G2.add(c);solids.push({x:MINE.x+2.4,z:MINE.z-2.6,r:.9})}
+ const rail=tmat('planks.jpg','#7A5E44');for(let k=0;k<10;k++){const sl=mesh(G.box,rail,MINE.x,hgt(MINE.x,tz+1+k*.7)+.07,tz+1+k*.7,false);sl.scale.set(1.5,.08,.22);G2.add(sl)}
+ {const c=model('mv_Cart',1.1,{center:true});c.position.set(MINE.x+3.6,hgt(MINE.x+3.6,MINE.z-3.9),MINE.z-3.9);c.rotation.y=.4;G2.add(c);solids.push({x:MINE.x+3.6,z:MINE.z-3.9,r:.9})}
  // torches on posts
  const fM=new THREE.MeshBasicMaterial({color:0xffb050});
- for(const[dx,dz]of[[-2.2,-5.2],[2.2,-5.2],[-6.6,.4],[5.8,2.2]]){const x=MINE.x+dx,z=MINE.z+dz,y=hgt(x,z);const p=mesh(G.box,wood,x,y+.8,z,true);p.scale.set(.14,1.6,.14);G2.add(p);
+ for(const[dx,dz]of[[-2.2,-5.2],[2.2,-5.2],[-6.6,.4],[5.8,2.2],[-9,-5],[9,-4.4],[-8,6.4],[7,7.4],[0,8.6]]){const x=MINE.x+dx*MS,z=MINE.z+dz*MS,y=hgt(x,z);const p=mesh(G.box,wood,x,y+.8,z,true);p.scale.set(.14,1.6,.14);G2.add(p);
   const f=mesh(G.ico0,fM,x,y+1.75,z,false);f.scale.set(.13,.22,.13);G2.add(f);MINEG.flames.push(f)}
- MINEG.light=new THREE.PointLight(C('#FF9A48'),0,16,2);MINEG.light.position.set(MINE.x,y0+2.4,MINE.z-1.5);scene.add(MINEG.light);
+ MINEG.light=new THREE.PointLight(C('#FF9A48'),0,28,2);MINEG.light.position.set(MINE.x,y0+2.4,MINE.z-1.5);scene.add(MINEG.light);
  // ore worth fighting for
- for(const[k,dx,dz]of[['gold',-3.6,-3.6],['gold',4.4,-3.4],['gold',-1,-.6],['copper',-5.6,-1.2],['copper',6,0],['copper',1.8,2.4],['stone',-3.4,3]])makeRock(MINE.x+dx,MINE.z+dz,k)}
+ for(const[k,dx,dz]of[['gold',-3.6,-3.6],['gold',4.4,-3.4],['gold',-1,-.6],['copper',-5.6,-1.2],['copper',6,0],['copper',1.8,2.4],['stone',-3.4,3],['gold',-8,-4.6],['gold',9,3],['copper',-9,2.4],['copper',3.4,6.6],['copper',-4.4,6],['stone',7.4,-1.6],['stone',-1.4,8.2],['stone',-10.4,-1.4],['gold',0.6,-6.6]])makeRock(MINE.x+dx*MS*.82,MINE.z+dz*MS*.82,k)}
 // goblins: small, green, quick and noisy. Three hits each with the sword
 const GOBS=[];
 function makeGob(hx,hz){if(!MD.Goblin)MD.Goblin=VOXGEN.Goblin();const g=new THREE.Group();const body=rigged('Goblin');
@@ -1532,8 +1533,8 @@ function makeGob(hx,hz){if(!MD.Goblin)MD.Goblin=VOXGEN.Goblin();const g=new THRE
  const mixer=new THREE.AnimationMixer(body),CL=clipsOf('Goblin'),A={};for(const n of['Idle','Running_A','Walking_A','1H_Melee_Attack_Chop'])if(CL[n])A[n]=mixer.clipAction(CL[n]);
  const v={g,body,mixer,A,cur:'Idle',x:hx,z:hz,hx,hz,hp:3,max:3,alive:true,st:'idle',t:R(0,2),cd:0,kb:{x:0,z:0},die:0,chat:R(2,6)};
  if(A.Idle){A.Idle.play();mixer.update(Math.random()*2)}g.position.set(hx,hgt(hx,hz),hz);g.rotation.y=R(0,6.28);scene.add(g);GOBS.push(v);return v}
-for(const[dx,dz]of[[-2.6,-2.2],[3,-1],[.4,1.8]])makeGob(MINE.x+dx,MINE.z+dz);
-function gobReset(){for(const v of GOBS){v.hp=v.max;v.alive=true;v.st='idle';v.die=0;v.x=v.hx;v.z=v.hz;v.g.visible=true;v.g.rotation.set(0,R(0,6.28),0);v.g.scale.setScalar(1);vAnim(v,'Idle',{force:1})}S.gobClear=0}
+for(const[dx,dz]of[[-2.6,-2.2],[3,-1],[.4,1.8],[-7,3],[7.4,3.6],[-1,-7.4]])makeGob(MINE.x+dx*MS*.85,MINE.z+dz*MS*.85);
+function gobReset(){for(const v of GOBS){v.fled=0;v.agg=0;v.alert=0;v.hp=v.max;v.alive=true;v.st='idle';v.die=0;v.x=v.hx;v.z=v.hz;v.g.visible=true;v.g.rotation.set(0,R(0,6.28),0);v.g.scale.setScalar(1);vAnim(v,'Idle',{force:1})}S.gobClear=0}
 function gobHit(v,P){if(!v.alive)return;const p=player.position;v.hp-=comboHit({x:v.x,y:hgt(v.x,v.z)+.7,z:v.z});const gp={x:v.x,y:hgt(v.x,v.z)+.6,z:v.z};
  SND('clang',gp);SND('gobhit',gp);impact(v.g,gp,{punch:.3,shake:.2,col:'#D8F0B0',stop:.08});emit(gp,10,['#86B85E','#5E8A3E','#E8E0C8'],{size:.1,up:3,spread:.4});hpShow(gp,Math.max(0,v.hp),v.max);
  const dx=v.x-p.x,dz=v.z-p.z,d=Math.hypot(dx,dz)||1;v.kb.x=dx/d*5;v.kb.z=dz/d*5;v.st='stun';v.t=.45;v.cd=Math.max(v.cd,.6);
@@ -1546,8 +1547,8 @@ EXTRA_T.push((R_,d2,p)=>{let b=null,bd=5.8;for(const v of GOBS){if(!v.alive)cont
 let gobSeen=false;
 function tickGobs(dt,time){const p=player.position;const inside=inMine(p.x,p.z,1.15);
  caveK+=((inMine(p.x,p.z,1.05)?1:0)-caveK)*Math.min(1,dt*2);window.__caveK=caveK;
- const fl=1+.18*Math.sin(time*13)+.1*Math.sin(time*7.7);MINEG.light.intensity=Math.max(0,1-Math.hypot(p.x-MINE.x,p.z-MINE.z)/26)*2.6*fl;MINEG.flames.forEach((f,i)=>{f.scale.y=.22*(1+.2*Math.sin(time*11+i*2));f.scale.x=f.scale.z=.13*(1+.12*Math.sin(time*9+i))});
- if(!gobSeen&&running&&Math.hypot(p.x-MINE.x,p.z-MINE.z)<16){gobSeen=true;banner('The old mine','Something small and green is moving in there. Your sword might come in handy','#9FD0E8');SND('gob',{x:MINE.x,y:1,z:MINE.z})}
+ const fl=1+.18*Math.sin(time*13)+.1*Math.sin(time*7.7);MINEG.light.intensity=Math.max(0,1-Math.hypot(p.x-MINE.x,p.z-MINE.z)/40)*2.8*fl;MINEG.flames.forEach((f,i)=>{f.scale.y=.22*(1+.2*Math.sin(time*11+i*2));f.scale.x=f.scale.z=.13*(1+.12*Math.sin(time*9+i))});
+ if(!gobSeen&&running&&Math.hypot(p.x-MINE.x,p.z-MINE.z)<24){gobSeen=true;banner('The old mine','Something small and green is moving in there. Your sword might come in handy','#9FD0E8');SND('gob',{x:MINE.x,y:1,z:MINE.z})}
  for(const v of GOBS){v.mixer.update(dt);
   if(v.st==='dead'){v.die+=dt;const k=Math.min(1,v.die/.4);v.g.rotation.x=-k*Math.PI/2*.9;if(v.die>1.2){const s=Math.max(0,1-(v.die-1.2)*2);v.g.scale.setScalar(s);if(s<=0)v.g.visible=false}continue}
   const dx=p.x-v.x,dz=p.z-v.z,d=Math.hypot(dx,dz);v.cd-=dt;v.chat-=dt;
@@ -1557,14 +1558,27 @@ function tickGobs(dt,time){const p=player.position;const inside=inMine(p.x,p.z,1
   else if(v.st==='wind'){v.t-=dt;v.g.rotation.y=Math.atan2(dx,dz);if(v.t<=0){v.st='chase';v.cd=1.3;
     if(d<1.7&&running&&!CINE.on){S.energy=Math.max(0,S.energy-6);SND('hurt',p);camShake=Math.max(camShake,.25);popText({x:p.x,y:p.y+.2,z:p.z},'-6 energy','#FF8A7A');
      const k=d||1;const nx=p.x+dx/k*1.1,nz=p.z+dz/k*1.1;if(!collide(nx,nz)){p.x=nx;p.z=nz}hud();
-     if(S.energy<=0){fading=true;$('fade').style.opacity=1;setTimeout(()=>{const ex=MINE.x-12.5,ez=MINE.z;p.set(ex,hgt(ex,ez),ez);S.energy=20;hud();$('fade').style.opacity=0;fading=false;toast('You stumbled out of the mine, worn out. Rest a little before going back',4)},700)}}}}
-  else{const aggro=running&&!CINE.on&&(inside||d<7)&&d<13;
-   if(aggro){v.st='chase';if(d<1.25&&v.cd<=0){v.st='wind';v.t=.5;vAnim(v,'1H_Melee_Attack_Chop',{once:1,force:1,speed:1.1});SND('gob',{x:v.x,y:1,z:v.z})}
-    else if(d>1.1){const sp=2.7;mx+=dx/d*sp*dt;mz+=dz/d*sp*dt;v.g.rotation.y=Math.atan2(dx,dz);if(v.cur!=='Running_A')vAnim(v,'Running_A',{speed:1.25})}else if(v.cur!=='Idle'&&v.st!=='wind')vAnim(v,'Idle')}
-   else{v.st='idle';v.t-=dt;const hx=v.hx-v.x,hz=v.hz-v.z,hd=Math.hypot(hx,hz);
+     if(S.energy<=0){fading=true;$('fade').style.opacity=1;setTimeout(()=>{const ex=MINE.x-15.5,ez=MINE.z;p.set(ex,hgt(ex,ez),ez);S.energy=20;hud();$('fade').style.opacity=0;fading=false;toast('You stumbled out of the mine, worn out. Rest a little before going back',4)},700)}}}}
+  else if(v.st==='flee'){v.t-=dt;const hx=v.hx-v.x,hz=v.hz-v.z,hd=Math.hypot(hx,hz)||1;mx+=hx/hd*3.4*dt;mz+=hz/hd*3.4*dt;v.g.rotation.y=Math.atan2(hx,hz);if(v.cur!=='Running_A')vAnim(v,'Running_A',{speed:1.3});if(v.t<=0){v.st='chase';v.cd=.5;v.hp=Math.min(v.max,v.hp+1);v.fled=1;hpShow({x:v.x,y:hgt(v.x,v.z)+.6,z:v.z},v.hp,v.max)}}
+  else{v.alert=(v.alert||0)-dt;const aggro=running&&!CINE.on&&(inside||d<9||v.alert>0)&&d<24;
+   if(aggro){
+    if(!v.agg){v.agg=1;GOBS.forEach(o=>{if(o.alive&&o!==v&&Math.hypot(o.x-v.x,o.z-v.z)<14)o.alert=6})}
+    v.st='chase';const now=performance.now()/1000;
+    const nAl=GOBS.filter(o=>o.alive&&o.agg);const idx=Math.max(0,nAl.indexOf(v));
+    // a wounded goblin runs for its corner and catches its breath once
+    if(v.hp<=1&&v.max>1&&!v.fled&&v.hp>0){v.st='flee';v.t=2.6;SND('gob',{x:v.x,y:1,z:v.z})}
+    // it sidesteps your swing if it sees it coming
+    else if(S.act&&S.act.k==='slash'&&S.act.t<.12&&d<2.7&&(v.dodgeCd||0)<now&&rnd()<.55){v.dodgeCd=now+2.4;const px=-dz/(d||1),pz=dx/(d||1),sg=rnd()<.5?1:-1;v.kb.x=px*sg*7;v.kb.z=pz*sg*7;v.cd=Math.max(v.cd,.5)}
+    else if(d<1.25&&v.cd<=0&&(window.__gtok||0)<now){window.__gtok=now+.85;v.st='wind';v.t=R(.34,.6);v.g.rotation.y=Math.atan2(dx,dz);vAnim(v,'1H_Melee_Attack_Chop',{once:1,force:1,speed:1.1});SND('gob',{x:v.x,y:1,z:v.z})}
+    else{
+     // surround: each goblin takes its own angle around you, closing in while one at a time commits to a strike
+     const n=Math.max(1,nAl.length),ang=idx*(6.283/n)+time*.35,rr=d>4?0:(v.cd>0||(window.__gtok||0)>=now?2.1:1.0);
+     let tx=p.x+Math.cos(ang)*rr,tz=p.z+Math.sin(ang)*rr;const ex=tx-v.x,ez=tz-v.z,ed=Math.hypot(ex,ez);
+     if(ed>.35){const sp=(d>4?3.1:2.5);mx+=ex/ed*sp*dt;mz+=ez/ed*sp*dt;v.g.rotation.y=Math.atan2(dx,dz);if(v.cur!=='Running_A')vAnim(v,'Running_A',{speed:1.25})}else if(v.cur!=='Idle'&&v.st!=='wind')vAnim(v,'Idle')}}
+   else{v.st='idle';v.agg=0;v.t-=dt;const hx=v.hx-v.x,hz=v.hz-v.z,hd=Math.hypot(hx,hz);
     if(hd>.4){mx+=hx/hd*1.4*dt;mz+=hz/hd*1.4*dt;v.g.rotation.y=Math.atan2(hx,hz);if(v.cur!=='Walking_A')vAnim(v,'Walking_A')}
     else{if(v.cur!=='Idle')vAnim(v,'Idle');if(v.t<0){v.t=R(2,5);v.hx=MINE.x+R(-4,4);v.hz=MINE.z+R(-3,3)}}}}
-  let nx=v.x+mx,nz=v.z+mz;if(!inMine(nx,nz,.9)){const a=Math.atan2(nz-MINE.z,nx-MINE.x);nx=MINE.x+Math.cos(a)*8.6*.89;nz=MINE.z+Math.sin(a)*6.6*.89}
+  let nx=v.x+mx,nz=v.z+mz;if(!inMine(nx,nz,.9)){const a=Math.atan2(nz-MINE.z,nx-MINE.x);nx=MINE.x+Math.cos(a)*8.6*MS*.89;nz=MINE.z+Math.sin(a)*6.6*MS*.89}
   for(const o of GOBS)if(o!==v&&o.alive){const ox=nx-o.x,oz=nz-o.z,od=Math.hypot(ox,oz);if(od<.8&&od>0){nx+=ox/od*(.8-od)*.5;nz+=oz/od*(.8-od)*.5}}
   v.x=nx;v.z=nz;v.g.position.set(nx,hgt(nx,nz),nz);
   const pd=Math.hypot(p.x-nx,p.z-nz);if(pd<.75&&pd>0){const nx2=nx+(p.x-nx)/pd*.75,nz2=nz+(p.z-nz)/pd*.75;if(!collide(nx2,nz2)){p.x=nx2;p.z=nz2}}}}
@@ -2036,8 +2050,9 @@ const TOOLSHOP=[
  {id:'can',n:'Copper watering pot',d:'Waters three crops in a row at once',c:{coins:220},show:()=>S.can<2,buy:()=>{S.can=2}},
  {id:'rod',n:'Fishing rod',d:'Fish from the riverbank, day or night',c:{coins:60},show:()=>!S.rod,buy:()=>{S.rod=1;fillNew()}},
  {id:'pot',n:'Cooking pot',d:'Cook meals at the fire for lots of energy',c:{coins:90},show:()=>!S.pot,buy:()=>{S.pot=1;fillNew()}},
- {id:'pick',n:'Copper pickaxe',d:'Every rock breaks one swing sooner',c:{coins:200,copper:10},show:()=>S.pickT<2,buy:()=>{S.pickT=2;ROCKS.forEach(r=>{if(r.alive&&r.hp>1)r.hp=Math.max(1,r.hp-1)})}},
- {id:'axe',n:'Iron axe',d:'Fells any tree in one swing',c:{coins:350,copper:8,gold:2},show:()=>S.axe<3,need:()=>S.axe<2?'Get the sharper axe from the board first':'',buy:()=>{S.axe=3;choppable.forEach(t=>{if(t.alive)t.hp=Math.min(t.hp,1)})}}];
+ {id:'pick',n:'Copper pickaxe',d:'Twice the bite: rocks break in half the swings',c:{coins:200,copper:10},show:()=>S.pickT<2,buy:()=>{S.pickT=2}},
+ {id:'pick3',n:'Iron pickaxe',d:'Four times the bite: even gold ore gives way in a few swings',c:{coins:420,copper:12,gold:3},show:()=>S.pickT===2,buy:()=>{S.pickT=3}},
+ {id:'axe',n:'Iron axe',d:'Four times the bite: trees fall in two swings',c:{coins:350,copper:8,gold:2},show:()=>S.axe<3,need:()=>S.axe<2?'Get the sharper axe from the board first':'',buy:()=>{S.axe=3}}];
 renderShop=function(){const fl=S.skill.farm.lv,si=seasonIdx(Math.min(S.day,END_DAY));
  let h=`<p class="shh">${SN[si]} seeds</p>`+SEEDSHOP.map(([k,n,c,lv],i)=>!inSeason(k)?'':`<div class="ord"><div><b>${CROPS[k].name} seeds × ${n}</b><span>${c} pennies</span><small>${lv>fl?`Needs Farming level ${lv}`:`Ripe after ${CROPS[k].grow} watered night${CROPS[k].grow>1?'s':''} · sells for ${PRICE(CROPS[k].item)}`} · you have ${S.seeds[k]}</small></div><button data-i="${i}" ${lv>fl||S.coins<c?'disabled':''}>Buy</button></div>`).join('');
  const ts=TOOLSHOP.filter(t=>t.show());
@@ -2169,11 +2184,11 @@ renderReqs();
 ITEMS.amethyst={n:['amethyst','amethysts'],p:90,c:'#B48AE0'};if(S.amethyst===undefined)S.amethyst=0;JOUR.find(j=>j[0]==='Minerals')[1].push('amethyst');JTOTAL++;MILES[MILES.length-1][0]=JTOTAL;
 NEWICON.amethyst=`<path d="M10 2 L16 8 L13 18 L7 18 L4 8z" fill="#B48AE0"/><path d="M10 2 L10 18 M4 8 L16 8 M7 18 L10 8 L13 18" stroke="#7A4EB0" stroke-width=".8" fill="none"/>`;
 oreM.gem=mat('#B48AE0',{roughness:.25,emissive:C('#4a1a7a'),emissiveIntensity:.8});
-RKD.gem={hp:6,item:'amethyst',n:[1,2],col:['#B48AE0','#8E867C','#E0C8FF','#6E665C'],xp:18,tint:'#8E867C'};
+RKD.gem={hp:18,item:'amethyst',n:[1,2],col:['#B48AE0','#8E867C','#E0C8FF','#6E665C'],xp:18,tint:'#8E867C'};
 if(S.mineDeep===undefined)S.mineDeep=1;if(S.deepChest===undefined)S.deepChest=0;
 const MFL={f:1,rocks:[],foes:[],deco:new THREE.Group(),down:null,up:null,chest:null,last:null};scene.add(MFL.deco);
 const MR1=ROCKS.filter(r=>inMine(r.x,r.z,1));
-const LADP={x:MINE.x+4.6,z:MINE.z+2.6},ARRP={x:MINE.x-5.6,z:MINE.z+.2},UPP={x:MINE.x-6.6,z:MINE.z+1.4};
+const LADP={x:MINE.x+6.9,z:MINE.z+3.9},ARRP={x:MINE.x-8.4,z:MINE.z+.3},UPP={x:MINE.x-9.9,z:MINE.z+2.1};
 function ladderMesh(){const g=new THREE.Group(),wm=mat('#7A5A3A'),hm=mat('#120C0A',{roughness:1});const hole=mesh(new THREE.CircleGeometry(.75,20),hm,0,.03,0,false);hole.rotation.x=-Math.PI/2;g.add(hole);
  for(const sx of[-.28,.28]){const r=mesh(tbox(.07,1.9,.07),wm,sx,.55,0);r.rotation.x=-.25;g.add(r)}for(let i=0;i<5;i++){const y=-.25+i*.36;const r=mesh(tbox(.6,.05,.05),wm,0,y,-y*.25+.06);g.add(r)}return g}
 MFL.down=ladderMesh();MFL.down.visible=false;scene.add(MFL.down);MFL.up=ladderMesh();MFL.up.visible=false;scene.add(MFL.up);
@@ -2195,7 +2210,7 @@ const FLCOL=['','','#6FD8C8','#F2B860','#B48AE0','#F8D648'];
 function freeSpot(minD=1.3){for(let t=0;t<80;t++){const x=MINE.x+R(-7.2,7.2),z=MINE.z+R(-5.4,5.4);if(!inMine(x,z,.82))continue;if(Math.hypot(x-ARRP.x,z-ARRP.z)<2.4||Math.hypot(x-UPP.x,z-UPP.z)<1.6)continue;
  if([...MFL.rocks,...MFL.foes].some(o=>Math.hypot(o.x-x,o.z-z)<minD))continue;return{x,z}}return null}
 function buildFloor(f){clearFloor();const n=8+f;const ks=[];for(let i=0;i<n;i++){const u=Math.random();ks.push(f>=4&&u<.12?'gem':f>=3&&u<.3?'gold':u<.62?'copper':'stone')}if(f>=4&&!ks.includes('gem'))ks[0]='gem';
- for(const k of ks){const p=freeSpot(1.4);if(!p)continue;const r=makeRock(p.x,p.z,k);if(S.pickT>1){r.hp=r.max=Math.max(1,r.hp-1)}MFL.rocks.push(r)}
+ for(const k of ks){const p=freeSpot(1.4);if(!p)continue;const r=makeRock(p.x,p.z,k);MFL.rocks.push(r)}
  if(f<5&&MFL.rocks.length){const cands=MFL.rocks.filter(r=>r.kind!=='gem');const r=pick(cands.length?cands:MFL.rocks);r.ladder=1}
  const cm=mat(FLCOL[f],{emissive:C(FLCOL[f]),emissiveIntensity:.9,roughness:.3});for(let i=0;i<16;i++){const p=freeSpot(.6);if(!p)continue;const c=mesh(G.ico0,cm,p.x,hgt(p.x,p.z)+.08,p.z,false);c.scale.set(.07,R(.14,.28),.07);c.rotation.set(R(-.5,.5),R(0,3),R(-.5,.5));MFL.deco.add(c)}
  for(let i=0;i<f;i++){const p=freeSpot(2);if(p)MFL.foes.push(makeBat(p.x,p.z))}for(let i=0;i<f-2;i++){const p=freeSpot(2);if(p)MFL.foes.push(makeCrab(p.x,p.z))}
@@ -2361,7 +2376,7 @@ function drawMap(){const cv=$('mapCv');if(!cv)return;const W=cv.width,H=cv.heigh
  const ell=(x,z,rx,rz,f)=>{c.beginPath();c.ellipse(X(x),Z(z),rx*sc,rz*sc,0,0,Math.PI*2);c.fillStyle=f;c.fill()};
  // clearings: farm, yard, village green, pen, quarry
  c.fillStyle='#D9CB98';c.fillRect(X(PX0-2),Z(PZ0-2),(COLS+4)*sc,(ROWS+4)*sc);ell(HOUSE.x+2,HOUSE.z+3,10,8,'#D9CB98');ell(VILL[0]?VILL[0].home.x:3,VILL[0]?VILL[0].home.z:-3,9,7,'#D9CB98');
- ell(PEN.x,PEN.z,4.6,6,'#CFC58E');c.fillStyle='#C9BBA0';c.fillRect(X(QUARRY.x0),Z(-26*WK),(27*WK-QUARRY.x0)*sc,(QUARRY.z1+26*WK)*sc);ell(MINE.x,MINE.z,9.4,7.4,'#A89C8C');
+ ell(PEN.x,PEN.z,4.6,6,'#CFC58E');c.fillStyle='#C9BBA0';c.fillRect(X(QUARRY.x0),Z(-26*WK),(27*WK-QUARRY.x0)*sc,(QUARRY.z1+26*WK)*sc);ell(MINE.x,MINE.z,9.4*MS,7.4*MS,'#A89C8C');
  // trees as little marks
  c.fillStyle='rgba(70,100,50,.55)';for(let i=0;i<choppable.length;i+=1){const t=choppable[i];if(!t.alive)continue;c.beginPath();c.arc(X(t.x),Z(t.z),Math.max(1.6,sc*.6),0,Math.PI*2);c.fill()}
  // the river
@@ -2405,7 +2420,7 @@ if(!window.process)addEventListener('keydown',e=>{const k=e.key.toLowerCase();if
 {const b=$('bTest');if(b){b.title='Test: go to the mine entrance';b.setAttribute('aria-label','Test: go to the mine entrance and get the sword');
  b.innerHTML='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 15 a7 7 0 0 1 14 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 2 v6 M6.5 5.5 L9 8 L11.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  b.onclick=()=>{if(!running||CINE.on)return;if(S.dlg)closeDlg();if(MFL&&MFL.f>1)leaveDeepNow();
-  const x=MINE.x-11,z=MINE.z;player.position.set(x,hgt(x,z),z);player.rotation.y=Math.PI/2;S.act=null;
+  const x=MINE.x-14,z=MINE.z;player.position.set(x,hgt(x,z),z);player.rotation.y=Math.PI/2;S.act=null;
   let got=false;if(!S.sword){S.sword=true;got=true;renderHot()}
   S.energy=Math.max(S.energy,60);SND('whoosh');toast(got?'Test: at the mine entrance, with the sword (key 7)':'Test: at the mine entrance',2.6);hud();canvas.focus()}}}
 
