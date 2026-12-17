@@ -205,7 +205,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <div id="ring"></div>
 <div id="board" class="p" role="dialog" aria-label="Order board"><h2>Order board</h2><p id="bdSub"></p><div id="bdCh"></div><div id="bdList"></div><div id="bdFoot"></div><button id="bdClose">Close</button></div>
 <div id="winter"><div class="card"><h2 id="wtTitle"></h2><div id="wtBody"></div><button class="go" id="wtGo">Keep playing</button><button id="wtNew">Start over</button></div></div>
-<div id="shop" class="p dlg" role="dialog" aria-label="Seed shop"><h2>Seed shop</h2><p>Turnips are quick, parsnips pay more, cabbages pay most.</p><div id="shBody"></div><button class="close" id="shClose">Close</button></div>
+<div id="shop" class="p dlg" role="dialog" aria-label="Shipping crate"><h2>Shipping crate</h2><p>Put what you have grown in the crate and it is sold for pennies. Here you can also buy seeds and tools. Turnips are quick, parsnips pay more, cabbages pay most.</p><div id="shBody"></div><button class="close" id="shClose">Close</button></div>
 <div id="journal" class="p dlg" role="dialog" aria-label="Journal"><h2>Field journal</h2><div id="skills"></div><div id="jrBody"></div><button class="close" id="jrClose">Close</button></div>
 <div id="resetq" class="p dlg" role="dialog" aria-label="Start over?"><h2>Start over?</h2><p>This wipes your farm, money, friendships and story, and starts a new game on day 1. Your settings and controls stay as they are. It can’t be undone.</p><div class="row2"><button class="close" id="rqNo">Keep playing</button><button id="rqYes" class="danger">Start over</button></div></div>
 <div id="sleepq" class="p dlg" role="dialog" aria-label="Go to bed?"><h2>Go to bed?</h2><p id="sqTxt"></p><div class="row2"><button id="sqYes">Sleep</button><button class="close" id="sqNo">Not yet</button></div></div>
@@ -246,7 +246,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <!-- Demesne Audio runtime (replaces the inline synth audio via mods/audio_bridge.js) -->
 <script src="audio/dau.js"></script>
 <script>window.DEMESNE_MODS=[]</script>
-<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script>
+<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script>
 <script src="mods/systems.js"></script>
 <script src="mods/villagers.js"></script>
 <script src="mods/ui.js"></script>
@@ -435,7 +435,7 @@ function instModel(n,list,o={}){const out=[];if(!list.length)return out;const c=
 const _sv=new THREE.Vector3();let streamT=0;
 function tickStream(dt,force){streamT-=dt;if(streamT>0&&!force)return;streamT=.25;camera.getWorldDirection(_sv);const fl=Math.hypot(_sv.x,_sv.z)||1;
  const cx=camera.position.x+_sv.x/fl*20,cz=camera.position.z+_sv.z/fl*20;const nk=new Set();let ch=false;
- for(const c of CHUNKS.values()){const d=Math.hypot(c.x-cx,c.z-cz);const had=VISK.has(c.k);if(had?d<80:d<68){nk.add(c.k);if(!had)ch=true}else if(had)ch=true}
+ for(const c of CHUNKS.values()){const d=Math.hypot(c.x-cx,c.z-cz);const had=VISK.has(c.k);if(had?d<62:d<54){nk.add(c.k);if(!had)ch=true}else if(had)ch=true}
  if(!ch&&!force)return;VISK=nk;visGen++;for(const px of INSTS)fillInst(px)}
 const TREES={round:['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_4','CommonTree_5','CommonTree_Autumn_1','CommonTree_Autumn_2','CommonTree_Autumn_3','CommonTree_Autumn_4','BirchTree_Autumn_1'],pine:['PineTree_1','PineTree_3','PineTree_Autumn_2']};
 const treeH=n=>/Pine/.test(n)?R(5.4,6.8):/Birch/.test(n)?R(5.2,6.2):R(4.6,5.8);
@@ -722,7 +722,7 @@ function targetInfo(){const C=[];const R_=x=>{C.push(x)};const p=player.position
  {const n=near(BRAMBLES,3.6);if(n)R_(S.sword?{kind:'bramble',b:n[0],label:'Hack through the brambles',tool:6,cost:1}:{label:'Thick brambles. Something sharp would cut through',none:true})}
  if(S.sword){const n=near(TUFTS,2.8);if(n)R_({kind:'grass',u:n[0],label:'Cut the tall grass',tool:6,cost:0})}
  {const n=near(sheep,3.6,a=>a.position);if(n){const a=n[0],u=a.userData;R_({kind:'pet',a,label:u.gift?`${u.name} has something for you`:u.petToday?`Pet ${u.name} again`:`Pet ${u.name}`,tool:4})}}
- if(d2(BIN)<3.6){const v=bagValue();R_({kind:'bin',label:v?`Sell your bag for ${v} pennies`:'Open the seed shop',tool:4})}
+ if(d2(BIN)<3.6){const v=bagValue();R_({kind:'bin',label:v?`Shipping crate: sell your bag for ${v} pennies`:'Shipping crate: buy seeds and tools',tool:4})}
  if(d2(BOARD)<4.4)R_({kind:'board',label:'Read the order board',tool:4});
  if(d2(DOOR)<3)R_({kind:'door',label:`Sleep (tonight burns ${Math.min(S.wood,coldNeed(S.day))} of ${coldNeed(S.day)} logs)`,tool:4});
  if(d2(FIRE)<4.5){if(S.fireDay!==S.day)R_({kind:'fire',label:S.min>=17*60?'Sit by the fire for the evening':'Sit by the fire',tool:4});else if(d2(FIRE)<2.6)R_({label:'You sat by the fire today. It will be ready again tomorrow',none:true})}
@@ -1541,7 +1541,7 @@ const MINEG={g:new THREE.Group(),flames:[]};scene.add(MINEG.g);
  for(let i=0;i<pa.count;i++){const x=MINE.x+pa.getX(i)*9.6*MS,z=MINE.z+pa.getZ(i)*7.6*MS;pa.setXYZ(i,x,hgt(x,z)+.05,z)}fg.computeVertexNormals();
  const fl=new THREE.Mesh(fg,tmat('dirt.jpg','#6E625A',{rep:4}));fl.receiveShadow=true;G2.add(fl);
  // rock walls: a tall back cliff with the tunnel, side walls, and a low front with a gap for the path in
- const wall=(x,z,h,r)=>{const o=model(pick(['Rock_3','Rock_5','Rock_Moss_4']),h,{center:true});o.position.set(x,hgt(x,z)-.25,z);o.rotation.y=R(0,6.28);o.scale.x*=R(1,1.4);G2.add(o);solids.push({x,z,r})};
+ const wall=(x,z,h,r)=>{const o=model(pick(['Rock_3','Rock_5','Rock_Moss_4']),h,{center:true});ownMats(o);o.traverse(c=>{if(c.isMesh&&c.material&&c.material.color){c.material.color.multiplyScalar(1.45);if(c.material.emissive){c.material.emissive.setHex(0x2C3446);c.material.emissiveIntensity=.7}}});o.position.set(x,hgt(x,z)-.25,z);o.rotation.y=R(0,6.28);o.scale.x*=R(1,1.4);G2.add(o);solids.push({x,z,r})};
  for(let a=0;a<Math.PI*2;a+=.13){const cx=Math.cos(a),sz=Math.sin(a);const x=MINE.x+cx*9.4*MS,z=MINE.z+sz*7.4*MS;
   if(Math.abs(a-Math.PI)<.5)continue; // the way in, facing the river
   const back=sz<-.35,front=sz>.2;wall(x,z,back?R(3.4,4.6):front?R(.45,.7):R(1.6,2.3)*(1-.5*Math.max(0,sz)),back?1.5:front?.55:1.1)}
@@ -1863,14 +1863,14 @@ const camOff=new THREE.Vector3(0,10.6,9.6),camPos=new THREE.Vector3(),camLook=ne
 const sunCol=new THREE.Color(),c1=new THREE.Color(),c2=new THREE.Color();
 function lerpC(out,stops,h){for(let i=0;i<stops.length-1;i++){const[a,ca]=stops[i],[b,cb]=stops[i+1];if(h>=a&&h<=b){out.copy(C(ca)).lerp(C(cb),(h-a)/(b-a));return out}}return out.copy(C(stops[stops.length-1][1]))}
 const SUN=[[5,'#FF9A6A'],[8,'#FFD9A8'],[13,'#FFF0D8'],[17,'#FFC98A'],[19.5,'#FF8A5A'],[21,'#6A6AB0'],[26,'#4A4A8A']];
-const FOG=[[5,'#D9B9C9'],[8,'#D8C6E2'],[13,'#D4D8E6'],[17,'#E2C6C2'],[19.5,'#C9A2B2'],[21,'#4E4466'],[26,'#2E2A44']];
+const FOG=[[5,'#D9B9C9'],[8,'#D8C6E2'],[13,'#D4D8E6'],[17,'#E2C6C2'],[19.5,'#C9A2B2'],[21,'#232A44'],[26,'#0E1222']];
 function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;const time=now/1000;if(window.__fh)window.__fh(dt,time);pollPad(dt);if(hitStop>0){hitStop-=dt;dt*=.05}
  if(running&&!fading){S.min+=dt*4;if(S.min>=26*60)sleep(true)}
  const h=S.min/60;
  // light by time of day
- lerpC(sunCol,SUN,h);sun.color.copy(sunCol);const day=h<20?1:Math.max(.15,1-(h-20)/1.5);sun.intensity=1.7*day;hemi.intensity=.35+.3*day;
+ lerpC(sunCol,SUN,h);sun.color.copy(sunCol);const day=h<20?1:Math.max(.03,1-(h-20)/1.5);sun.intensity=1.7*day;hemi.intensity=.1+.55*day;
  lerpC(c1,FOG,h);scene.background.copy(c1);post.uniforms.fogTop.value.copy(c1).convertLinearToSRGB();post.uniforms.fogBot.value.copy(c1).convertLinearToSRGB().lerp(new THREE.Color('#E8D8C8'),.25*day);post.uniforms.time.value=time;
- const ang=(h-6)/14*Math.PI;sun.position.set(player.position.x+Math.cos(ang)*-18,6+Math.sin(Math.min(Math.PI,Math.max(0,ang)))*16,player.position.z-10);sun.target.position.copy(player.position);if(caveK>.01){sun.intensity*=1-.72*caveK;hemi.intensity*=1-.55*caveK}
+ const ang=(h-6)/14*Math.PI;sun.position.set(player.position.x+Math.cos(ang)*-18,6+Math.sin(Math.min(Math.PI,Math.max(0,ang)))*16,player.position.z-10);sun.target.position.copy(player.position);if(caveK>.01){sun.intensity*=1-.72*caveK;hemi.intensity*=1-.15*caveK;hemi.intensity+=.35*caveK}
  fireL.intensity=(day<.9?3.2:2)+Math.sin(time*13)*.3+Math.sin(time*7.3)*.25;
  uWin.value=h<5.5?1.5:h<7.5?1.5-(h-5.5)*.475:h<17?.55:h<20?.55+(h-17)*.32:1.5;uTime.value=time; // voxel windows and lanterns glow at dusk; trees sway
  flames.forEach((f,i)=>{const s=1+Math.sin(time*11+i*2)*.12;f.scale.y=f.userData.h*s;f.position.y=f.userData.y+f.userData.h*s/2;f.rotation.y=time*2+i});

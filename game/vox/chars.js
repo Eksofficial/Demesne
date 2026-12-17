@@ -176,7 +176,7 @@
       const eye = old ? 0x2A2420 : o.eyes;
       S(3, 2, 6, eye); S(5, 2, 6, eye);
       S(3, 1, 6, mixc(skin, 0xE0707A, .45)); S(5, 1, 6, mixc(skin, 0xE0707A, .45));
-      S(4, 1, 7, mixc(skin, 0xC9715A, .22));
+      if (o.smallNose) S(4, 1, 6, mixc(skin, 0xC9715A, .35)); else S(4, 1, 7, mixc(skin, 0xC9715A, .22));
       if (old) S(4, 0, 7, J(mixc(skin, 0xC9715A, .22), 4, 0, 7, .02));
       S(4, 0, 6, mixc(skin, 0xA8483E, .55));
       if (o.smile !== false) { S(3, 0, 6, mixc(skin, 0xA8483E, .2)); S(5, 0, 6, mixc(skin, 0xA8483E, .2)); }
@@ -197,7 +197,7 @@
         for (const x of [1, 7]) for (let hy = 1; hy < 4; hy++) for (let z = 2; z < 5; z++) S(x, hy, z, hc2(x, hy, z));
         for (const x of [2, 6]) for (let hy = 0; hy < 2; hy++) S(x, hy, 2, hc2(x, hy, 2));
         S(3, 5, 6, hc2(3, 5, 6)); S(4, 4, 6, hc2(4, 4, 6)); S(3, 4, 6, hc2(3, 4, 6)); S(5, 4, 6, hc2(5, 4, 6));
-        for (let x = 3; x < 6; x++) S(x, 1, 0, 0xB8A27A);
+        for (let x = 3; x < 6; x++) S(x, 1, 0, 0xA8D890);
       }
       if (o.brows) { for (const x of [3, 5]) S(x, 3, 6, J(o.brows, x, 3, 6, .1)); if (old) { S(2, 3, 6, J(o.brows, 2, 3, 6, .1)); S(6, 3, 6, J(o.brows, 6, 3, 6, .1)); } }
       if (hat === 'straw') {
@@ -304,7 +304,7 @@
       S('head', { ry: s * .03, rx: lean * .6 - .04, py: abs(c) * .1 });
       S('armL', { rx: -s * .6, rz: .06 + .03 * pos(-s) }); S('lowerarml', { rx: -(.25 + .5 * P(s)) });
       if (staff) { S('armR', { rx: -.45 + s * .06, rz: -.05 }); S('lowerarmr', { rx: -.5 }); S('staff', { pz: s * 1.1 }); }
-      else { S('armR', { rx: s * .6, rz: -.06 - .03 * pos(s) }); S('lowerarmr', { rx: -(.25 + .5 * P(-s)) }); S('wristr', { rx: .5 + .25 * s }); }
+      else { S('armR', { rx: s * .25 - .15, rz: -.1 }); S('lowerarmr', { rx: -.95 - .1 * s }); S('wristr', { rx: 2.9 }); }
       if (hasSkirt) S('skirt', { rx: .07 * c + .04, rz: s * .04 });
     });
     AD('Running_A', .5, (u, S) => {
@@ -314,7 +314,7 @@
       S('torso', { ry: -s * .24, rx: lean + .22, rz: s * .03 }); S('head', { ry: s * .08, rx: -.14 + lean * .6 });
       S('armL', { rx: -s * .85 - .1, rz: .1 }); S('lowerarml', { rx: -(.9 + .5 * P(s)) });
       if (staff) { S('armR', { rx: -.9 + s * .12, rz: -.08 }); S('lowerarmr', { rx: -.6 }); S('staff', { pz: s * 1.5 }); }
-      else { S('armR', { rx: s * .85 - .1, rz: -.1 }); S('lowerarmr', { rx: -(.9 + .5 * P(-s)) }); S('wristr', { rx: .5 + .3 * s }); }
+      else { S('armR', { rx: s * .3 - .2, rz: -.12 }); S('lowerarmr', { rx: -1.3 - .12 * s }); S('wristr', { rx: 3.0 }); }
       if (hasSkirt) S('skirt', { rx: -.18 + .14 * abs(s) });
     });
     AD('1H_Melee_Attack_Chop', 1.07, (u, S) => { baseIdle(S, 0, 0); strike(S, u, { t1: .38, t2: .55, t3: .72, up: -2.7, rzUp: -.15, rzHit: -.05, hit: -1.3, fol: -1.25, wUp: 1.7, wHit: 2.5, wFol: 2.45, twist: .1, body: .6 }); });
@@ -361,7 +361,7 @@
 
   const flourSpeckle = (S, seed) => { for (let i = 0; i < 9; i++) { const x = 1 + Math.floor(hash3(i, seed, 1) * 7), z = 1 + Math.floor(hash3(i, seed, 2) * 7); S(x, 4 + (hash3(i, seed, 3) > .6 ? 1 : 0), z, 0xEDE8DC); } };
 
-  VOX.reg('Rogue_slim', () => makePerson({ skin: 0xEBC9A8, tunic: 0xD8CBB0, hose: 0x4E3C2E, shoes: 0x3A2A1E, hair: 0xB8512A, longHair: true, thin: true, W: 4, D: 3, rolled: true, belt: 0x5A4228, apron: 0x7A5434, age: 22, brows: 0x8A4A28, seed: 1, stride: 1.0, smile: true,
+  VOX.reg('Rogue_slim', () => makePerson({ skin: 0xEBC9A8, tunic: 0xD8CBB0, hose: 0x4E3C2E, shoes: 0x3A2A1E, hair: 0xB8512A, longHair: true, thin: true, smallNose: true, W: 4, D: 3, rolled: true, belt: 0x5A4228, apron: 0x7A5434, age: 22, brows: 0x8A4A28, seed: 1, stride: 1.0, smile: true,
     torsoFx: (v, T, g) => { T(1, 1, g.D, 0xA88858); T(1, 0, g.D, 0xA88858); T(2, -1, g.D, 0x5E7A5A); T(2, -2, g.D, 0x5E7A5A); T(1, 3, g.D, 0x9A7048); T(0, 2, 1, 0xE9DFC8); } }));
   VOX.reg('vMage', () => makePerson({ skin: SKINS[2], tunic: 0x6E5A8A, robe: 0x6E5A8A, robeHem: 0x4F4068, hose: 0x4A4036, hat: 'hood', hood: 0x75619A, hair: 0xB8B2B0, beard: 'long', beardCol: 0xD8D4D0, beardLen: true, belt: 0xB5A07A, age: 74, lean: .2, stride: .55, staff: true, brows: 0xE6E2DE, W: 6, D: 4, seed: 4, sleeve: 0x6A567E, cuff: 0x8F7BB0, smile: true,
     torsoFx: (v, T, g) => { for (let ty = 0; ty < 3; ty++) T(g.W / 2 - 1, ty, g.D, J(0xB5A07A, 1, ty, 1, .1)); T(g.W / 2 - 1, -1, g.D, 0x8F7BB0); T(g.W / 2 - 1, -2, g.D, 0xC9A24A); } }));

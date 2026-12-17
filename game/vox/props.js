@@ -63,8 +63,22 @@ function meshC(v, o) {
   return out;
 }
 // Build a Group from a grid.  o: classes, jit, ao, ox/oy/oz (pivot, voxel units), h (fit total height to metres) or vs (metres per voxel)
+// merge n x n x n blocks into one coarser voxel (keeps a block when >= 35% filled); cuts triangles ~n^2
+function downVox(v, n) {
+  const W = Math.ceil(v.w / n), Hh = Math.ceil(v.h / n), D = Math.ceil(v.d / n), o = new Vox(W, Hh, D), thr = Math.max(1, Math.ceil(n * n * n * .35));
+  for (let y = 0; y < Hh; y++) for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+    let cnt = 0, pick = 0, best = -1;
+    for (let dy = 0; dy < n; dy++) for (let dz = 0; dz < n; dz++) for (let dx = 0; dx < n; dx++) {
+      const c = v.get(x * n + dx, y * n + dy, z * n + dz); if (!c) continue; cnt++;
+      const sc = hash3(x * n + dx, y * n + dy, z * n + dz) + dy * .3; if (sc > best) { best = sc; pick = c; }
+    }
+    if (cnt >= thr) o.a[o.idx(x, y, z)] = pick;
+  }
+  return o;
+}
 function build(v, o) {
   o = o || {};
+  if (o.down > 1) { const n = o.down, w0 = v.w, d0 = v.d; v = downVox(v, n); o = Object.assign({}, o, { down: 0, ox: (o.ox === undefined ? w0 / 2 : o.ox) / n, oy: (o.oy || 0) / n, oz: (o.oz === undefined ? d0 / 2 : o.oz) / n, vs: (o.vs || VS) * n }); }
   const parts = meshC(v, o), grp = new THREE.Group(), classes = o.classes || [];
   let ymax = 0;
   for (const p of parts) { p.g.computeBoundingBox(); ymax = Math.max(ymax, p.g.boundingBox.max.y); }
@@ -169,7 +183,7 @@ function oak(seed, P) {
     if (v.get(Math.floor(px), Math.floor(py), Math.floor(pz)) === 0) v.set(px, py, pz, leafV(Math.floor(px), Math.floor(py), Math.floor(pz), b, 1, seed, 1, fams));
   }
   const cl = [null, LEAF(auto ? 'Orange' : 'Green'), LEAF('Yellow')];
-  return build(v, { jit: .07, classes: cl, h: P.h || 2.6 });
+  return build(v, { jit: .07, classes: cl, h: P.h || 2.6, down: 2 });
 }
 // glb heights: 2.48,3.12,3.46,2.78,2.53 ; autumn 2.48,3.12,3.46,2.78
 const OAKV = [
@@ -183,7 +197,7 @@ for (let i = 0; i < 4; i++) reg('CommonTree_Autumn_' + (i + 1), () => oak(i + 11
 
 function pine(seed, P) {
   P = P || {};
-  const Q = P.Q || .56, R = mulberry(seed * 131 + 7), v = new Vox(30, 52, 30), cx = 15, cz = 15;
+  const Q = P.Q || .5, R = mulberry(seed * 131 + 7), v = new Vox(30, 52, 30), cx = 15, cz = 15;
   const cls = 1, top = Math.round(Q * (60 + (R() * 3 | 0)));
   const nB = P.nb || (5 + (R() * 3 | 0)), ph = R() * TAU;
   v.cyl(cx, cz, 2.2, 0, 3, (x, y, z) => bark(x, y, z, 0x4A362A));
@@ -209,7 +223,7 @@ function pine(seed, P) {
   const ty = 4 + (top - 19) + 3;
   v.cyl(cx, cz, 1.4, 0, ty + 5, (x, y, z) => bark(x, y, z, 0x4A362A));
   for (let y = ty; y < ty + 11; y++) { const r = Math.max(.7, 2.8 - (y - ty) * .24); v.cyl(cx, cz, r, y, y + 1, (x, yy, z) => tintC(cls, .72 + (yy - ty) / 40 + hash3(x, yy, z) * .1, hash3(x, yy, z + 3) < .4 ? 2 : 0)); }
-  return build(v, { jit: .07, classes: [null, LEAF(P.autumn ? 'Orange' : 'Green', 1.7)], h: P.h || 3 });
+  return build(v, { jit: .07, classes: [null, LEAF(P.autumn ? 'Orange' : 'Green', 1.7)], h: P.h || 3, down: 2 });
 }
 reg('PineTree_1', () => pine(1, { h: 2.7 }));
 reg('PineTree_3', () => pine(3, { h: 3.3, nb: 7, wide: .92 }));
@@ -239,7 +253,7 @@ function birch(seed, P) {
       return leafV(x, y, z, b, d, seed, cls, fams);
     }, .65, seed);
   });
-  return build(v, { jit: .07, classes: [null, LEAF('Orange'), LEAF('Yellow')], h: 3.57 });
+  return build(v, { jit: .07, classes: [null, LEAF('Orange'), LEAF('Yellow')], h: 3.57, down: 2 });
 }
 reg('BirchTree_Autumn_1', () => birch(1));
 
@@ -266,7 +280,7 @@ function bush(seed, berries) {
       }
     }
   }
-  return build(v, { jit: .07, classes: [null, LEAF('Green', 1.7), { name: 'Berry' }], h: berries ? 1.28 : (seed === 1 ? 1.24 : 1.11) });
+  return build(v, { jit: .07, classes: [null, LEAF('Green', 1.7), { name: 'Berry' }], h: berries ? 1.28 : (seed === 1 ? 1.24 : 1.11), down: 2 });
 }
 reg('Bush_1', () => bush(1)); reg('Bush_2', () => bush(2)); reg('BushBerries_1', () => bush(3, true));
 
@@ -284,22 +298,49 @@ function blades(seed, n, hmin, hmax, spread, cls, W, D, bent) {
   }
   return v;
 }
-function grass(seed, n, hmin, hmax, hm) {
-  const v = blades(seed, n, hmin, hmax, 3.2, 1, 10, 10, 1.4);
-  return build(v, { jit: .06, ao: false, classes: [null, LEAF('Green', 1.7)], h: hm });
-}
-reg('Grass', () => grass(1, 9, 8, 14, 1.01)); reg('Grass_2', () => grass(2, 10, 9, 17, 1.2)); reg('Grass_Short', () => grass(3, 8, 3, 6, .4));
-function flowers() {
-  const R = mulberry(5), v = new Vox(12, 14, 12), C = [0xE86C9A, 0xF2E3A5, 0xB59ADB, 0xF0A646, 0x6FB7E0];
-  for (let i = 0; i < 4; i++) {
-    const x = 2 + (R() * 8 | 0), z = 2 + (R() * 8 | 0), h = 5 + (R() * 5 | 0), c = pick(R, C);
-    for (let y = 0; y < h; y++) v.set(x, y, z, tintC(1, .65 + y / h * .3, 0));
-    v.set(x, h, z, 0xF0C84A);
-    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) v.set(x + a, h, z + b, c);
-    if (R() < .6) v.set(x + 1, 2, z, tintC(1, .85, 0));
+// grass/flowers: a handful of thin boxes (vertical gradient via vertex colours), ~100 triangles
+function boxesGroup(boxes, classes, hFit) {
+  const B = new Map();
+  for (const b of boxes) {
+    const o = B.get(b.cls) || { p: [], n: [], c: [], i: [] }; B.set(b.cls, o);
+    const [x, y, z, w, h, d] = [b.x, b.y, b.z, b.w / 2, b.h, b.d / 2], lo = lin(b.lo), hi = lin(b.hi), g = (classes[b.cls] || {}).gain || 1;
+    const quad = (pts, nm, cols) => { const k = o.p.length / 3; for (let q = 0; q < 4; q++) { o.p.push(...pts[q]); o.n.push(...nm); o.c.push(cols[q][0] * g, cols[q][1] * g, cols[q][2] * g); } o.i.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+    const sh = f => [hi[0] * f, hi[1] * f, hi[2] * f], sl = f => [lo[0] * f, lo[1] * f, lo[2] * f], tp = b.dx || 0;
+    const A = [x - w, y, z - d], Bq = [x + w, y, z - d], C = [x + w, y, z + d], D = [x - w, y, z + d], at = p => [p[0] + tp, p[1] + h, p[2]];
+    quad([A, Bq, at(Bq), at(A)], [0, 0, -1], [sl(.8), sl(.8), sh(.8), sh(.8)]); quad([Bq, C, at(C), at(Bq)], [1, 0, 0], [sl(.9), sl(.9), sh(.9), sh(.9)]);
+    quad([C, D, at(D), at(C)], [0, 0, 1], [sl(1), sl(1), sh(1), sh(1)]); quad([D, A, at(A), at(D)], [-1, 0, 0], [sl(.85), sl(.85), sh(.85), sh(.85)]);
+    quad([at(A), at(Bq), at(C), at(D)].reverse(), [0, 1, 0], [sh(1.1), sh(1.1), sh(1.1), sh(1.1)]);
   }
-  for (let i = 0; i < 4; i++) { const x = 1 + (R() * 10 | 0), z = 1 + (R() * 10 | 0); v.set(x, 0, z, tintC(1, .7, 0)); v.set(x, 1, z, tintC(1, .85, 0)); }
-  return build(v, { jit: .07, ao: false, classes: [null, LEAF('Green', 1.7)], h: .83 });
+  const grp = new THREE.Group();
+  for (const [k, o] of B) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); g.setIndex(o.i); g.computeBoundingBox(); g.computeBoundingSphere();
+    const def = classes[k] || { name: 'Vox' }, mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0 }); mt.name = def.name; if (def.color !== undefined) mt.color.set(def.color).convertSRGBToLinear();
+    const m = new THREE.Mesh(g, mt); m.castShadow = false; m.receiveShadow = true; grp.add(m);
+  }
+  if (hFit) { let ym = 0; grp.traverse(o => { if (o.isMesh) ym = Math.max(ym, o.geometry.boundingBox.max.y); }); const sc = hFit / (ym || 1); grp.traverse(o => { if (o.isMesh) { o.geometry.scale(sc, sc, sc); o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); } }); }
+  return grp;
+}
+function grass(seed, n, hmin, hmax, hm) {
+  const R = mulberry(seed * 37 + 1), bx = [], lo = pack(70, 100, 50), hi = pack(255, 255, 200);
+  for (let i = 0; i < n; i++) {
+    const a = R() * TAU, d = Math.sqrt(R()) * 3, x = Math.cos(a) * d * .1, z = Math.sin(a) * d * .1, h = (hmin + R() * (hmax - hmin)) * .1, lean = (R() - .5) * .12, w = .045 + R() * .02;
+    const c1 = K(1, lo), c2 = K(1, hi);
+    bx.push({ cls: 1, x, y: 0, z, w, d: w, h: h * .55, lo: 0x48643A, hi: 0xB0B890, dx: lean * .4 });
+    bx.push({ cls: 1, x: x + lean * .4, y: h * .55, z, w: w * .8, d: w * .8, h: h * .45, lo: 0xB0B890, hi: 0xFFFFE0, dx: lean });
+  }
+  return boxesGroup(bx, [null, { name: 'Green', color: 0xFFFFFF, gain: 1.6 }], hm);
+}
+reg('Grass', () => grass(1, 5, 8, 14, 1.01)); reg('Grass_2', () => grass(2, 5, 9, 17, 1.2)); reg('Grass_Short', () => grass(3, 4, 3, 6, .4));
+function flowers() {
+  const R = mulberry(5), C = [0xE86C9A, 0xF2E3A5, 0xB59ADB, 0xF0A646, 0x6FB7E0], bx = [];
+  for (let i = 0; i < 3; i++) {
+    const x = (R() - .5) * .5, z = (R() - .5) * .5, h = .35 + R() * .4, c = pick(R, C);
+    bx.push({ cls: 1, x, y: 0, z, w: .04, d: .04, h, lo: 0x48643A, hi: 0x9AB070 });
+    bx.push({ cls: 2, x, y: h, z, w: .14, d: .14, h: .08, lo: c, hi: shadec(c, 1.15) });
+    bx.push({ cls: 2, x, y: h + .08, z, w: .05, d: .05, h: .04, lo: 0xF0C84A, hi: 0xF0C84A });
+  }
+  bx.push({ cls: 1, x: 0, y: 0, z: 0, w: .1, d: .1, h: .12, lo: 0x48643A, hi: 0x8AA060 });
+  return boxesGroup(bx, [null, { name: 'Green', color: 0xFFFFFF, gain: 1.6 }, { name: 'Petal' }], .83);
 }
 reg('Flowers', flowers);
 function plant(seed, kind) {
@@ -314,7 +355,7 @@ function plant(seed, kind) {
     }
   }
   v.cyl(cx, cz, 1.2, 0, 2, tintC(1, .6, 0));
-  return build(v, { jit: .08, classes: [null, LEAF('Green', 1.7)], h: kind ? .94 : .51 });
+  return build(v, { jit: .08, classes: [null, LEAF('Green', 1.7)], h: kind ? .94 : .51, down: 2 });
 }
 reg('Plant_1', () => plant(1, 0)); reg('Plant_3', () => plant(3, 1));
 
@@ -342,7 +383,7 @@ function rock(seed, w, o) {
     } else if (hash3(x, y, z + 9) < .12) v.set(x, y, z, pick(R, [0xC9C27A, 0xB5B070, 0xD8D090]));
   }
   const cl = [null, { name: 'Green', color: 0x7FA24A, gain: 1.4 }];
-  const grp = build(v, { jit: .08, classes: cl, h: o.h });
+  const grp = build(v, { jit: .08, classes: cl, h: o.h, down: 2 });
   return grp;
 }
 // natives: Rock_3 .74x.68x.8 ; Rock_5 .66x.65x.92 ; Moss_4 .74x.78x1.25 ; Moss_6 .91x.71x1.14
