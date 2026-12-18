@@ -261,7 +261,7 @@ THREE.ShaderChunk.lights_physical_pars_fragment='uniform vec4 uSnowU;\n'+THREE.S
 THREE.ShaderChunk.lights_physical_fragment='#ifndef NOSNOW\nif(uSnowU.w>.001){float snw=uSnowU.w*smoothstep(.28,.72,dot(normal,uSnowU.xyz));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.93),snw);}\n#endif\n'+THREE.ShaderChunk.lights_physical_fragment;
 function nosnow(m){(Array.isArray(m)?m:[m]).forEach(x=>{if(x)x.defines=Object.assign({},x.defines,{NOSNOW:''})})}
 // ---------- seeded random + noise ----------
-const TREEHP=8,axeDmg=()=>[1,1,2,4][Math.min(3,S.axe||1)]+(S.skill&&S.skill.wood.lv>=5?1:0),pickDmg=()=>[1,1,2,4][Math.min(3,S.pickT||1)]+(S.skill&&S.skill.mine.lv>=5?1:0);
+const RARHP=[1,2,3.5],rarOf=(x,z)=>{const h=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1;return h<.07?2:h<.28?1:0},TREEHP=8,axeDmg=()=>[1,1,2,4][Math.min(3,S.axe||1)]+(S.skill&&S.skill.wood.lv>=5?1:0),pickDmg=()=>[1,1,2,4][Math.min(3,S.pickT||1)]+(S.skill&&S.skill.mine.lv>=5?1:0);
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const R=(a,b)=>a+rnd()*(b-a);const pick=a=>a[Math.floor(rnd()*a.length)];
 function hash(x,y){const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
@@ -589,10 +589,10 @@ const choppable=[];
 function makeTree(x,z,kind){const nm=pick(TREES[kind]),y=hgt(x,z);const g=model(nm,treeH(nm)*.82);g.userData.inner.rotation.y=R(0,6.28);
  const lp=nm.includes('Autumn')||nm.includes('Birch')?LEAFPAL.Orange:/Pine/.test(nm)?LEAFPAL.Pine:LEAFPAL.Green;g.userData.inner.traverse(c=>{if(!c.isMesh)return;c.material=c.material.clone();camFade(c.material);if(/Green|Orange|Yellow/.test(c.material.name))c.material.color=C(pick(lp))});
  g.position.set(x,y-.05,z);scene.add(g);
- const t={x,z,y,g,hp:TREEHP,alive:true,fall:0,dir:0,shake:0,kind,leaf:lp};choppable.push(t);solids.push(t);t.r=.55;return t}
+ const t={x,z,y,g,rar:rarOf(x,z),hp:Math.round(TREEHP*RARHP[rarOf(x,z)]),alive:true,fall:0,dir:0,shake:0,kind,leaf:lp};choppable.push(t);solids.push(t);t.r=.55;return t}
 [[-14,-10.5,'round'],[-10.6,-9.8,'pine'],[-6,-17.5,'round'],[-3.5,-18.6,'pine'],[.8,-16.8,'round'],[-15,6.5,'round'],[-7,10.8,'pine'],[.6,11,'round'],[-19.5,-11.5,'round'],[-11.2,-6.5,'round'],[-11.4,1.9,'pine'],[-9.5,-13.5,'pine'],[-7.8,-15.2,'round'],[2.2,-12.5,'round'],[1.6,-1.4,'pine'],[-12.4,8.6,'round'],[-17.5,5.5,'pine'],[.9,8.2,'round'],[-12.2,3.2,'round'],[-1.5,-15.8,'pine'],[2.6,3.2,'round']].map(a=>[a[0]*WK,a[1]*WK,a[2]]).filter(a=>!blockedTree(a[0],a[1])).forEach(a=>makeTree(...a));
 // every tree in the forest around the farm can be chopped: it stays instanced until the first swing, then becomes its own model
-WILD.forEach(w=>{const[x,,z]=w.a;const t={x,z,y:hgt(x,z),inst:w,hp:TREEHP,alive:true,fall:0,dir:0,shake:0,kind:/Pine/.test(w.nm)?'pine':'round',r:.55,wild:true};choppable.push(t);solids.push(t)});
+WILD.forEach(w=>{const[x,,z]=w.a;const t={x,z,y:hgt(x,z),inst:w,rar:rarOf(x,z),hp:Math.round(TREEHP*RARHP[rarOf(x,z)]),alive:true,fall:0,dir:0,shake:0,kind:/Pine/.test(w.nm)?'pine':'round',r:.55,wild:true};choppable.push(t);solids.push(t)});
 const _m0=new THREE.Matrix4().makeScale(0,0,0),_col=new THREE.Color();
 function realize(t){if(t.g)return;const w=t.inst,ims=INST[w.nm],parts=mparts(w.nm),[x,y,z,s,ry,ys]=w.a;const g=new THREE.Group(),inner=new THREE.Group();
  parts.forEach((p,k)=>{const im=ims[k];im.getColorAt(w.i,_col);const m=im.material.clone();camFade(m);m.color.copy(_col);const me=new THREE.Mesh(p.g,m);me.castShadow=true;me.receiveShadow=true;inner.add(me);
@@ -792,7 +792,7 @@ function finishAct(A){const T=A.T;if(T.kind==='swing'){whiff(A);return}if(T.kind
  if(T.kind==='tree'){const t=T.t;t.hp=Math.max(0,t.hp-comboHit(P)*axeDmg());t.shake=.45;SND('chop',P);const hp={x:t.x,y:t.y+.9,z:t.z};impact(t.g,hp,{punch:.1,shake:.16});hpShow(hp,t.hp,t.max||TREEHP);
   emit(hp,16,['#C89A6A','#E8C9A0','#8B5A3A','#F4DEC0'],{size:.15,up:4.2,spread:.4,sp:3.2,life:1.1});
   emit({x:t.x,y:t.y+2.6,z:t.z},8,t.leaf||(t.kind==='pine'?LEAFPAL.Pine:LEAFPAL.Green),{size:.1,up:.8,g:2.2,spread:1.4,life:1.6,sp:1});gainXP('wood',2,{x:t.x,y:t.y,z:t.z});
-  if(t.hp<=0){t.alive=false;t.landed=false;t.dir=player.rotation.y;SND('fall',P);camShake=.3;hitStop=.1;const n=3+Math.floor(rnd()*3)+(S.skill.wood.lv>=2?1:0);S.logs+=n;popText({x:t.x,y:t.y+.6,z:t.z},`Timber! +${n} logs`,'#FCEBD0',true);
+  if(t.hp<=0){t.alive=false;t.landed=false;t.dir=player.rotation.y;SND('fall',P);camShake=.3;hitStop=.1;const n=3+Math.floor(rnd()*3)+(S.skill.wood.lv>=2?1:0)+(t.rar||0)*2;S.logs+=n;popText({x:t.x,y:t.y+.6,z:t.z},`Timber! +${n} logs`,'#FCEBD0',true);
    setTimeout(()=>fly('logs',{x:t.x,y:t.y,z:t.z},n),900);
    discover('logs');gainXP('wood',6);ev('chop');if(S.skill.wood.lv>=4&&rnd()<.2)setTimeout(()=>gotFind('heart',{x:t.x,y:t.y,z:t.z}),900);
    const st=model('TreeStump',.42,{center:true});st.position.set(t.x,t.y-.04,t.z);st.rotation.y=R(0,6.28);scene.add(st);t.stump=st;t.regrow=S.day+3;t.r=.35}}
@@ -1232,7 +1232,7 @@ function overnight(forced){const need=coldNeed(S.day),burn=Math.min(S.wood,need)
  S.day++;if(S.day>md||!S.orders.length)newOrders();
  choppable.forEach(t=>{if(t.alive||t.regrow===undefined||S.day<t.regrow)return;const k=S.day-t.regrow;const sc=Math.min(1,.4+.3*k);
   if(t.stump){scene.remove(t.stump);t.stump=null}t.landed=false;t.lt=0;if(!t.g)return;t.g.visible=true;t.g.rotation.set(0,0,0);t.fall=0;t.g.scale.setScalar(sc);t.growing=sc<1;t.r=.4;
-  if(sc>=1){t.alive=true;t.hp=TREEHP;t.regrow=undefined;t.r=.55}});
+  if(sc>=1){t.alive=true;t.hp=Math.round(TREEHP*RARHP[t.rar||0]);t.regrow=undefined;t.r=.55}});
  nightWorld();return{energyPenalty:short*20,msg}}
 function winterCheck(){seasonCheck()}
 function oldWinterCheck(){if(S.day<=AUTUMN_DAYS||S.winterShown)return;S.winterShown=true;const ok=S.wood>=WINTER_GOAL;
@@ -1271,7 +1271,7 @@ function placeFree(x0,x1,z0,z1,clear=1.1,tries=240){for(let i=0;i<tries;i++){con
  let bad=false;for(const s of solids){if(s.gone||s.box)continue;if((x-s.x)**2+(z-s.z)**2<(Math.max(s.r,0)+clear)**2){bad=true;break}}if(bad||collide(x,z))continue;return{x,z}}return null}
 // ---- mining: rocks with stone, copper and gold ----
 const oreM={copper:mat('#E0834A',{roughness:.35,emissive:C('#7a2a08'),emissiveIntensity:.5}),gold:mat('#F8D648',{roughness:.3,emissive:C('#8a6200'),emissiveIntensity:.7})};
-const RKD={stone:{hp:8,item:'stone',n:[1,2],col:['#B8B0A4','#8E867C','#D8D0C4','#6E665C'],xp:3,tint:'#B8B0A4'},copper:{hp:11,item:'copper',n:[1,2],col:['#E0834A','#B8B0A4','#8E867C','#FFB27A'],xp:6,tint:'#A39B8F'},gold:{hp:14,item:'gold',n:[1,2],col:['#F8D648','#B8B0A4','#FFF2A0','#8E867C'],xp:12,tint:'#958E86'}};
+const RKD={stone:{hp:8,item:'stone',n:[1,2],col:['#B8B0A4','#8E867C','#D8D0C4','#6E665C'],xp:3,tint:'#B8B0A4'},copper:{hp:18,item:'copper',n:[1,2],col:['#E0834A','#B8B0A4','#8E867C','#FFB27A'],xp:6,tint:'#A39B8F'},gold:{hp:30,item:'gold',n:[1,2],col:['#F8D648','#B8B0A4','#FFF2A0','#8E867C'],xp:12,tint:'#958E86'}};
 const ROCKS=[];
 function makeRock(x,z,kind){const g=model(pick(['Rock_3','Rock_5']),kind==='stone'?R(.7,.95):R(.9,1.15),{center:true});g.userData.inner.rotation.y=R(0,6.28);
  if(kind!=='stone')for(let i=0;i<6;i++){const a=i*1.1+R(0,.5),rr=R(.22,.4);const cr=mesh((VOXP.gc||(VOXP.gc=VOXP.geo.crystal())),oreM[kind],Math.cos(a)*rr,R(.3,.7),Math.sin(a)*rr,false);cr.scale.set(.09,.18,.09).multiplyScalar(R(.8,1.4));cr.rotation.set(R(-.7,.7),R(0,3),R(-.7,.7));g.add(cr)}
