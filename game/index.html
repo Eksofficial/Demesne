@@ -286,9 +286,15 @@ function hgtCell(cx,cz){ // cx,cz = cell centre
  const ex=(cx+3*CK)/(11.4*1.0),ez=(cz+4*CK)/(12*1.0);
  let y;if(ex*ex+ez*ez<1)y=hgtRaw(-3.6*CK*0+(-3*CK),-4*CK*1+(-0));else y=hgtRaw(cx,cz);
  return Math.round(y/VQH)*VQH}
-function hgt(x,z){const ix=Math.floor((x-VX0)/VCS),iz=Math.floor((z-VZ0)/VCS);
+function hgtQ(x,z){const ix=Math.floor((x-VX0)/VCS),iz=Math.floor((z-VZ0)/VCS);
  if(ix>=0&&iz>=0&&ix<VNX&&iz<VNZ){const k=iz*VNX+ix;let v=VCACHE[k];if(v!==v){v=VCACHE[k]=hgtCell(VX0+(ix+.5)*VCS,VZ0+(iz+.5)*VCS)}return v}
  return hgtCell(Math.floor(x/VCS)*VCS+VCS/2,Math.floor(z/VCS)*VCS+VCS/2)}
+// terrain style: smooth (rounded, clay-like voxels) or blocky (hard 1-unit steps). Stored in the browser, applied on reload.
+const SMOOTH=(()=>{try{return(localStorage.getItem('dem_terrain')||'smooth')!=='blocky'}catch(e){return true}})();
+const VBL=new Float32Array(VNX*VNZ).fill(NaN),hq=(i,j)=>hgtQ(VX0+(Math.max(0,Math.min(VNX-1,i))+.5)*VCS,VZ0+(Math.max(0,Math.min(VNZ-1,j))+.5)*VCS);
+function cellH(i,j){if(i<0||j<0||i>=VNX||j>=VNZ)return hq(i,j);const k=j*VNX+i;let v=VBL[k];if(v!==v){v=VBL[k]=(hq(i-1,j-1)+2*hq(i,j-1)+hq(i+1,j-1)+2*hq(i-1,j)+4*hq(i,j)+2*hq(i+1,j)+hq(i-1,j+1)+2*hq(i,j+1)+hq(i+1,j+1))/16}return v}
+function hgt(x,z){if(!SMOOTH)return hgtQ(x,z);const fx=(x-VX0)/VCS-.5,fz=(z-VZ0)/VCS-.5,i=Math.floor(fx),j=Math.floor(fz),tx=fx-i,tz=fz-j;
+ return(cellH(i,j)*(1-tx)+cellH(i+1,j)*tx)*(1-tz)+(cellH(i,j+1)*(1-tx)+cellH(i+1,j+1)*tx)*tz}
 const PX0=-12,PZ0=0,COLS=8,ROWS=5;                // crop plot
 const HOUSE={x:-3.2*CK,z:-11.5*CK};const DOOR={x:HOUSE.x-.1,z:HOUSE.z+3.1};const FIRE={x:-.6*CK,z:-5.4*CK};const BIN={x:.9*CK,z:-7.4*CK};
 const inClear=(x,z)=>((x+3*CK)/(9.5*CK))**2+((z+4*CK)/(10*CK))**2<1;
@@ -499,7 +505,19 @@ const CROWNS=[crownGeo(1),crownGeo(2),crownGeo(3)],FIR=firGeo(),TUFT=tuftGeo(),F
   const fx=x-(PX0+COLS/2),fz=z-(PZ0+ROWS/2);if(Math.abs(fx)<COLS/2+.6&&Math.abs(fz)<ROWS/2+.6)dA=Math.max(dA,.75);dA=Math.max(0,Math.min(1,dA));
   const j=.96+.09*Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453%1);tmp.multiplyScalar(j);out.dirt=dA;out.snow=sn;out.r=tmp.r;out.g=tmp.g;out.b=tmp.b}
  const o={};
+ function smoothChunk(cx0,cz0){
+  const P=[],Cc=[],D=[],Sn=[],UV=[],N=[],idx=[],nxI=Math.min(VNX-1,cx0+CH),nzI=Math.min(VNZ-1,cz0+CH),W2=nxI-cx0+1;
+  for(let iz=cz0;iz<=nzI;iz++)for(let ix=cx0;ix<=nxI;ix++){
+   const x=VX0+(ix+.5)*VCS,z=VZ0+(iz+.5)*VCS,y=hgt(x,z);cellCol(x,z,y,o);
+   const hx=(hgt(x+VCS,z)-hgt(x-VCS,z))/(2*VCS),hz=(hgt(x,z+VCS)-hgt(x,z-VCS))/(2*VCS),L=Math.hypot(hx,1,hz),slope=Math.min(1,Math.hypot(hx,hz));
+   const rock=sstep(.5,1.1,slope),rk=1-.22*rock;
+   P.push(x,y,z);Cc.push(o.r*rk,o.g*rk*(1-.1*rock),o.b*rk*(1-.2*rock));D.push(Math.max(o.dirt,sstep(.32,.8,slope)));Sn.push(o.snow);N.push(-hx/L,1/L,-hz/L);UV.push(x*UVS,z*UVS)}
+  for(let iz=0;iz<nzI-cz0;iz++)for(let ix=0;ix<nxI-cx0;ix++){const a=iz*W2+ix,b=a+1,c=a+W2,d=c+1;idx.push(a,c,d,a,d,b)}
+  if(!P.length||idx.length<3)return;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cc,3));g.setAttribute('dirt',new THREE.Float32BufferAttribute(D,1));g.setAttribute('snow',new THREE.Float32BufferAttribute(Sn,1));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(idx);g.computeBoundingSphere();
+  const m=new THREE.Mesh(g,tm);m.receiveShadow=true;scene.add(m)}
  for(let cz0=0;cz0<VNZ;cz0+=CH)for(let cx0=0;cx0<VNX;cx0+=CH){
+  if(SMOOTH){smoothChunk(cx0,cz0);continue}
   const P=[],Cc=[],D=[],Sn=[],UV=[],N=[];
   const quad=(v,nx,ny,nz,r,g,b,d,sn,uvs)=>{for(let k=0;k<4;k++){P.push(v[k*3],v[k*3+1],v[k*3+2]);Cc.push(r,g,b);D.push(d);Sn.push(sn);N.push(nx,ny,nz);UV.push(uvs[k*2],uvs[k*2+1])}};
   const idx=[];
