@@ -11,9 +11,14 @@ DEMESNE_MODS.push(function displayMod() {
     crt.uniforms.vig.value = P0.vig * (.3 + .7 * k) + nf * .08;
     crt.uniforms.satv.value = 1 + (P0.sat - 1) * k * (1 - .35 * nf);
     post.uniforms.dith.value = P0.dith * k;
+    const sf = (CFG.sft === undefined ? 100 : CFG.sft) / 100; post.uniforms.ao.value = .6 * sf; post.uniforms.bloom.value = .8 * sf * (.6 + .6 * nf);
+    // warm light bouncing back from the ground, on the side the sun does not reach
+    const dx = sun.position.x - sun.target.position.x, dz = sun.position.z - sun.target.position.z;
+    bounce.position.set(sun.target.position.x - dx * .8, 3, sun.target.position.z - dz * .8 - 4); bounce.target.position.copy(sun.target.position); bounce.intensity = .32 * sf * (1 - nf) * (sun.intensity > .05 ? 1 : 0);
   }
   // a soft light that follows her, so she never disappears into canopy shadow
   const pl = new THREE.PointLight(0xFFE2B8, .55, 7, 1.6); pl.position.set(0, 2.6, .8); player.add(pl);
+  const bounce = new THREE.DirectionalLight(0xFFB679, 0); scene.add(bounce); scene.add(bounce.target);
   let lastPix = null;
   function pixApply() { const want = CFG.pxs > 0 ? CFG.pxs : P0.pix; if (want !== lastPix) { lastPix = want; FX[6].pix = want; resize() } }
   (function loop() { apply(); pixApply(); requestAnimationFrame(loop) })();
@@ -26,13 +31,15 @@ DEMESNE_MODS.push(function displayMod() {
     wrap.innerHTML = '<h3>Screen</h3>' +
       `<label class="vrow"><span>Shader</span><input type="range" min="0" max="100" step="5" value="${CFG.shd}" data-disp="shd"><b>${CFG.shd}</b></label>` +
       `<label class="vrow"><span>Pixel size</span><input type="range" min="0" max="40" step="2" value="${Math.round((CFG.pxs || 0) * 10)}" data-disp="pxs"><b>${CFG.pxs > 0 ? CFG.pxs.toFixed(1) : 'auto'}</b></label>` +
-      '<p class="knote">Shader: 0 is clean, 100 is the full look. Bigger pixels run faster on slow machines.</p>';
+      `<label class="vrow"><span>Soft light</span><input type="range" min="0" max="100" step="5" value="${CFG.sft === undefined ? 100 : CFG.sft}" data-disp="sft"><b>${CFG.sft === undefined ? 100 : CFG.sft}</b></label>` +
+      '<p class="knote">Shader: 0 is clean, 100 is the full look. Soft light adds contact shadows, glow and bounced light. Bigger pixels run faster on slow machines.</p>';
     const old = $('dispRows'); if (old) old.remove();
     vl.parentNode.insertBefore(wrap, vl.nextSibling);
     wrap.addEventListener('input', e => {
       const r = e.target; if (!r.dataset || !r.dataset.disp) return;
       const b = r.parentNode.querySelector('b');
       if (r.dataset.disp === 'shd') { CFG.shd = +r.value; b.textContent = r.value }
+      else if (r.dataset.disp === 'sft') { CFG.sft = +r.value; b.textContent = r.value }
       else { const v = +r.value / 10; CFG.pxs = v < 1 ? 0 : v; b.textContent = CFG.pxs > 0 ? CFG.pxs.toFixed(1) : 'auto' }
       saveCfg();
     });
