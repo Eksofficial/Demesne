@@ -248,7 +248,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <script>window.DEMESNE_MODS=[]</script>
 <script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script><script src="mods/tutorial.js"></script><script src="mods/icons.js"></script><script src="mods/winter.js"></script><script src="mods/inventory.js"></script><script src="mods/trail.js"></script><script src="mods/atmos.js"></script><script src="mods/occulttut.js"></script><script src="mods/progress.js"></script><script src="mods/dress.js"></script><script src="mods/life2.js"></script><script src="mods/mood.js"></script>
 <script src="mods/systems.js"></script>
-<script src="mods/villagers.js"></script>
+<script src="mods/villagers.js"></script><script src="mods/routines.js"></script>
 <script src="mods/ui.js"></script>
 <script src="mods/audio_bridge.js"></script>
 <script src="mods/lightpool.js"></script>
@@ -1796,7 +1796,7 @@ EXTRA_T.push((R_,d2)=>{const mp={x:MILL.x+.4,z:MILL.z+2.6};if(d2(mp)>5.5)return;
  if(st===0)R_({label:'The old mill stands still. Bram the miller might know about it',none:true});
  else if(st>=4)R_({label:'The mill is turning again',none:true});
  else{const ok=Object.keys(need.c).every(k=>S[k]>=need.c[k]);R_(ok?{kind:'mill',at:{x:MILL.x,z:MILL.z+1},label:`${need.verb} (${costTxt(need.c)})`,tool:4,cost:8}:{label:`${need.what} needs ${costTxt(need.c)}. You have ${haveTxt(need.c)}`,none:true})}});
-EXTRA_T.push((R_,d2)=>{let b=null,bd=5.3;for(const v of VILL){const d=d2(v);if(d<bd){bd=d;b=v}}if(b)R_({kind:'talk',v:b,label:`Talk to ${b.name}`,tool:4})});
+EXTRA_T.push((R_,d2)=>{let b=null,bd=5.3;for(const v of VILL){if(v.asleep)continue;const d=d2(v);if(d<bd){bd=d;b=v}}if(b)R_({kind:'talk',v:b,label:`Talk to ${b.name}`,tool:4})});
 function tickMill(dt,time){if(S.mill>=4){MILLG.wheel.rotation.x-=dt*1.1;MILLG.gear.rotation.x+=dt*2.2;tickMill._t=(tickMill._t||0)-dt;if(tickMill._t<0){tickMill._t=.22;const y=hgt(MILL.x,MILL.z);emit({x:MILL.x+2.45+R(-.2,.2),y:y-.1,z:MILL.z+.2+R(-.9,.9)},3,['#DDEEFF','#B8D8F0','#FFFFFF'],{size:.07,up:2.2,spread:.2,sp:1.2,life:.7})}}
  else if(S.mill===3)MILLG.gear.rotation.x+=dt*.25}
 function tickP8(dt,time){tickStream(dt);tickGobs(dt,time);tickVill(dt,time);tickTalk(dt);tickTut(dt,time);tickMill(dt,time);crt.uniforms.tm.value=time;if(CINE.on)post.uniforms.wfog.value=Math.min(post.uniforms.wfog.value,-.9);
@@ -2490,7 +2490,7 @@ function drawMap(){const cv=$('mapCv');if(!cv)return;const W=cv.width,H=cv.heigh
  // the stories you have noticed
  for(const t of TALES){if(!MYST.seen[t.k]&&!(MYST[t.k]>0))continue;const a=t.at();c.font='700 16px Georgia, serif';c.textAlign='center';c.fillStyle=MYST.open||MYST[t.k]>=3?'#3E6A3A':'#8A2A1A';c.fillText(MYST[t.k]>=3?'✓':'?',X(a.x),Z(a.z)+5)}
  // people
- for(const v of VILL){c.fillStyle='#E8B860';c.strokeStyle='#4A2E1A';c.lineWidth=1.2;c.beginPath();c.arc(X(v.g.position.x),Z(v.g.position.z),4,0,Math.PI*2);c.fill();c.stroke()}
+ for(const v of VILL){if(v.asleep)continue;c.fillStyle='#E8B860';c.strokeStyle='#4A2E1A';c.lineWidth=1.2;c.beginPath();c.arc(X(v.g.position.x),Z(v.g.position.z),4,0,Math.PI*2);c.fill();c.stroke()}
  // fog over what you haven't walked
  c.fillStyle='#E2D2AA';for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){if(fogA[j*FW+i]==='1')continue;c.fillRect(Math.floor(X(PB.x0+i*FOGC))-.5,Math.floor(Z(PB.z0+j*FOGC))-.5,Math.ceil(FOGC*sc)+1,Math.ceil(FOGC*sc)+1)}
  // mountains round the edge
