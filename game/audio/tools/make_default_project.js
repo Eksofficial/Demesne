@@ -51,6 +51,7 @@ snd('thud', [T(0, 70, .5, .9, 'sine', 38), B(0, .5, 'lowpass', 240, .8, 1.1, .00
 snd('pet', [T(0, 660, .16, .09, 'sine', 760), T(.12, 880, .22, .09, 'sine', 990), T(.26, 1175, .4, .07), B(0, .5, 'lowpass', 300, .7, .25, .1)]);
 snd('moo', [{ t: 'osc', wave: 'sawtooth', f: 150, f2: 110, fsweep: 'lin', T: .9, a: .15, d: 1, g: .35, filt: [{ type: 'lowpass', f: 420, q: 2 }] }], { att: ATT(3, 1, 140) });
 snd('splash', [B(0, .35, 'bandpass', 1500, .7, .5, .005), B(.02, .25, 'highpass', 3500, .7, .2)]);
+snd('cat', [{ t: 'osc', wave: 'triangle', f: 520, f2: 900, fsweep: 'lin', T: .5, a: .08, d: .45, g: .16, filt: [{ type: 'bandpass', f: 1400, q: 2 }] }], { att: ATT(2, 1, 60) });
 snd('quack', [{ t: 'osc', wave: 'sawtooth', f: 520, f2: 380, T: .1, a: .01, d: .12, g: .3, rep: { n: 2, every: .16 }, filt: [{ type: 'bandpass', f: 1100, q: 3 }] }]);
 snd('whoosh', [B(0, .2, 'bandpass', 500, 1.2, .35, .04, { filt: [{ type: 'bandpass', f: 500, f2: 1800, q: 1.2, sweep: 'exp', T: .18 }] })]);
 snd('clang', [T(0, [620, 638.6], .35, .16, 'triangle'), T(0, [1711, 1762], .27, .08, 'triangle'), T(0, [3348, 3448], .19, .0533, 'triangle'), B(0, .06, 'bandpass', 4200, 1.5, .5, .002), T(0, 110, .18, .5, 'sine', 60)]);
@@ -103,6 +104,7 @@ snd('music_main', [], { bus: 'music', loop: true, spatial: false, priority: 95, 
 snd('music_dusk', [], { bus: 'music', loop: true, spatial: false, priority: 95, fadeIn: 2.5, fadeOut: 3, source: _tune, rtpc: [{ target: 'gain', rtpc: 'timeOfDay', points: [[0, 1], [5, 1], [7, 0], [17, 0], [19.5, 1], [24, 1]] }] });
 // the second, calmer wind: the strong loop fades in with the gust level, this one fades out
 snd('wind_soft_loop', [LOOP('white', [{ type: 'bandpass', f: 380, q: .5 }, { type: 'lowpass', f: 900 }], .08)], Object.assign({ spatial: false, rtpc: [{ target: 'gain', rtpc: 'wind', points: [[0, 1], [.7, .25], [1, 0]] }] }, AMB));
+ev('cat');
 events.wind_loop = { actions: [{ type: 'play', target: 'wind_loop' }, { type: 'play', target: 'wind_soft_loop' }] };
 events.music_start = { actions: [{ type: 'play', target: 'music_main' }, { type: 'play', target: 'music_dusk' }], maxInstances: 2, limit: 'drop' };
 events.music_stop = { actions: [{ type: 'stop', target: 'music_main', fade: 2 }, { type: 'stop', target: 'music_dusk', fade: 2 }, { type: 'stop', target: 'music_dance', fade: 2 }] };
@@ -162,12 +164,15 @@ const out = path.join(__dirname, '..');
 // recorded samples: audio/samples/<soundName>.(ogg|wav|mp3) replaces that sound's synth recipe (the recipe stays as the fallback).
 // Several takes, <soundName>_1.ogg, <soundName>_2.ogg ..., turn the sound into a random "bag" container that never repeats the last take.
 {
+  // file name stem -> sound name, for recordings named after what they are rather than after the game's sound
+  const ALIAS = { axe_chop: 'chop', bird_chirp: 'bird', buy_item: 'buy', cow: 'moo', duck: 'quack', goblin_attack: 'gob', goblin_death: 'gobdie', pickaxe_hit: 'mine', rock_crack: 'crack', sell_item: 'coin', sheep: 'bleat', shovel_dig: 'dig', sword_whoosh: ['slash', 'whoosh'], watering_can: 'water' };
   const sd = path.join(out, 'samples'), found = {};
   if (fs.existsSync(sd)) for (const f of fs.readdirSync(sd).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))) {
-    const m = /^(.+?)(?:_(\d+))?\.(ogg|wav|mp3)$/i.exec(f); if (!m) continue;
-    let base = m[1]; if (!sounds[base] && sounds[m[1] + (m[2] ? '_' + m[2] : '')]) base = m[1] + '_' + m[2];   // a name that itself ends in a number
-    if (!sounds[base]) { console.log('unmatched sample (no sound called ' + base + '):', f); continue; }
-    (found[base] = found[base] || []).push(f);
+    const m = /^(.+?)(?:[-_](\d+))?\.(ogg|wav|mp3)$/i.exec(f); if (!m) continue;
+    let stem = m[1]; if (!sounds[stem] && !ALIAS[stem] && sounds[stem + '_' + m[2]]) stem = stem + '_' + m[2];   // a name that itself ends in a number
+    const targets = [].concat(ALIAS[stem] || stem).filter(t => sounds[t]);
+    if (!targets.length) { if (f !== 'test') console.log('unmatched sample (no sound called ' + stem + '):', f); continue; }
+    for (const t of targets) (found[t] = found[t] || []).push(f);
   }
   for (const name in found) {
     const files = found[name], old = sounds[name];

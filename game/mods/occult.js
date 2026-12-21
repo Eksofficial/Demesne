@@ -254,6 +254,7 @@ DEMESNE_MODS.push(function occultMod() {
     U.legs.forEach((l, i) => { const ph = U.ph + (i === 0 || i === 3 ? 0 : Math.PI); l.rotation.x = Math.sin(ph) * .7 * run; if (sit && i > 1) l.rotation.x = -1.2 * sit; });
     U.body.position.y = .27 - sit * .1 + Math.abs(sw) * .025 * run; U.body.rotation.x = sit * -.45; U.body.rotation.z = sw * .04 * run;
     U.head.rotation.x = sit * .45 + Math.sin(catT * .8) * .04; U.head.rotation.y = Math.sin(catT * .6) * .25 * sit;
+    U.mT = (U.mT === undefined ? 8 : U.mT) - dt; if (U.mT < 0) { U.mT = 28 + Math.random() * 40; if (!S.dlg && Math.hypot(cat.position.x - player.position.x, cat.position.z - player.position.z) < 14) SND('cat', { x: cat.position.x, y: .5, z: cat.position.z }) }   // an occasional meow
     U.tail.rotation.x = -.5 + sit * .5 + Math.sin(catT * 2) * .08; U.tip.rotation.x = -.2 + Math.sin(catT * 3.2 + 1) * .5; U.tail.rotation.y = Math.sin(catT * 1.7 + sw * run) * (.25 + .15 * run);
   }
 

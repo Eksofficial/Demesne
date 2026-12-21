@@ -1,10 +1,12 @@
 # Recorded samples
 
-Drop files here, named after the sound they replace. Then run `node ../tools/make_default_project.js` (from this folder) and commit the regenerated `default_project.json/.js`.
+Drop files here and run `node ../tools/make_default_project.js` (from this folder), then commit the regenerated `default_project.json/.js`.
 
-- `name.ogg` (or `.wav`, `.mp3`) replaces the synthesised sound `name`. OGG is smallest.
-- Several takes: `name_1.ogg`, `name_2.ogg`, `name_3.ogg` ... The game plays them in a random order and never the same take twice in a row. Each take keeps the sound's small random pitch shift.
-- A missing file leaves the synthesised sound in place, so you can add files one at a time.
+- `<soundname>.ogg` (or `.wav`, `.mp3`) replaces that synthesised sound. A missing file leaves the synth in place.
+- Several takes: `<soundname>_1.ogg`, `<soundname>_2.ogg` ... or `<soundname>-001.wav` ... They play in random order, never the same take twice in a row.
+- Files named after what they are can be mapped in the `ALIAS` table at the top of the samples block in `tools/make_default_project.js` (for example `axe_chop` -> `chop`, `sheep` -> `bleat`, `cow` -> `moo`, `sword_whoosh` -> `slash` and `whoosh`).
+
+`[x]` = a recording is wired in, `[ ]` = still the synthesised sound.
 
 ## Loops (should join seamlessly)
 
@@ -21,42 +23,43 @@ Drop files here, named after the sound they replace. Then run `node ../tools/mak
 - [x] `wind_loop`
 - [x] `wind_soft_loop`
 
-## One-shots (give 2 to 4 takes of anything heard often)
+## One-shots (2 to 4 takes of anything heard often)
 
-- [ ] `bird`
-- [ ] `bleat`
+- [x] `bird`
+- [x] `bleat`
 - [ ] `blip_ada`
 - [ ] `blip_bram`
 - [ ] `blip_default`
 - [ ] `blip_wren`
-- [ ] `buy`
-- [ ] `chop`
+- [x] `buy`
+- [x] `cat`
+- [x] `chop`
 - [ ] `clang`
-- [ ] `coin`
+- [x] `coin`
 - [ ] `combo`
-- [ ] `crack`
+- [x] `crack`
 - [ ] `creak`
 - [ ] `deny`
-- [ ] `dig`
+- [x] `dig`
 - [ ] `door`
 - [ ] `drip`
 - [ ] `fall`
 - [ ] `find`
-- [ ] `gob`
-- [ ] `gobdie`
+- [x] `gob`
+- [x] `gobdie`
 - [ ] `gobhit`
 - [ ] `harvest`
-- [ ] `hurt`
+- [x] `hurt`
 - [ ] `level`
 - [x] `mine`
-- [ ] `moo`
-- [ ] `owl`
+- [x] `moo`
+- [x] `owl`
 - [ ] `pet`
 - [ ] `plant`
 - [ ] `pop`
-- [ ] `quack`
-- [ ] `rooster`
-- [ ] `slash`
+- [x] `quack`
+- [x] `rooster`
+- [x] `slash`
 - [ ] `snip`
 - [ ] `splash`
 - [ ] `stack`
@@ -68,9 +71,5 @@ Drop files here, named after the sound they replace. Then run `node ../tools/mak
 - [ ] `thunder`
 - [ ] `tick`
 - [ ] `warm`
-- [ ] `water`
-- [ ] `whoosh`
-
-## Music
-
-- [x] `music_main` (day) and [x] `music_dusk` (dusk and night) cross-fade by the hour.  `music_dance` is the fair's tune, still synthesised.
+- [x] `water`
+- [x] `whoosh`
