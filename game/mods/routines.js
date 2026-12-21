@@ -39,6 +39,11 @@ DEMESNE_MODS.push(function routinesMod() {
     const H = v._h0, id = v.id, bday = BDAY[id] === S.day;
     const home = (label, rad, act) => ({ at: H, rad: rad == null ? H.rad : rad, act: act || 'idle', label });
     if (t >= 21.5 || t < 5.5) return { at: H, rad: .3, act: 'sleep', label: 'Asleep' };
+    if (v.stay) {
+      const ho = (label, rad, act) => ({ at: H, rad: rad == null ? H.rad : rad, act: act || 'idle', label });
+      if (id === 'sedge') { if (t < 9 || (t >= 15 && t < 18)) return ho('Gathering marsh herbs', 1.8, 'idle'); if (t >= 18) return ho('Watching the lights on the water', 1, 'idle'); return ho('Brewing something peaty', .5, 'work') }
+      return ho(t >= 18 || t < 7 ? 'Praying under the stars' : 'Chipping silver from the rock', .5, t >= 18 || t < 7 ? 'idle' : 'work');
+    }
     const anyBday = Object.values(BDAY).includes(S.day);
     if (t >= 18 && t < 21.5 && (d === 6 || winter || anyBday))
       return { at: P.fire(v), rad: .9, act: 'party', label: anyBday && !winter ? 'Birthday party at the fire' : 'Warming up by the fire', face: FIRE };
@@ -154,18 +159,22 @@ DEMESNE_MODS.push(function routinesMod() {
     greet: {
       wren: { m: ['Good morning, dear. The dew is still on everything.', 'Up with the birds again, I see.'], d: ['Hello again, love. Mind the nettles.', 'There you are. I was just thinking of you.'], e: ['Evening, dear. The light’s going soft.', 'Come and sit a while before dark.'] },
       ada: { m: ['Morning. Stone doesn’t wait.', 'Early start. Good.'], d: ['Afternoon. Don’t trip on the offcuts.', 'Hm. You again. Good.'], e: ['Evening. Hands are done for today.', 'Long day. You look it too.'] },
-      bram: { m: ['Morning! The wheel’s in a good mood today.', 'Ah, there you are! Fine morning.'], d: ['Afternoon, friend! Flour’s fresh.', 'Hullo! Come and see how she’s turning.'], e: ['Evening! The river’s lovely tonight.', 'Evening, friend. Rest those arms.'] }
+      bram: { m: ['Morning! The wheel’s in a good mood today.', 'Ah, there you are! Fine morning.'], d: ['Afternoon, friend! Flour’s fresh.', 'Hullo! Come and see how she’s turning.'], e: ['Evening! The river’s lovely tonight.', 'Evening, friend. Rest those arms.'] },
+      sedge: { m: ['Mist’s lifting. Mind your footing, child.', 'Up early. The bog likes early visitors.'], d: ['Ah. The marsh let you through again.', 'Tread where the reeds are thick, dear.'], e: ['Lights are coming out on the water. Quietly, now.', 'Evening, child. Sit a while if you like.'] },
+      alder: { m: ['Peace be with you this morning.', 'The frost held overnight. A good sign.'], d: ['Welcome, friend. The silver’s patient today.', 'You climbed all this way? Providence.'], e: ['Evening prayers soon. Stay for the quiet.', 'The stars come early up here.'] }
     },
     close: {
       wren: ['You remind me so much of her.', 'Come to Wren’s for tea sometime. Any time.', 'I saved you the best bit of bread.'],
       ada: ['…You’re all right, you know that?', 'I made you something. Later. Don’t ask.', 'Stay for a bit. Quiet’s better with company.'],
-      bram: ['Best neighbour I ever had!', 'I told the whole village about you.', 'My door’s always open, friend.']
+      bram: ['Best neighbour I ever had!', 'I told the whole village about you.', 'My door’s always open, friend.'],
+      sedge: ['The marsh is less lonely with you in it.', 'I saved you the best cranberries.', 'Your gran would be so proud, child.'],
+      alder: ['You carry warmth in with you.', 'I will pray for your harvests. And your knees.', 'A friend on a mountain is worth gold. Silver, at least.']
     },
     weather: {
-      rain: { wren: 'Mind the mud, dear. My knees say it’ll rain all week.', ada: 'Wet stone is slippery stone. I’m staying in.', bram: 'The wheel loves rain. My boots do not.' },
-      fog: { wren: 'Fog like milk this morning.', ada: 'Can’t see my own chisel. Wonderful.', bram: 'I can hear the river but not see it.' },
-      snow: { wren: 'Snow on the shrine. Gran would have loved it.', ada: 'Stone’s too cold to cut. Hands too.', bram: 'The weir’s frozen at the edges.' },
-      clear: { wren: 'Such a lovely sky today.', ada: 'Dry weather. Stone’s happy.', bram: 'Not a cloud in the sky. Grand.' }
+      rain: { wren: 'Mind the mud, dear. My knees say it’ll rain all week.', ada: 'Wet stone is slippery stone. I’m staying in.', bram: 'The wheel loves rain. My boots do not.', sedge: 'Rain’s a blessing. The marsh drinks and sighs.', alder: 'Rain on the rock. The mountain is thinking.' },
+      fog: { wren: 'Fog like milk this morning.', ada: 'Can’t see my own chisel. Wonderful.', bram: 'I can hear the river but not see it.', sedge: 'Fog is when the marsh tells its secrets.', alder: 'A cloud has come down to visit.' },
+      snow: { wren: 'Snow on the shrine. Gran would have loved it.', ada: 'Stone’s too cold to cut. Hands too.', bram: 'The weir’s frozen at the edges.', sedge: 'Snow on the reeds. Pretty and treacherous.', alder: 'Snow. At last, some company.' },
+      clear: { wren: 'Such a lovely sky today.', ada: 'Dry weather. Stone’s happy.', bram: 'Not a cloud in the sky. Grand.', sedge: 'Clear sky. The lights will be bright tonight.', alder: 'Clear and cold. As the Lord intended.' }
     },
     work: {
       'Cutting stone': ['Tap, tap, tap. Patience.', '♪ Hm hm hm ♪', 'Another block for the church.'],
@@ -178,6 +187,8 @@ DEMESNE_MODS.push(function routinesMod() {
       'Selling dried herbs': ['Herbs for the pot! Lavender for the pillow!', 'Fresh from the garden, dears.'],
       'Showing off her carvings': ['Take a look. Go on. They don’t bite.', 'Carved that one in an evening.'],
       'Selling flour sacks': ['Fresh flour! Milled this morning!', 'Best flour in Hollins End. Only flour in Hollins End.'],
+      'Brewing something peaty': ['Bubble, bubble. Nothing sinister.', 'Peat, mint and a pinch of patience.'],
+      'Chipping silver from the rock': ['Tink. Tink. The rock gives slowly.', 'Silver for the chalice no one has.'],
       'Warming up by the fire': ['Ahh, that’s the stuff.', 'Pull up a log.'],
       'Birthday party at the fire': ['Happy birthday!', 'Another year! Cheers!', 'There’s honey cake. Somewhere.']
     }
@@ -206,9 +217,10 @@ DEMESNE_MODS.push(function routinesMod() {
     if (met && !busy && dp < 5.2 && v._cool <= 0 && !v.cheer) {
       v._cool = 150 + Math.random() * 90;
       const h = hr(), part = h < 11 ? 'm' : h < 17.5 ? 'd' : 'e', G = L.greet[v.id];
+      if (!G) return;
       let txt = pick(G[part]);
-      if (fr >= 8 && Math.random() < .55) txt = pick(L.close[v.id]);
-      else if (Math.random() < .35 && L.weather[S.weather]) txt = L.weather[S.weather][v.id];
+      if (fr >= 8 && Math.random() < .55 && L.close[v.id]) txt = pick(L.close[v.id]);
+      else if (Math.random() < .35 && L.weather[S.weather] && L.weather[S.weather][v.id]) txt = L.weather[S.weather][v.id];
       if (BDAY[v.id] === S.day) txt = 'It’s my birthday today! Come by the fire tonight.';
       say(v, txt);
       if (fr >= 3 && v.A.Cheer && !v.talking && pl && pl.act !== 'sleep') { vAnim(v, 'Cheer', { once: true, force: 1 }); setTimeout(() => { if (v.cur === 'Cheer') vAnim(v, 'Idle', { force: 1 }) }, 1300) }
