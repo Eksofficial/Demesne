@@ -49,6 +49,25 @@ DEMESNE_MODS.push(function mood() {
     for (const px of INSTS) { let ch = false; for (let i = 0; i < px.mats.length / 16; i++) { const x = px.mats[i * 16 + 12], z = px.mats[i * 16 + 14]; if (x > x0 && x < x1 && z > z0 && z < z1 && px.mats[i * 16 + 15] === 1) { px.mats.fill(0, i * 16, i * 16 + 16); px.mats[i * 16 + 15] = 1; ch = true } } if (ch) fillInst(px) }
     for (const s of solids) if (s.x > x0 && s.x < x1 && s.z > z0 && s.z < z1 && !s.box) s.gone = true;
   }
+  // the mine: a black skirt hides the grass, trees and sky around the cave floor, and the light drops to torchlight
+  let mask = null;
+  function buildMask() {
+    const ex = 9.7 * MS, ez = 7.7 * MS, sh = new THREE.Shape(); sh.moveTo(-90, -90); sh.lineTo(90, -90); sh.lineTo(90, 90); sh.lineTo(-90, 90); sh.lineTo(-90, -90);
+    const hole = new THREE.Path(); for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2; i ? hole.lineTo(Math.cos(a) * ex, Math.sin(a) * ez) : hole.moveTo(ex, 0) } sh.holes.push(hole);
+    mask = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: 0x050407, transparent: true, opacity: 0, depthWrite: true, fog: false }));
+    mask.rotation.x = -Math.PI / 2; mask.position.set(MINE.x, hgt(MINE.x, MINE.z) + 1.6, MINE.z); mask.frustumCulled = false; mask.renderOrder = 5; scene.add(mask);
+  }
+  let vegHidden = false;
+  function tickMine() {
+    const ck = typeof caveK === 'number' ? caveK : 0;
+    if (!mask) buildMask(); mask.visible = ck > .02; mask.material.opacity = Math.min(1, ck * 1.6);
+    const hide = ck > .45; if (hide !== vegHidden) { vegHidden = hide; for (const px of INSTS) px.im.visible = !hide; for (const px of INSTS) if (px.lo) px.lo.visible = !hide }
+    { const L2 = window.__life2; if (L2) { const out = ck < .05; for (const o of L2.mist) o.visible = out; if (!out) L2.leaves.visible = false } }
+    if (ck > .01) {
+      sun.intensity *= 1 - .97 * ck; hemi.intensity *= 1 - .9 * ck;
+      const dk = new THREE.Color('#07060A'); scene.background.lerp(dk, ck); post.uniforms.fogTop.value.lerp(dk, ck); post.uniforms.fogBot.value.lerp(dk, ck);
+    }
+  }
   const sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
   function tick(dt, time) {
     const h = S.min / 60, rain = window.__mood.f !== undefined ? window.__mood.f : (WX.rain || 0), fog = S.weather === 'fog' ? 1 : 0;
@@ -58,6 +77,7 @@ DEMESNE_MODS.push(function mood() {
     uWin.value *= 1 + 1.1 * Math.min(1, rain + fog * .7) * (1 - dark * .5);
     // depth haze in rain: distant trees fade into layered cool planes
     if (rain > .02) { post.uniforms.wfog.value = Math.max(post.uniforms.wfog.value, .8 * rain); const cool = new THREE.Color('#7F98A2'); post.uniforms.fogTop.value.lerp(cool, .5 * rain); post.uniforms.fogBot.value.lerp(cool, .5 * rain) }
+    tickMine();
     const inside = player.position.x < -1000, fl = .9 + .1 * Math.sin(time * 9) * Math.sin(time * 5.3);
     doorL.intensity = inside ? 0 : 1.7 * gloom * (.95 + .05 * Math.sin(time * 3));
     pools.forEach((m, i) => { const camp_ = i >= 3; m.material.opacity = inside ? 0 : (camp_ ? .5 : .55) * gloom * (camp_ ? fl : 1) * (.94 + .06 * Math.sin(time * 2 + i)) });

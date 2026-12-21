@@ -6,7 +6,7 @@ DEMESNE_MODS.push(function life2() {
   const rnd = Math.random;
 
   // ---------- falling leaves (autumn) and blossom petals (spring)
-  const NL = 150, lp = new Float32Array(NL * 3), lc = new Float32Array(NL * 3), lv = [];
+  let leafInit = 0; const NL = 150, lgy = new Float32Array(150), lp = new Float32Array(NL * 3), lc = new Float32Array(NL * 3), lv = [];
   const LCOL = { aut: ['#E8832A', '#F2B63A', '#C9552A', '#D99A3A', '#B8472A'], spr: ['#F6C6D8', '#FFE6EE', '#F2A8C4', '#FFF4C0'] };
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lp, 3)); lg.setAttribute('color', new THREE.BufferAttribute(lc, 3));
   const lm = new THREE.PointsMaterial({ size: .3, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
@@ -20,11 +20,14 @@ DEMESNE_MODS.push(function life2() {
     const tgt = want && !inside() && rain < .4 ? (want === 'aut' ? .95 : .8) : 0; lm.opacity += (tgt - lm.opacity) * Math.min(1, dt * 1.5); leaves.visible = lm.opacity > .02; if (!leaves.visible) return;
     if (want && want !== leafSet) { leafSet = want; recolor(want) }
     const p = player.position, wind = .9 + .6 * Math.sin(t * .23);
-    leaves.position.set(p.x, hgt(p.x, p.z), p.z);
+    // leaves live in world space: they drift past a standing player and stay behind when you walk, wrapping around a box centred on you
+    if (!leafInit) { leafInit = 1; for (let i = 0; i < NL; i++) { lp[i * 3] += p.x; lp[i * 3 + 2] += p.z; lgy[i] = hgt(lp[i * 3], lp[i * 3 + 2]); lp[i * 3 + 1] += lgy[i] } }
+    leaves.position.set(0, 0, 0);
     for (let i = 0; i < NL; i++) {
       const v = lv[i]; lp[i * 3 + 1] -= v.f * dt * (want === 'spr' ? .6 : 1); lp[i * 3] += (wind + Math.sin(t * v.sw + v.ph) * .9) * dt * .9; lp[i * 3 + 2] += Math.cos(t * v.sw * .8 + v.ph) * .5 * dt;
-      if (lp[i * 3 + 1] < -.2 || lp[i * 3] > 14) { lp[i * 3 + 1] = 9 + rnd() * 4; lp[i * 3] = -14 + rnd() * 28; lp[i * 3 + 2] = rnd() * 28 - 14 }
-      if (lp[i * 3] < -14) lp[i * 3] += 28; if (lp[i * 3 + 2] > 14) lp[i * 3 + 2] -= 28; if (lp[i * 3 + 2] < -14) lp[i * 3 + 2] += 28;
+      let rx = lp[i * 3] - p.x, rz = lp[i * 3 + 2] - p.z;
+      if (lp[i * 3 + 1] < lgy[i] - .2) { lp[i * 3] = p.x - 14 + rnd() * 28; lp[i * 3 + 2] = p.z - 14 + rnd() * 28; lgy[i] = hgt(lp[i * 3], lp[i * 3 + 2]); lp[i * 3 + 1] = lgy[i] + 9 + rnd() * 4; continue }
+      if (rx > 14 || rx < -14 || rz > 14 || rz < -14) { if (rx > 14) rx -= 28; else if (rx < -14) rx += 28; if (rz > 14) rz -= 28; else if (rz < -14) rz += 28; lp[i * 3] = p.x + rx; lp[i * 3 + 2] = p.z + rz; const g = hgt(lp[i * 3], lp[i * 3 + 2]); lp[i * 3 + 1] += g - lgy[i]; lgy[i] = g }
     }
     lg.attributes.position.needsUpdate = true;
   }

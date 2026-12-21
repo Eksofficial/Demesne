@@ -25,6 +25,7 @@ function R(v, p) {
   return v;
 }
 const rint = (v, p) => { if (Array.isArray(v)) return Math.floor(rnd(+R(v[0], p), +R(v[1], p) + 1)); return Math.round(R(v, p)); };
+const smooth01 = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function evalPts(pts, x) {
   if (!pts || !pts.length) return 0;
   if (x <= pts[0][0]) return pts[0][1];
@@ -647,9 +648,13 @@ function updateVoice(v, dt) {
     const sz = A.spread != null ? A.spread : (A.size || 0); const k = sz > 0 ? clamp(dist / sz, 0, 1) : 1;
     if (v.panModel === 'hrtf') {
       const pn = v.panNode, jit = v.panRnd * Math.max(dist, 1) * .8;
-      const px = lerp(L.x, em.x, k) + L.rx * jit, py = lerp(L.y, em.y, k) + L.ry * jit, pz = lerp(L.z, em.z, k) + L.rz * jit;
+      let rx = lerp(L.x, em.x, k) - L.x + L.rx * jit, ry = lerp(L.y, em.y, k) - L.y + L.ry * jit, rz = lerp(L.z, em.z, k) - L.z + L.rz * jit;
+      // close sources would otherwise sit hard in one ear: pull their sideways offset toward the centre, sliding it to the front instead
+      { const NP = (P().settings && P().settings.nearPan != null) ? P().settings.nearPan : .2, w = NP + (1 - NP) * smooth01(.3, 7, dist), lat = rx * L.rx + ry * L.ry + rz * L.rz, cut = lat * (1 - w);
+        rx -= L.rx * cut - L.fx * Math.abs(cut) * .8; ry -= L.ry * cut - L.fy * Math.abs(cut) * .8; rz -= L.rz * cut - L.fz * Math.abs(cut) * .8; }
+      const px = L.x + rx, py = L.y + ry, pz = L.z + rz;
       if (pn.positionX) { pn.positionX.value = px; pn.positionY.value = py; pn.positionZ.value = pz; } else pn.setPosition(px, py, pz);
-    } else { const az = (ux * L.rx + uy * L.ry + uz * L.rz); setP(v.panNode.pan, clamp(az * k + v.panRnd, -1, 1), now, tc, fresh); }
+    } else { const az = (ux * L.rx + uy * L.ry + uz * L.rz) * (.2 + .8 * smooth01(.3, 7, dist)); setP(v.panNode.pan, clamp(az * k + v.panRnd, -1, 1), now, tc, fresh); }
   } else { setP(v.dryG.gain, 1, now, tc, fresh); setP(v.panNode.pan, clamp(v.panRnd, -1, 1), now, tc, fresh); }
   // reverb sends
   if (v.hasWet) {
