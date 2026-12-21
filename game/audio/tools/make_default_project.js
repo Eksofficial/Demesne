@@ -105,7 +105,8 @@ snd('music_dusk', [], { bus: 'music', loop: true, spatial: false, priority: 95, 
 // the second, calmer wind: the strong loop fades in with the gust level, this one fades out
 snd('wind_soft_loop', [LOOP('white', [{ type: 'bandpass', f: 380, q: .5 }, { type: 'lowpass', f: 900 }], .08)], Object.assign({ spatial: false, rtpc: [{ target: 'gain', rtpc: 'wind', points: [[0, 1], [.7, .25], [1, 0]] }] }, AMB));
 ev('cat');
-sounds.fire_loop.vol = (sounds.fire_loop.vol || 0) - 7;   // the campfire sits 7 dB under the other ambiences
+sounds.fire_loop.vol = (sounds.fire_loop.vol || 0) - 7;
+sounds.wind_loop.vol = (sounds.wind_loop.vol || 0) - 6; sounds.wind_soft_loop.vol = (sounds.wind_soft_loop.vol || 0) - 6;   // both winds sit 6 dB lower   // the campfire sits 7 dB under the other ambiences
 events.wind_loop = { actions: [{ type: 'play', target: 'wind_loop' }, { type: 'play', target: 'wind_soft_loop' }] };
 events.music_start = { actions: [{ type: 'play', target: 'music_main' }, { type: 'play', target: 'music_dusk' }], maxInstances: 2, limit: 'drop' };
 events.music_stop = { actions: [{ type: 'stop', target: 'music_main', fade: 2 }, { type: 'stop', target: 'music_dusk', fade: 2 }, { type: 'stop', target: 'music_dance', fade: 2 }] };
