@@ -13,7 +13,7 @@ DEMESNE_MODS.push(function fireMod() {
     const flame = pool(N, new THREE.MeshBasicMaterial({ fog: false }), par), core = pool(40, new THREE.MeshBasicMaterial({ fog: false }), par),
       spark = pool(30, new THREE.MeshBasicMaterial({ fog: false, color: 0xFFD070 }), par),
       smoke = pool(22, new THREE.MeshBasicMaterial({ color: 0x2E2824, transparent: true, opacity: .3, depthWrite: false }), par);
-    const light = o.light === false ? null : new THREE.PointLight(0xFF9A48, 1.2, o.lr || 14, 2); if (light) { light.position.set(x, y + .8, z); par.add(light) }
+    const light = o.light === false ? null : new THREE.PointLight(0xFF9A48, 1.2, o.lr || 14, 2); if (light) { light.position.set(x, y + .8, z); light.visible = false; par.add(light) } // hidden: the light pool draws it
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(R * 11, R * 11), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: .3 }));
     glow.rotation.x = -Math.PI / 2; glow.position.set(x, y + .06, z); par.add(glow);
     const coals = []; for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xE04A10, fog: false })), a = i / 7 * 6.28 + .3, r = R * (.35 + .5 * ((i * 37) % 10) / 10); m.scale.set(.09 + R * .12, .05, .09 + R * .12); m.position.set(x + Math.cos(a) * r, y + .03, z + Math.sin(a) * r); m.rotation.y = i; par.add(m); coals.push(m) }

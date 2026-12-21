@@ -39,7 +39,7 @@ DEMESNE_MODS.push(function mood() {
       const fm = new THREE.MeshStandardMaterial({ color: new THREE.Color('#FFB24A'), emissive: new THREE.Color('#FF8A1E'), emissiveIntensity: 2.2, flatShading: true }), cm = new THREE.MeshStandardMaterial({ color: new THREE.Color('#FFE7A0'), emissive: new THREE.Color('#FFD27A'), emissiveIntensity: 2.6 });
       const gf = VOXP.gf || (VOXP.gf = VOXP.geo.flame(2, 1));
       [[0, 0, .6, .24, fm], [.1, .04, .4, .15, fm], [0, 0, .32, .12, cm]].forEach(([dx, dz, h, r, mt]) => { const f = new THREE.Mesh(gf, mt); f.position.set(x + dx, y + .15 + h / 2, z + dz); f.scale.set(r, h, r); f.userData.h = h; f.userData.y = y + .15; scene.add(f); flames.push(f) });
-      campL = new THREE.PointLight(new THREE.Color('#FF9A3C'), 1.6, 9, 2); campL.position.set(x, y + 1, z); scene.add(campL);
+      campL = new THREE.PointLight(new THREE.Color('#FF9A3C'), 1.6, 9, 2); campL.position.set(x, y + 1, z); campL.visible = false; scene.add(campL); // light pool draws it
       pool(x, z, 4.2, 0xFF9A48);
       clearRect2(x - 6.5, z - 6.5, x + 6.5, z + 6.5);
       solids.push({ x, z, r: .9 }); taken.push([x, z, 4]);

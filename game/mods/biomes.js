@@ -320,7 +320,7 @@ DEMESNE_MODS.push(function biomesMod() {
     for (let i = 0; i < 6; i++) {
       const p = dry(MARSH, 7, 80, 2, true); if (!p) continue; placed.pop();
       const s = new THREE.Sprite(wispMat()); s.scale.set(1.1, 1.1, 1); s.position.set(p.x, hgt(p.x, p.z) + 1.1, p.z); scene.add(s);
-      const l = new THREE.PointLight(0x9FFFD0, 0, 5, 2); s.add(l);
+      const l = new THREE.PointLight(0x9FFFD0, 0, 5, 2); l.visible = false; s.add(l);
       wisps.push({ s, l, x: p.x, z: p.z, ox: p.x, oz: p.z, ph: RN(0, 6.28), alive: true });
     }
   };
