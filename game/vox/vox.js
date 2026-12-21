@@ -143,3 +143,16 @@ function refineVox(v) {
   }
   return o;
 }
+
+// Softer silhouettes without more voxels: shave voxels that stick out as corners (exposed on all three axes, solid behind each).
+function softVox(v, edges) {
+  const o = new Vox(v.w, v.h, v.d), S = (x, y, z) => v.get(x, y, z) !== 0;
+  for (let y = 0; y < v.h; y++) for (let z = 0; z < v.d; z++) for (let x = 0; x < v.w; x++) {
+    const c = v.get(x, y, z); if (!c) continue;
+    const ax = !S(x + 1, y, z) !== !S(x - 1, y, z), ay = !S(x, y + 1, z) !== !S(x, y - 1, z), az = !S(x, y, z + 1) !== !S(x, y, z - 1);
+    const n = ax + ay + az;
+    if (n >= 3 || (edges && n >= 2 && hash3(x, y, z) < .6)) continue;
+    o.a[o.idx(x, y, z)] = c;
+  }
+  return o;
+}

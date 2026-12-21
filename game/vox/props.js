@@ -79,6 +79,7 @@ function downVox(v, n) {
 function build(v, o) {
   o = o || {};
   if ((o.fine || window.__fineProp) && !(o.down > 1) && o.fine !== 0) { const w0 = v.w, d0 = v.d; v = refineVox(v); o = Object.assign({}, o, { fine: 0, ox: (o.ox === undefined ? w0 / 2 : o.ox) * 2, oy: (o.oy || 0) * 2, oz: (o.oz === undefined ? d0 / 2 : o.oz) * 2, vs: (o.vs || VS) / 2, h: o.h }); }
+  if (o.soft) v = softVox(v, o.soft === 2);
   if (o.down > 1) { const n = o.down, w0 = v.w, d0 = v.d; v = downVox(v, n); o = Object.assign({}, o, { down: 0, ox: (o.ox === undefined ? w0 / 2 : o.ox) / n, oy: (o.oy || 0) / n, oz: (o.oz === undefined ? d0 / 2 : o.oz) / n, vs: (o.vs || VS) * n }); }
   const parts = meshC(v, o), grp = new THREE.Group(), classes = o.classes || [];
   let ymax = 0;
@@ -105,7 +106,7 @@ function build(v, o) {
   return grp;
 }
 VOXP.build = build; VOXP.K = K;
-const FINE_RE = /^(mv_|sv_|Rock_|vx_(Scarecrow|Signpost|Board|Chest|Shelf|LampPost|Shrine|StandingStone|Ladder|Log|TorchPost|OreCopper|OreGold|Pallet|DigMound))/;
+const FINE_RE = /^(mv_|sv_|vx_(Scarecrow|Signpost|Board|Chest|Shelf|LampPost|Shrine|StandingStone|Ladder|Log|TorchPost|OreCopper|OreGold|Pallet|DigMound))/;
 const reg = (name, fn) => VOX.reg(name, FINE_RE.test(name) ? () => { window.__fineProp = true; try { return fn(); } finally { window.__fineProp = false; } } : fn);
 
 // ---------------------------------------------------------------------------------------------
@@ -185,7 +186,7 @@ function oak(seed, P) {
     if (v.get(Math.floor(px), Math.floor(py), Math.floor(pz)) === 0) v.set(px, py, pz, leafV(Math.floor(px), Math.floor(py), Math.floor(pz), b, 1, seed, 1, fams));
   }
   const cl = [null, LEAF(auto ? 'Orange' : 'Green'), LEAF('Yellow')];
-  return build(v, { jit: .07, classes: cl, h: P.h || 2.6, down: 2 });
+  return build(v, { jit: .07, classes: cl, h: P.h || 2.6, down: window.__treeDown === undefined ? 0 : window.__treeDown, soft: window.__treeSoft === undefined ? 2 : window.__treeSoft });
 }
 // glb heights: 2.48,3.12,3.46,2.78,2.53 ; autumn 2.48,3.12,3.46,2.78
 const OAKV = [
@@ -225,7 +226,7 @@ function pine(seed, P) {
   const ty = 4 + (top - 19) + 3;
   v.cyl(cx, cz, 1.4, 0, ty + 5, (x, y, z) => bark(x, y, z, 0x4A362A));
   for (let y = ty; y < ty + 11; y++) { const r = Math.max(.7, 2.8 - (y - ty) * .24); v.cyl(cx, cz, r, y, y + 1, (x, yy, z) => tintC(cls, .72 + (yy - ty) / 40 + hash3(x, yy, z) * .1, hash3(x, yy, z + 3) < .4 ? 2 : 0)); }
-  return build(v, { jit: .07, classes: [null, LEAF(P.autumn ? 'Orange' : 'Green', 1.7)], h: P.h || 3, down: 2 });
+  return build(v, { jit: .07, classes: [null, LEAF(P.autumn ? 'Orange' : 'Green', 1.7)], h: P.h || 3, down: window.__treeDown === undefined ? 0 : window.__treeDown, soft: window.__treeSoft === undefined ? 2 : window.__treeSoft });
 }
 reg('PineTree_1', () => pine(1, { h: 2.7 }));
 reg('PineTree_3', () => pine(3, { h: 3.3, nb: 7, wide: .92 }));
@@ -255,7 +256,7 @@ function birch(seed, P) {
       return leafV(x, y, z, b, d, seed, cls, fams);
     }, .65, seed);
   });
-  return build(v, { jit: .07, classes: [null, LEAF('Orange'), LEAF('Yellow')], h: 3.57, down: 2 });
+  return build(v, { jit: .07, classes: [null, LEAF('Orange'), LEAF('Yellow')], h: 3.57, down: window.__treeDown === undefined ? 0 : window.__treeDown, soft: window.__treeSoft === undefined ? 2 : window.__treeSoft });
 }
 reg('BirchTree_Autumn_1', () => birch(1));
 
@@ -282,7 +283,7 @@ function bush(seed, berries) {
       }
     }
   }
-  return build(v, { jit: .07, classes: [null, LEAF('Green', 1.7), { name: 'Berry' }], h: berries ? 1.28 : (seed === 1 ? 1.24 : 1.11), down: 2 });
+  return build(v, { jit: .07, classes: [null, LEAF('Green', 1.7), { name: 'Berry' }], h: berries ? 1.28 : (seed === 1 ? 1.24 : 1.11), down: 0, soft: 2 });
 }
 reg('Bush_1', () => bush(1)); reg('Bush_2', () => bush(2)); reg('BushBerries_1', () => bush(3, true));
 
@@ -385,7 +386,7 @@ function rock(seed, w, o) {
     } else if (hash3(x, y, z + 9) < .12) v.set(x, y, z, pick(R, [0xC9C27A, 0xB5B070, 0xD8D090]));
   }
   const cl = [null, { name: 'Green', color: 0x7FA24A, gain: 1.4 }];
-  const grp = build(v, { jit: .08, classes: cl, h: o.h, down: 2 });
+  const grp = build(v, { jit: .08, classes: cl, h: o.h, down: 0, soft: 2 });
   return grp;
 }
 // natives: Rock_3 .74x.68x.8 ; Rock_5 .66x.65x.92 ; Moss_4 .74x.78x1.25 ; Moss_6 .91x.71x1.14

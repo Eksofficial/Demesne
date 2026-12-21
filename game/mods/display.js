@@ -7,7 +7,7 @@ DEMESNE_MODS.push(function displayMod() {
   // ---- quality preset: 0 low, 1 medium, 2 high (stored in the browser)
   try { CFG.q = +(localStorage.getItem('dem_q') || 1) } catch (e) { CFG.q = 1 }
   try { CFG.camz = +(localStorage.getItem('dem_camz') || 1.4) } catch (e) { CFG.camz = 1.4 }
-  try { CFG.look = +(localStorage.getItem('dem_look') || 0) } catch (e) { CFG.look = 0 }
+  CFG.look = 0;   // the cartoon looks were tried and dropped
   // looks: 0 voxel (crisp pixels), 1 cozy cartoon (smooth, soft cel bands, pastel), 2 soft toy (smoothed, clay-like, glowing)
   const LOOKS = [{ n: 'Voxel', snap: P0.snap, pal: 1, dith: 1, toon: 0, soft: 0, sat: 0, bloom: 1, ao: 1, pix: 1.2 },
     { n: 'Cozy cartoon', snap: 0, pal: 0, dith: 0, toon: .5, soft: .6, sat: .2, bloom: 1.25, ao: 1, pix: 1.0 },
@@ -71,7 +71,6 @@ DEMESNE_MODS.push(function displayMod() {
       `<label class="vrow"><span>Shader</span><input type="range" min="0" max="100" step="5" value="${CFG.shd}" data-disp="shd"><b>${CFG.shd}</b></label>` +
       `<label class="vrow"><span>Pixel size</span><input type="range" min="0" max="40" step="2" value="${Math.round((CFG.pxs || 0) * 10)}" data-disp="pxs"><b>${CFG.pxs > 0 ? CFG.pxs.toFixed(1) : 'auto'}</b></label>` +
       `<label class="vrow"><span>Soft light</span><input type="range" min="0" max="100" step="5" value="${CFG.sft === undefined ? 100 : CFG.sft}" data-disp="sft"><b>${CFG.sft === undefined ? 100 : CFG.sft}</b></label>` +
-      `<label class="vrow"><span>Look</span><input type="range" min="0" max="2" step="1" value="${CFG.look}" data-disp="look"><b>${LOOKS[CFG.look].n}</b></label>` +
       `<label class="vrow"><span>Camera</span><input type="range" min="70" max="200" step="5" value="${Math.round(CFG.camz * 100)}" data-disp="camz"><b>${CFG.camz.toFixed(2)}</b></label>` +
       `<label class="vrow"><span>Quality</span><input type="range" min="0" max="2" step="1" value="${CFG.q}" data-disp="q"><b>${['Low', 'Medium', 'High'][CFG.q]}</b></label>` +
       '<p class="knote">Shader: 0 is clean, 100 is the full look. Soft light adds contact shadows, glow and bounced light. Bigger pixels run faster on slow machines.</p>';
