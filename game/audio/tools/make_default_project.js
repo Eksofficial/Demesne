@@ -159,14 +159,23 @@ const project = {
   studio: { walls: [{ x1: r2(HOUSE.x - 2.7), z1: r2(HOUSE.z - 3.2), x2: r2(HOUSE.x + 2.7), z2: r2(HOUSE.z + 3), occlusion: .85, obstruction: 0, label: 'Cottage' }], listener: { x: r2(HOUSE.x + 6), z: r2(HOUSE.z + 8), yaw: 0 } }
 };
 const out = path.join(__dirname, '..');
-// recorded samples: any audio/samples/<soundName>.(ogg|wav|mp3) replaces that sound's synth recipe (the recipe stays as the fallback)
+// recorded samples: audio/samples/<soundName>.(ogg|wav|mp3) replaces that sound's synth recipe (the recipe stays as the fallback).
+// Several takes, <soundName>_1.ogg, <soundName>_2.ogg ..., turn the sound into a random "bag" container that never repeats the last take.
 {
-  const sd = path.join(out, 'samples');
-  if (fs.existsSync(sd)) for (const f of fs.readdirSync(sd)) {
-    const m = /^(.+)\.(ogg|wav|mp3)$/i.exec(f); if (!m || !sounds[m[1]]) continue;
-    const s = sounds[m[1]], old = s.source; project.assets[m[1]] = { url: 'samples/' + f };
-    s.source = { type: 'file', asset: m[1], start: 0, loopStart: 0, fallback: old };
-    console.log('sample ->', m[1], f);
+  const sd = path.join(out, 'samples'), found = {};
+  if (fs.existsSync(sd)) for (const f of fs.readdirSync(sd).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))) {
+    const m = /^(.+?)(?:_(\d+))?\.(ogg|wav|mp3)$/i.exec(f); if (!m) continue;
+    let base = m[1]; if (!sounds[base] && sounds[m[1] + (m[2] ? '_' + m[2] : '')]) base = m[1] + '_' + m[2];   // a name that itself ends in a number
+    if (!sounds[base]) { console.log('unmatched sample (no sound called ' + base + '):', f); continue; }
+    (found[base] = found[base] || []).push(f);
+  }
+  for (const name in found) {
+    const files = found[name], old = sounds[name];
+    const fileSrc = (f, id) => { project.assets[id] = { url: 'samples/' + f }; return { type: 'file', asset: id, start: 0, loopStart: 0, fallback: old.source }; };
+    if (files.length === 1 || old.loop === true) { old.source = fileSrc(files[0], name); console.log('sample ->', name, files[0]); continue; }
+    const kids = files.map((f, k) => { const id = name + '~' + (k + 1); sounds[id] = Object.assign({}, old, { source: fileSrc(f, id) }); return { ref: id }; });
+    containers[name] = { kind: 'random', bus: old.bus, vol: 0, pitch: 0, priority: old.priority, loop: false, rand: {}, maxInstances: old.maxInstances, children: kids, random: { mode: 'bag', avoid: 1 } };
+    delete sounds[name]; console.log('samples ->', name, files.length + ' takes');
   }
 }
 fs.writeFileSync(path.join(out, 'default_project.json'), JSON.stringify(project));
