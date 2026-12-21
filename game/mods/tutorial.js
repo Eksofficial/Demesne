@@ -7,7 +7,7 @@ DEMESNE_MODS.push(function tutorialMod() {
   const extra = [
     { t: 'Step inside the cottage', h: () => `Walk to the cottage door and press ${useName()}. Gran’s book is on the table.`,
       at: () => ({ x: DOOR.x, y: hgt(DOOR.x, DOOR.z) + 3.2, z: DOOR.z }), done: () => !!(window.__interior && __interior.isIn(player.position.x, player.position.z)) },
-    { t: 'Eat something', h: () => 'You are weak with hunger, so work is slow. Open your bag (B) and eat, or press F.',
+    { t: 'Eat something', h: () => `You are hungry, so your energy stops short and work is slow. ${PAD.con ? 'Press R3 to eat, or L2 for your bag.' : matchMedia('(pointer:coarse)').matches ? 'Open your bag and eat.' : 'Press F to eat, or B for your bag.'} Eat every day to get stronger.`,
       start() {
         TUT.n0 = S.nour || 0;
         // nothing cooked yet on the first morning: Gran left one bowl behind

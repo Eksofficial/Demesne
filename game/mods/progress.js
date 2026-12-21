@@ -12,16 +12,16 @@ DEMESNE_MODS.push(function progress() {
   const GATES = [
     ['The Mill', 'm1', 'Meet Bram at the old mill', 'Follow the river north of the cottage.', () => P(S.met && S.met.bram ? 1 : 0, 1), () => { S.coins += 40 }, '40 pennies'],
     ['The Mill', 'm2', 'Set the new waterwheel', 'Bring logs and stone to the mill.', () => P(S.mill || 0, 2), () => { S.coins += 80 }, '80 pennies'],
-    ['The Mill', 'm3', 'Fit the gears', 'Coins and stone for the gearwork.', () => P(S.mill || 0, 3), () => { S.coins += 120 }, '120 pennies'],
+    ['The Mill', 'm3', 'Fit the gears', 'Copper, stone and pennies. The crate’s tinker sells copper.', () => P(S.mill || 0, 3), () => { S.coins += 120 }, '120 pennies'],
     ['The Mill', 'm4', 'Roof the mill', 'The last coin sink. Bram will be glad.', () => P(S.mill || 0, 4), () => { S.coins += 250; S.standing = (S.standing || 0) + 1 }, '250 pennies and standing'],
     ['The Obligation', 't1', 'Fill five orders for the village', 'The order board by the cottage.', () => P(S.filled || 0, 5), () => { S.coins += 60 }, '60 pennies'],
     ['The Obligation', 't2', 'Pay the lord’s tithe', 'It is due by day 28. See the board.', () => P(S.tithe ? 1 : 0, 1), () => { S.standing = (S.standing || 0) + 1 }, 'the reeve opens the gold seam'],
     ['Hands', 'h1', 'Reach woodcutting level 3', 'Chop trees. Hardy and ancient ones are worth more.', () => P(lv('wood'), 3), () => { S.logs += 10 }, '10 logs'],
     ['Hands', 'h2', 'Reach mining level 3', 'Stone and copper in the mine and quarry.', () => P(lv('mine'), 3), () => { S.stone = (S.stone || 0) + 8 }, '8 stone'],
     ['Hands', 'h3', 'Reach farming level 4', 'Plant, water, harvest.', () => P(lv('farm'), 4), () => { S.coins += 150 }, '150 pennies'],
-    ['Gran’s Craft', 'c1', 'Find a page of Gran’s notes', 'Things happen in the village. Look for them.', () => P(pgs(), 1), () => { O().lore = (O().lore || 0) + 1 }, 'lore'],
+    ['Gran’s Craft', 'c1', 'Find a second page of Gran’s notes', 'The old places of the valley hold them.', () => P(Math.max(0, pgs() - 1), 1), () => { O().lore = (O().lore || 0) + 1 }, 'lore'],
     ['Gran’s Craft', 'c2', 'Look with Second Sight', 'Press V once the book is yours.', () => P(O().sightSeen ? 1 : 0, 1), () => { O().lore = (O().lore || 0) + 1 }, 'lore'],
-    ['Gran’s Craft', 'c3', 'Find five of Gran’s pages', 'The story leaves pages as it goes.', () => P(pgs(), 5), () => { O().lore = (O().lore || 0) + 2; S.coins += 100 }, 'lore and 100 pennies'],
+    ['Gran’s Craft', 'c3', 'Find all four of Gran’s pages', 'The story leaves pages as it goes.', () => P(pgs(), 4), () => { O().lore = (O().lore || 0) + 2; S.coins += 100 }, 'lore and 100 pennies'],
     ['The Village', 'v1', 'Get to know four villagers', 'Talk to everyone, every day.', () => P(met(), 4), () => { S.coins += 60 }, '60 pennies'],
     ['The Village', 'v2', 'Fill the journal: 25 entries', 'Crops, forage, fish, finds.', () => P(seen(), 25), () => { S.coins += 120 }, '120 pennies']
   ];

@@ -59,7 +59,8 @@ DEMESNE_MODS.push(function nourishMod() {
     const w = function () {
       const r = o.apply(this, arguments);
       if (r !== false && name === 'eatIt') {            // only eating feeds her; cooking alone does not, and a day can only fatten her so much
-        const g = Math.max(0, Math.min(6, 14 - (S.nourGain || 0))); S.nourGain = (S.nourGain || 0) + g;
+        const raw = arguments[0] === 'berries' || arguments[0] === 'nuts'; // forage helps a little, a meal helps a lot
+        const g = Math.max(0, Math.min(raw ? 2 : 6, 14 - (S.nourGain || 0))); S.nourGain = (S.nourGain || 0) + g;
         S.nour = Math.min(100, S.nour + g); S.ateToday = 1;
         if (S.nour >= 30 && S.nour < 40) toast('You feel a little stronger.');
       }
@@ -69,6 +70,7 @@ DEMESNE_MODS.push(function nourishMod() {
   } catch (e) { console.error('wrapEat', e) } };
   ['eatIt', 'cookIt'].forEach(wrapEat);
   window.__nourish = () => S.nour;
+  window.__cap = cap; window.__slow = slow;
   // the title card and the diary should say so
   // wait until a game is actually running (not the title screen, not the intro), and after Continue the loaded save says it was already told
   (function tell() { try { if (S.nourToldDay) return; if (!running || CINE.on || S.day0) { setTimeout(tell, 1000); return } setTimeout(() => { if (!S.nourToldDay && running) { S.nourToldDay = 1; toast('You are weak from hunger. Eat well and the work gets easier.', 5) } }, 6000) } catch (e) { } })();
