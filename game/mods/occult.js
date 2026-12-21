@@ -224,12 +224,16 @@ DEMESNE_MODS.push(function occultMod() {
   // ---------- the familiar: a black cat that finds herbs ----------
   let cat = null;
   function makeCat() {
-    const g = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ color: 0x15131A });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(.28, .22, .5), mat); body.position.y = .22; g.add(body);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(.22, .2, .2), mat); head.position.set(0, .34, .3); g.add(head);
-    [-1, 1].forEach(s => { const e = new THREE.Mesh(new THREE.BoxGeometry(.06, .1, .05), mat); e.position.set(s * .07, .48, .3); g.add(e); const y = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, .02), new THREE.MeshBasicMaterial({ color: 0xE8E060 })); y.position.set(s * .06, .36, .41); g.add(y) });
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, .4), mat); tail.position.set(0, .3, -.4); tail.rotation.x = -.5; g.add(tail);
-    g.userData.tail = tail; scene.add(g); return g;
+    const g = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ color: 0x1B1822 }), inner = new THREE.MeshLambertMaterial({ color: 0x3A2E3C });
+    const B = (w, h, d, x, y, z, m, par) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || mat); o.position.set(x, y, z); o.castShadow = true; (par || g).add(o); return o };
+    const body = new THREE.Group(); body.position.y = .27; g.add(body);
+    B(.24, .2, .38, 0, 0, -.02, mat, body); B(.2, .18, .2, 0, .02, .17, mat, body);           // chest, hips
+    const head = new THREE.Group(); head.position.set(0, .1, .27); body.add(head);
+    B(.2, .17, .17, 0, 0, 0, mat, head); B(.1, .06, .05, 0, -.03, .09, inner, head);
+    for (const s of [-1, 1]) { B(.06, .09, .04, s * .07, .12, -.02, mat, head); B(.035, .035, .02, s * .05, .02, .09, new THREE.MeshBasicMaterial({ color: 0xE8E060 }), head) }
+    const tail = new THREE.Group(); tail.position.set(0, .06, -.2); body.add(tail); B(.05, .05, .16, 0, .03, -.07, mat, tail); const tip = new THREE.Group(); tip.position.set(0, .06, -.15); tail.add(tip); B(.045, .12, .045, 0, .05, 0, mat, tip);
+    const legs = [[-.08, .14], [.08, .14], [-.08, -.17], [.08, -.17]].map(([x, z]) => { const l = new THREE.Group(); l.position.set(x, .27, z); g.add(l); B(.07, .26, .07, 0, -.13, 0, mat, l); return l });
+    g.userData = { body, head, tail, tip, legs, ph: 0, still: 0, px: 0, pz: 0 }; scene.add(g); return g;
   }
   let catT = 0, catNote = 0;
   function catTick(dt) {
@@ -241,9 +245,16 @@ DEMESNE_MODS.push(function occultMod() {
     // goes to sit by the nearest herb it knows of
     if (!S.dlg) { let b = null, bd = 900; for (const s of o.spots) { const d = (s.x - player.position.x) ** 2 + (s.z - player.position.z) ** 2; if (d < bd && d > 25) { bd = d; b = s } } if (b && bd < 400 && (catT % 60) < 25) target = { x: b.x + .5, z: b.z + .5 } }
     const dx = target.x - cat.position.x, dz = target.z - cat.position.z, d = Math.hypot(dx, dz);
-    if (d > .3) { const sp = Math.min(d * 2.2, 5) * dt; cat.position.x += dx / d * sp; cat.position.z += dz / d * sp; cat.rotation.y = Math.atan2(dx, dz) }
+    const U = cat.userData; let moved = 0;
+    if (d > .3) { const sp = Math.min(d * 2.2, 5) * dt; cat.position.x += dx / d * sp; cat.position.z += dz / d * sp; moved = sp; let da = Math.atan2(dx, dz) - cat.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); cat.rotation.y += da * Math.min(1, dt * 9) }
     cat.position.y = hgt(cat.position.x, cat.position.z);
-    cat.userData.tail.rotation.y = Math.sin(catT * 3) * .4;
+    // gait follows the distance actually travelled, so the paws stay planted instead of skating
+    const spd = moved / Math.max(dt, 1e-4), run = Math.min(1, spd / 1.2); U.ph += moved * 7.5; U.still = moved > 0 ? 0 : U.still + dt;
+    const sit = U.still > 1.2 ? Math.min(1, (U.still - 1.2) * 2) : 0, sw = Math.sin(U.ph);
+    U.legs.forEach((l, i) => { const ph = U.ph + (i === 0 || i === 3 ? 0 : Math.PI); l.rotation.x = Math.sin(ph) * .7 * run; if (sit && i > 1) l.rotation.x = -1.2 * sit; });
+    U.body.position.y = .27 - sit * .1 + Math.abs(sw) * .025 * run; U.body.rotation.x = sit * -.45; U.body.rotation.z = sw * .04 * run;
+    U.head.rotation.x = sit * .45 + Math.sin(catT * .8) * .04; U.head.rotation.y = Math.sin(catT * .6) * .25 * sit;
+    U.tail.rotation.x = -.5 + sit * .5 + Math.sin(catT * 2) * .08; U.tip.rotation.x = -.2 + Math.sin(catT * 3.2 + 1) * .5; U.tail.rotation.y = Math.sin(catT * 1.7 + sw * run) * (.25 + .15 * run);
   }
 
   // ---------- interaction: herb picking, cauldron, grimoire ----------

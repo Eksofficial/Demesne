@@ -287,9 +287,10 @@
     const hold = (S, w) => { if (staff) { S('armR', { rx: -.45, rz: -.05 }); S('lowerarmr', { rx: -.5 }); } else S('wristr', { rx: w === undefined ? .5 : w }); };
     const baseIdle = (S, u, br) => {
       const sw = sin(TAU * u + .5);
-      S('body', { py: br * .08 - .05, px: sw * .3, rz: sw * .02, ry: sw * .03 });
-      S('legL', { rx: .05 + .03 * sw, rz: .02 }); S('lowerlegl', { rx: .1 - .05 * sw }); S('legR', { rx: .04 - .03 * sw, rz: -.02 }); S('lowerlegr', { rx: .1 + .05 * sw });
-      S('torso', { rx: lean + br * .015, rz: -sw * .02, ry: -sw * .03 });
+      // feet stay planted: the weight shifts through the torso and head only, never by sliding the body or flexing the legs
+      S('body', { py: br * .05 - .05, rz: sw * .006, ry: sw * .01 });
+      S('legL', { rx: .05, rz: .02 }); S('lowerlegl', { rx: .1 }); S('legR', { rx: .04, rz: -.02 }); S('lowerlegr', { rx: .1 });
+      S('torso', { rx: lean + br * .015, rz: -sw * .012, ry: -sw * .015 });
       S('head', { ry: sin(TAU * u + 1) * .15 + sin(TAU * 2 * u) * .05, rx: lean * .6 + sin(TAU * u * 2 + .5) * .03 - .02, rz: sw * .02, py: br * .1 });
       S('armL', { rx: sin(TAU * u + .5) * .05, rz: .07 + br * .02, py: br * .1 }); S('lowerarml', { rx: -.2 - br * .03 });
       if (!staff) { S('armR', { rx: -sin(TAU * u + 1.5) * .05, rz: -.07 - br * .02, py: br * .1 }); S('lowerarmr', { rx: -.2 - br * .03 }); }

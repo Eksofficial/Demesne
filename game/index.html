@@ -782,7 +782,7 @@ function targetInfo(){const C=[];const R_=x=>{C.push(x)};const p=player.position
  if(d2(FIRE)<4.5){if(S.fireDay!==S.day)R_({kind:'fire',label:S.min>=17*60?'Sit by the fire for the evening':'Sit by the fire',tool:4});else if(d2(FIRE)<2.6)R_({label:'You sat by the fire today. It will be ready again tomorrow',none:true})}
  if(d2(SHELFP)<3)R_({kind:'shelf',label:`Look at your collection (${shelfCount()} of ${SHELFK.length})`,tool:4});
  for(const fn of EXTRA_T)fn(R_,d2,p);
- const t=tileAt(p.x+f.x*.95,p.z+f.z*.95)||tileAt(p.x,p.z);if(t){if(S.min>=19.5*60||S.min<5*60)R_({label:'Too dark to work the field. It can wait until morning',none:true});else{const a=tileAction(t);R_(Object.assign({kind:'tile',t},a))}}
+ const t=tileAt(p.x+f.x*.95,p.z+f.z*.95)||tileAt(p.x,p.z);if(t){const a=tileAction(t),dark=S.min>=19.5*60||S.min<5*60;if(dark&&a.seed)R_({label:'Too dark to plant. Seeds can wait until morning',none:true});else R_(Object.assign({kind:'tile',t},a))}
  if(!C.length)return null;
  // like Luma Island: the tool in your hand decides what you do; hands and interactions work with anything
  const fits=c=>!c.none&&c.tool===S.tool,free=c=>!c.none&&(c.tool===undefined||c.tool===4);
@@ -1459,7 +1459,7 @@ function tickWeather(dt,time,h,day){const tr=S.weather==='rain'?1:0,tf=S.weather
    rainPos[o]=x;rainPos[o+1]=y;rainPos[o+2]=z;rainPos[o+3]=x-.05;rainPos[o+4]=y+.55;rainPos[o+5]=z+.05}rainG.attributes.position.needsUpdate=true;
   thunderT-=dt;if(thunderT<0){thunderT=R(35,70);SND('thunder')}}
  for(const f of LIFE.flies)if(WX.rain>.3)f.g.visible=false;
- if(running&&S.min>=19.5*60&&S.darkDay!==S.day){S.darkDay=S.day;toast('The light is gone. The field can wait until morning',3.5)}
+ if(running&&S.min>=19.5*60&&S.darkDay!==S.day){S.darkDay=S.day;toast('The light is gone. Harvesting and watering still work, but planting waits for morning',3.5)}
   if(goldenHour()&&running){if(S.goldDay!==S.day){S.goldDay=S.day;banner('Golden hour','Until 7:30 pm, harvests and gathering can give extra. After that the field rests until morning','#FFC060');SND('find')}
   if(Math.random()<dt*3){const a=R(0,6.28),r=R(1,4);sparkle({x:player.position.x+Math.cos(a)*r,y:player.position.y+R(.4,1.6),z:player.position.z+Math.sin(a)*r},1,'#FFD890',{r:.1,h:.1,up:.3,life:1.6,size:.07})}}}
 
