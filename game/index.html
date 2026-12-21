@@ -461,7 +461,7 @@ function tickStream(dt,force){streamT-=dt;if(streamT>0&&!force)return;streamT=.2
  if(!ch&&!force)return;VISK=nk;visGen++;for(const px of INSTS)fillInst(px)}
 const TREES={round:['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_4','CommonTree_5','CommonTree_Autumn_1','CommonTree_Autumn_2','CommonTree_Autumn_3','CommonTree_Autumn_4','BirchTree_Autumn_1'],pine:['PineTree_1','PineTree_3','PineTree_Autumn_2']};
 const treeH=n=>/Pine/.test(n)?R(5.4,6.8):/Birch/.test(n)?R(5.2,6.2):R(4.6,5.8);
-const LEAFPAL={Green:['#5E7E34','#6E8A38','#7A9440','#587A3A','#869A44'],Orange:['#C8742E','#D2903A','#B45A30','#D9A23E','#C06A2A'],Yellow:['#D9A23E','#E0B048','#C8923A'],Pine:['#3F6A4A','#4A7452','#44704E','#527A50']};
+const LEAFPAL={Green:['#5E7E34','#6E8A38','#7A9440','#587A3A','#869A44'],Orange:['#C8742E','#D2903A','#B45A30','#D9A23E','#C06A2A'],Yellow:['#D9A23E','#E0B048','#C8923A'],Pine:['#2F5C52','#386A5A','#2E5A4C','#3F6E5E']};
 const palFor=n=>/Pine/.test(n)&&!/Autumn/.test(n)?{Green:LEAFPAL.Pine}:LEAFPAL;
 // ---------- textures (original, painted procedurally) ----------
 const TL=new THREE.TextureLoader();const TEX={};

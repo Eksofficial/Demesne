@@ -125,11 +125,22 @@ function leafV(x, y, z, b, d, seed, cls, fams) {
   let i = Math.min(nf - 1, Math.floor(n * nf * 1.25));
   if (hash3(x, y, z + seed) < .22) i = Math.floor(hash3(z, x + seed, y) * nf);
   const t = clamp((y + .5 - b.cy) / b.ry, -1, 1);
-  let br = .84 + t * .13 + (x - b.cx) / b.rx * .04;
-  if (d > .8 && t > -.2) br += .05;
+  const cl = fbm(x * .3 + seed, z * .3 + y * .12, y * .3 + seed * 2);          // leaf clumps: lighter and darker patches
+  let br = .7 + t * .15 + (cl - .5) * .36 + (x - b.cx) / b.rx * .05;
+  if (d > .8 && t > -.2) br += .06;
   br *= .93 + hash3(x + 3, y, z) * .13;
-  if (t < -.35) br -= .1;
+  if (t < -.35) br -= .14;
   return tintC(cls, br, fams[i]);
+}
+// light pass for foliage: tips facing the sky catch the sun, leaves tucked under others fall dark, like layered leaf clusters
+function litPass(v) {
+  for (let y = 0; y < v.h; y++) for (let z = 0; z < v.d; z++) for (let x = 0; x < v.w; x++) {
+    const c = v.get(x, y, z), cls = (c >>> CLS) & 15; if (!c || cls < 1) continue;
+    const up = !v.get(x, y + 1, z), dn = !v.get(x, y - 1, z);
+    let s = 0; for (const [a, b, e] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0]]) if (v.get(x + a, y + b, z + e)) s++;
+    const f = up ? 1.22 : (dn ? .74 : (s >= 5 ? .8 : 1));
+    if (f !== 1) v.set(x, y, z, K(cls, shadec(c & 0xFFFFFF, f)));
+  }
 }
 function bark(x, y, z, base) {
   base = base || 0x5B4333;
@@ -186,6 +197,7 @@ function oak(seed, P) {
     if (v.get(Math.floor(px), Math.floor(py), Math.floor(pz)) === 0) v.set(px, py, pz, leafV(Math.floor(px), Math.floor(py), Math.floor(pz), b, 1, seed, 1, fams));
   }
   const cl = [null, LEAF(auto ? 'Orange' : 'Green'), LEAF('Yellow')];
+  litPass(v);
   return build(v, { jit: .07, classes: cl, h: P.h || 2.6, down: window.__treeDown === undefined ? 0 : window.__treeDown, soft: window.__treeSoft === undefined ? 2 : window.__treeSoft });
 }
 // glb heights: 2.48,3.12,3.46,2.78,2.53 ; autumn 2.48,3.12,3.46,2.78
@@ -226,6 +238,7 @@ function pine(seed, P) {
   const ty = 4 + (top - 19) + 3;
   v.cyl(cx, cz, 1.4, 0, ty + 5, (x, y, z) => bark(x, y, z, 0x4A362A));
   for (let y = ty; y < ty + 11; y++) { const r = Math.max(.7, 2.8 - (y - ty) * .24); v.cyl(cx, cz, r, y, y + 1, (x, yy, z) => tintC(cls, .72 + (yy - ty) / 40 + hash3(x, yy, z) * .1, hash3(x, yy, z + 3) < .4 ? 2 : 0)); }
+  litPass(v);
   return build(v, { jit: .07, classes: [null, LEAF(P.autumn ? 'Orange' : 'Green', 1.7)], h: P.h || 3, down: window.__treeDown === undefined ? 0 : window.__treeDown, soft: window.__treeSoft === undefined ? 2 : window.__treeSoft });
 }
 reg('PineTree_1', () => pine(1, { h: 2.7 }));
@@ -256,6 +269,7 @@ function birch(seed, P) {
       return leafV(x, y, z, b, d, seed, cls, fams);
     }, .65, seed);
   });
+  litPass(v);
   return build(v, { jit: .07, classes: [null, LEAF('Orange'), LEAF('Yellow')], h: 3.57, down: window.__treeDown === undefined ? 0 : window.__treeDown, soft: window.__treeSoft === undefined ? 2 : window.__treeSoft });
 }
 reg('BirchTree_Autumn_1', () => birch(1));
@@ -283,6 +297,7 @@ function bush(seed, berries) {
       }
     }
   }
+  litPass(v);
   return build(v, { jit: .07, classes: [null, LEAF('Green', 1.7), { name: 'Berry' }], h: berries ? 1.28 : (seed === 1 ? 1.24 : 1.11), down: 0, soft: 2 });
 }
 reg('Bush_1', () => bush(1)); reg('Bush_2', () => bush(2)); reg('BushBerries_1', () => bush(3, true));
@@ -346,6 +361,18 @@ function flowers() {
   return boxesGroup(bx, [null, { name: 'Green', color: 0xFFFFFF, gain: 1.6 }, { name: 'Petal' }], .83);
 }
 reg('Flowers', flowers);
+// tall lupin / delphinium spike: a green stem with a column of tiny florets (petal colour comes from the instance palette)
+function spike(seed) {
+  const R = mulberry(seed * 31 + 7), v = new Vox(9, 26, 9), h = 17 + (R() * 7 | 0);
+  for (let y = 0; y < h; y++) { const lean = Math.sin(y * .25 + seed) * .8; v.set(4 + Math.round(lean), y, 4, K(1, tintC(1, .55 + y / h * .35, 0) & 0xFFFFFF)); }
+  for (let y = Math.floor(h * .35); y < h; y++) {
+    const w = y > h - 3 ? 0 : (y > h * .75 ? 1 : 2), lean = Math.round(Math.sin(y * .25 + seed) * .8);
+    for (let a = 0; a < 3; a++) { const ang = y * 1.9 + a * 2.1, dx = Math.round(Math.cos(ang) * w), dz = Math.round(Math.sin(ang) * w); if (w && hash3(dx + seed, y, dz) < .85) v.set(4 + lean + dx, y, 4 + dz, K(2, pack(255 * (.8 + hash3(y, dx, seed) * .25), 255 * (.8 + hash3(y, dz, seed) * .25), 255 * .95))); }
+    v.set(4 + lean, y, 4, K(2, 0xF4F0F8));
+  }
+  return build(v, { jit: .06, classes: [null, { name: 'Green', color: 0xFFFFFF, gain: 1.6 }, { name: 'Petal' }], h: .55 + R() * .3, down: 0 });
+}
+reg('vx_Spike', () => spike(1)); reg('vx_Spike2', () => spike(2)); reg('vx_Spike3', () => spike(3));
 function plant(seed, kind) {
   const R = mulberry(seed * 19 + 3), v = new Vox(18, 9, 18), cx = 9, cz = 9, nl = kind ? 9 : 7;
   for (let i = 0; i < nl; i++) {
@@ -368,12 +395,12 @@ reg('Plant_1', () => plant(1, 0)); reg('Plant_3', () => plant(3, 1));
 function rock(seed, w, o) {
   o = o || {};
   const R = mulberry(seed * 77 + 1), W = w + 4, H = Math.round(w * .7) + 3, v = new Vox(W, H, W), c = W / 2;
-  const g = [0x8A8C88, 0x7A7C78, 0x9A9B94, 0x6E706D];
+  const g = [0x938F85, 0x8A877E, 0x9E9A8E, 0x7E7B73, 0xA39E90];
   const nl = 2 + (R() * 3 | 0), el = o.long || 1;
   for (let i = 0; i < nl; i++) {
     const r = w * (i ? .22 + R() * .12 : .38), ox = i ? (R() - .5) * w * .5 : 0, oz = i ? (R() - .5) * w * .5 * el : 0;
     v.blob(c + ox, r * .55 + (i ? R() * 2 : 0) + .5, c + oz, r, r * .72, r * (.8 + R() * .3) * (i ? 1 : el), (x, y, z, d) => {
-      let k = pick(R, g); k = shadec(k, .85 + hash3(x >> 1, y >> 1, z >> 1) * .3); if (y < 2) k = shadec(k, .8); return k;
+      let k = pick(R, g); k = shadec(k, .86 + fbm(x * .16 + seed, z * .16, y * .16) * .26 + (y / H) * .1 + (hash3(x, y, z) - .5) * .05); if (y < 2) k = shadec(k, .88); return k;
     }, .35, seed + i);
   }
   const moss = o.moss;

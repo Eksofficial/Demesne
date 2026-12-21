@@ -78,6 +78,14 @@ DEMESNE_MODS.push(function dress() {
       for (let i = 0; i < n; i++) { const a = RN(0, 6.28), r = rad * Math.sqrt(rr()), x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (Math.abs(x - riverX(z)) < RW + .7 || blockedTree(x, z) && !inClear(x, z)) continue; L[si].push([x, hgt(x, z) - .02, z, RN(.45, .95), RN(0, 6.28)]) }
     }
     L.forEach((l, i) => { if (l.length) flowerIM.push(...instModel('Flowers', l, { pal: { Petal: SETS[i] }, shadow: false, jit: .06 })) });
+    // tall spike drifts (lupin / hollyhock look): dense blue and red-pink swathes, with a few cream ones
+    const SP = [['#3C4FC8', '#4E5FD8', '#2F3FAA', '#5A6BE0'], ['#E2584E', '#F0706A', '#D04646', '#F2897A'], ['#8E6BD0', '#A583E0'], ['#F4E6B0', '#FFF4CC']], SL = SP.map(() => []);
+    for (let dI = 0; dI < 34; dI++) {
+      const x0 = RN(-30 * WK, 30 * WK), z0 = RN(-34 * WK, 16 * WK); if (Math.abs(x0 - riverX(z0)) < RW + 2 || inClear(x0, z0) || (x0 > PX0 - 3 && x0 < PX0 + COLS + 3 && z0 > PZ0 - 3 && z0 < PZ0 + ROWS + 3) || mtnH(x0, z0) > .4) continue;
+      const si = rr() < .5 ? 0 : rr() < .6 ? 1 : rr() < .6 ? 2 : 3, n = 30 + Math.floor(rr() * 50), rad = RN(1.6, 3.4);
+      for (let k = 0; k < n; k++) { const a = RN(0, 6.28), r = rad * Math.sqrt(rr()), x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (Math.abs(x - riverX(z)) < RW + .7 || blockedTree(x, z) && !inClear(x, z)) continue; SL[si].push([x, hgt(x, z) - .02, z, RN(.7, 1.3), RN(0, 6.28)]) }
+    }
+    SL.forEach((l, i) => { if (l.length) ['vx_Spike', 'vx_Spike2', 'vx_Spike3'].forEach((nm, j) => { const part = l.filter((_, k) => k % 3 === j); if (part.length) flowerIM.push(...instModel(nm, part, { pal: { Petal: SP[i] }, shadow: false, jit: .05 })) }) });
   }
   // ---- reeds at the water's edge
   {
