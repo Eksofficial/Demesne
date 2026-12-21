@@ -78,6 +78,7 @@ function downVox(v, n) {
 }
 function build(v, o) {
   o = o || {};
+  if ((o.fine || window.__fineProp) && !(o.down > 1) && o.fine !== 0) { const w0 = v.w, d0 = v.d; v = refineVox(v); o = Object.assign({}, o, { fine: 0, ox: (o.ox === undefined ? w0 / 2 : o.ox) * 2, oy: (o.oy || 0) * 2, oz: (o.oz === undefined ? d0 / 2 : o.oz) * 2, vs: (o.vs || VS) / 2, h: o.h }); }
   if (o.down > 1) { const n = o.down, w0 = v.w, d0 = v.d; v = downVox(v, n); o = Object.assign({}, o, { down: 0, ox: (o.ox === undefined ? w0 / 2 : o.ox) / n, oy: (o.oy || 0) / n, oz: (o.oz === undefined ? d0 / 2 : o.oz) / n, vs: (o.vs || VS) * n }); }
   const parts = meshC(v, o), grp = new THREE.Group(), classes = o.classes || [];
   let ymax = 0;
@@ -104,7 +105,8 @@ function build(v, o) {
   return grp;
 }
 VOXP.build = build; VOXP.K = K;
-const reg = (name, fn) => VOX.reg(name, fn);
+const FINE_RE = /^(mv_|sv_|Rock_|vx_(Scarecrow|Signpost|Board|Chest|Shelf|LampPost|Shrine|StandingStone|Ladder|Log|TorchPost|OreCopper|OreGold|Pallet|DigMound))/;
+const reg = (name, fn) => VOX.reg(name, FINE_RE.test(name) ? () => { window.__fineProp = true; try { return fn(); } finally { window.__fineProp = false; } } : fn);
 
 // ---------------------------------------------------------------------------------------------
 // Leaf tinting.  Leaves are tinted by the game's palette (instance colour / material.color), so their vertex colours

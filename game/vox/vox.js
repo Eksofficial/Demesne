@@ -128,3 +128,18 @@ const VOX = {
 };
 // Uniform white base so per-instance colour jitter in the game keeps the baked voxel colours
 function voxMat() { return matLit; }
+
+// Finer voxels: every voxel becomes 2x2x2 and sub-voxels on convex edges/corners are shaved, so a model keeps its size but looks rounder.
+function refineVox(v) {
+  const o = new Vox(v.w * 2, v.h * 2, v.d * 2), S = (x, y, z) => v.get(x, y, z) !== 0;
+  for (let y = 0; y < v.h; y++) for (let z = 0; z < v.d; z++) for (let x = 0; x < v.w; x++) {
+    const c = v.get(x, y, z); if (!c) continue;
+    const ex = [S(x + 1, y, z), S(x - 1, y, z), S(x, y + 1, z), S(x, y - 1, z), S(x, y, z + 1), S(x, y, z - 1)];
+    for (let sy = 0; sy < 2; sy++) for (let sz = 0; sz < 2; sz++) for (let sx = 0; sx < 2; sx++) {
+      const rx = !ex[sx ? 0 : 1] && ex[sx ? 1 : 0], ry = !ex[2 + (sy ? 0 : 1)] && ex[2 + (sy ? 1 : 0)], rz = !ex[4 + (sz ? 0 : 1)] && ex[4 + (sz ? 1 : 0)];
+      if (rx + ry + rz >= 2) continue;
+      o.a[o.idx(x * 2 + sx, y * 2 + sy, z * 2 + sz)] = c;
+    }
+  }
+  return o;
+}

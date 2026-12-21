@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const MODELS=(window.VOXP=window.VOXP||{}).M=(window.VOXP.M||{});
-const makeObject=(v,o)=>VOXP.build(v,o);
+const makeObject=(v,o)=>VOXP.build(v,Object.assign({fine:1},o));
 const R=(x,y,z,s)=>hash3(x,y,z+(s||0)*917);
 const ch=(a,x,y,z,s)=>a[Math.floor(R(x,y,z,s)*a.length)%a.length];
 const OAK=[0x4A3626,0x523C2A,0x433022,0x4D3828];

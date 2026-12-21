@@ -38,7 +38,7 @@
 
   // ---------------------------------------------------------------- rig builder
   function mkRig() {
-    const R = { bones: {}, order: [], par: {}, rest: {}, parts: [], alias: {} };
+    const R = { bones: {}, order: [], par: {}, rest: {}, parts: [], alias: {}, fine: window.VOXFINE !== false };
     R.bone = (name, parent, x, y, z) => {
       const b = new THREE.Bone(); b.name = name; b.position.set(x * VS, y * VS, z * VS);
       if (parent) R.bones[parent].add(b);
@@ -109,7 +109,7 @@
   function makePerson(o) {
     o = Object.assign({ skin: SKINS[0], tunic: 0xC8932E, hose: 0x6B4A2E, hair: 0x6B4A2B, hat: null, beard: null, robe: 0, apron: 0, belt: 0x4A3220, staff: false, age: 30, W: 6, D: 4, belly: false, shoes: 0x2B2018, rolled: false, seed: 1, eyes: 0x1E1612 }, o);
     const W = o.W, D = o.D, skin = o.skin, old = o.age > 55;
-    const R = mkRig(); R.fine = !!o.fine;
+    const R = mkRig(); R.fine = o.fine !== false;
     const lx = W > 6 ? 2 : 1.5, sx = W / 2 + (o.thin ? .5 : 1), lw = o.thin ? 2 : 3, aw = o.thin ? 1 : 2;
     const sk = (x, y, z) => J(skin, x, y, z, .06);
     const hem = shadec(o.tunic, .72);
