@@ -64,9 +64,9 @@ DEMESNE_MODS.push(function inventoryMod() {
     const n = sel.pane === 'chest' ? S.store[id] : have[id], pr = sel.pane === 'chest' ? PRICE(id) : priceOf(id);
     let h = `<span><b>${nameOf(id)}</b> × ${n}${pr ? ` · ${pr} pennies each` : ''}</span>`;
     if (sel.pane === 'bag') {
-      if (DISHK.includes(id)) h += `<button data-a="eat">Eat it</button>`;
+      if (DISHK.includes(id) || RAW[id]) h += `<button data-a="eat">Eat it</button>`;
       else if (id.startsWith('seed:')) h += `<button data-a="seed">Plant these</button>`;
-      else if (!id.startsWith('find:')) h += `<button data-a="keep">${S.keep[id] ? 'Allow selling' : 'Keep from the crate'}</button>`;
+      if (!DISHK.includes(id) && !id.startsWith('seed:') && !id.startsWith('find:')) h += `<button data-a="keep">${S.keep[id] ? 'Allow selling' : 'Keep from the crate'}</button>`;
     }
     return h;
   };

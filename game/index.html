@@ -250,7 +250,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <script src="mods/systems.js"></script>
 <script src="mods/villagers.js"></script><script src="mods/routines.js"></script>
 <script src="mods/ui.js"></script>
-<script src="mods/audio_bridge.js"></script>
+<script src="mods/audio_bridge.js"></script><script src="mods/guide.js"></script>
 <script src="mods/lightpool.js"></script>
 <script>
 loadModels(p=>{const b=document.getElementById('go');if(b)b.textContent='Loading… '+Math.round(p*100)+'%'},ks=>{const b=document.getElementById('go');if(b&&/Loading/.test(b.textContent))b.textContent=b.textContent.replace(/ ·.*$/,'')+' · waiting on '+ks.slice(0,2).join(', ')}).then(MODELS=>{
@@ -799,7 +799,7 @@ function targetInfo(){const C=[];const R_=x=>{C.push(x)};const p=player.position
  const near=(list,max,pos=a=>a)=>{let b=null,bd=max;for(const a of list){if(a.alive===false)continue;const d=d2(pos(a));if(d<bd){bd=d;b=a}}return b?[b,bd]:null};
  const ahead=(o,bd,lim)=>{const dx=o.x-p.x,dz=o.z-p.z,l=Math.hypot(dx,dz)||1;return (dx*f.x+dz*f.z)/l>.2||bd<lim};
  {const n=near(choppable,4);if(n&&ahead(n[0],n[1],1.4)){const need=1+(n[0].rar||0);if((S.axe||1)<need)R_({gate:1,none:true,label:need===2?'Too tough for your axe. A sharper axe fells uncommon trees':'Too tough for your axe. Only the iron axe fells a tree this old'});else R_({kind:'tree',t:n[0],label:'Chop the tree',tool:0,cost:S.skill.wood.lv>=3?1:2})}}
- {const n=near(ROCKS,3.4);if(n&&ahead(n[0],n[1],1.7)){const r=n[0],need={stone:1,copper:2,bogiron:2,gold:3,silver:3,frostglass:3}[r.kind]||1;if((S.pickT||1)<need)R_({gate:1,none:true,label:need===2?'Too hard for your pickaxe. A copper pickaxe mines this ore':'Too hard for your pickaxe. Only the iron pickaxe mines this ore'});else R_({kind:'rock',r,label:r.kind==='stone'?'Mine the rock':`Mine the ${r.kind} ore`,tool:5,cost:S.skill.mine.lv>=3?1:2})}}
+ {const n=near(ROCKS,3.4);if(n&&ahead(n[0],n[1],1.7)){const r=n[0],need={stone:1,copper:2,bogiron:2,gold:3,silver:3,frostglass:3}[r.kind]||1;if((S.pickT||1)<need)R_({gate:1,none:true,label:need===2?'Too hard for your pickaxe. A copper pickaxe mines this ore'+(S.mill===2&&r.kind==='copper'?'. For the gears, try the crate’s tinker or the goblins':''):'Too hard for your pickaxe. Only the iron pickaxe mines this ore'});else R_({kind:'rock',r,label:r.kind==='stone'?'Mine the rock':`Mine the ${r.kind} ore`,tool:5,cost:S.skill.mine.lv>=3?1:2})}}
  {const n=near(BRAMBLES,3.6);if(n)R_(S.sword?{kind:'bramble',b:n[0],label:'Hack through the brambles',tool:6,cost:1}:{label:'Thick brambles. Something sharp would cut through',none:true})}
  {const n=near(sheep,3.6,a=>a.position);if(n){const a=n[0],u=a.userData;R_({kind:'pet',a,label:u.gift?`${u.name} has something for you`:u.petToday?`Pet ${u.name} again`:`Pet ${u.name}`,tool:4})}}
  if(d2(BIN)<3.6){const v=bagValue();R_({kind:'bin',label:v?`Shipping crate: sell your bag for ${v} pennies`:'Shipping crate: buy seeds and tools',tool:4})}
@@ -1300,7 +1300,8 @@ function oldWinterCheck(){if(S.day<=AUTUMN_DAYS||S.winterShown)return;S.winterSh
  $('wtBody').innerHTML=`<p>${ok?'The woodpile is stacked high and the cottage will stay warm.':`The woodpile has ${S.wood} of the ${WINTER_GOAL} logs it needs. Winter nights burn 4 logs each.`}</p>
  <div class="wtStats"><span><b>${S.wood}</b>logs stacked</span><span><b>${S.filled}</b>orders filled</span><span><b>${stars(S.standing)}</b>standing</span><span><b>${S.coins}</b>pennies</span></div><p>${S.mill>=4?'Down by the weir, the old mill is turning, and Bram has bread to share all winter.':'Down by the weir, the old mill still stands idle. You can keep working on it.'}</p>`;
  $('winter').style.display='flex'}
-$('wtGo').onclick=()=>{$('winter').style.display='none';canvas.focus()};$('wtNew').onclick=()=>{const b=$('wtNew');if(!b._sure){b._sure=1;b.textContent='Erase your save? Press again';setTimeout(()=>{b._sure=0;b.textContent='Start over'},4000);return}try{localStorage.removeItem('demesne_save_v1')}catch(e){}location.reload()};
+function openWinter(){if(S.dlg)closeDlg();S.dlg='winter';$('winter').style.display='flex'}
+$('wtGo').onclick=()=>{if(S.dlg==='winter')closeDlg();else $('winter').style.display='none';canvas.focus()};$('wtNew').onclick=()=>{const b=$('wtNew');if(!b._sure){b._sure=1;b.textContent='Erase your save? Press again';setTimeout(()=>{b._sure=0;b.textContent='Start over'},4000);return}try{localStorage.removeItem('demesne_save_v1')}catch(e){}location.reload()};
 newOrders();drawWood();
 
 // ---------- juice for hits, mining, brambles, tall grass, animals you can pet, wildlife, controller ----------
@@ -1431,7 +1432,7 @@ function pollPad(dt){const gs=navigator.getGamepads?navigator.getGamepads():[];l
   if(dn){i=(i+1)%bs.length;bs[i].focus()}else if(up){i=(i-1+bs.length)%bs.length;bs[i].focus()}else if(press(0)){if(i<0)bs[0].focus();else bs[i].click()}};
  if($('start').style.display!=='none'){if(PAD.con===false){}if(press(0)||press(9))$('go').click()}
  else if(CINE.on){if(press(0)||press(1)||press(9))skipCine();PAD.mx=PAD.mz=PAD.m=0}
- else if($('winter').style.display==='flex'){menu($('winter'));PAD.mx=PAD.mz=PAD.m=0}
+ else if($('winter').style.display==='flex'){if(press(1)||press(9))$('wtGo').click();else menu($('winter'));PAD.mx=PAD.mz=PAD.m=0}
  else if(S.boardOpen){if(press(1))closeBoard();else menu($('board'));PAD.mx=PAD.mz=PAD.m=0}
  else if(S.dlg){if(S.dlg==='talk'){if(press(0)||press(7))talkNext();else if(press(2)&&window.__padGift)window.__padGift();else if(press(1))closeDlg()}else if(S.dlg==='fish'){if(press(0)||press(7))fishPress();else if(press(1))fishEnd()}else if((S.dlg==='bag'&&press(6))||(S.dlg==='map'&&(press(17)||press(8))))closeDlg();else if(press(1)||(press(3)&&S.dlg!=='settings')||(press(9)&&S.dlg==='settings'))closeDlg();else menu($(S.dlg));PAD.mx=PAD.mz=PAD.m=0}
  else{if(press(0)||press(7))act();HOLD.pad=b(0)||b(7);if(press(5))cycleTool(1);if(press(4))cycleTool(-1);if(press(2)&&S.tool===2)cycleSeed();if(press(3))openDlg('journal');if(press(9))openDlg('settings');if(press(6)&&window.__padBag)window.__padBag();if((press(17)||press(8))&&window.__padMap)window.__padMap();if(press(11)&&window.__padEat)window.__padEat()}
@@ -1502,7 +1503,7 @@ const HOLD={key:false,mouse:false,btn:false,pad:false};let holdCD=0;
 const cycleTool=d=>{const n=S.sword?7:6;setTool((S.tool+d+n)%n)};
 addEventListener('keydown',e=>{if($('start').style.display!=='none')return;if(captKey(e))return;const k=e.key.toLowerCase();if(e.repeat&&(k===BIND.use||k===BIND.next||k===BIND.prev||k===BIND.journal||k===' '))return;
  if(CINE.on){if(k==='escape'||k==='enter'||k===' '||k===BIND.use){e.preventDefault();skipCine()}return}
- if(S.boardOpen){if(k==='escape'||k===' '||k===BIND.use){e.preventDefault();closeBoard()}return}if(S.dlg){if(S.dlg==='settings'){if(k==='escape'){e.preventDefault();closeDlg()}return}if(S.dlg==='fish'){e.preventDefault();if(k==='escape')fishEnd();else if(k===' '||k==='enter'||k===BIND.use)fishPress();return}if(S.dlg==='talk'){if(k==='escape'){e.preventDefault();closeDlg()}else if(k===' '||k==='enter'||k===BIND.use){e.preventDefault();talkNext()}return}if(S.dlg==='finale'){if(k==='escape'||k==='enter'||k===' '){e.preventDefault();closeDlg()}return}if(S.dlg==='sleepq'&&(k==='enter'||k==='y')){e.preventDefault();$('sqYes').click();return}if(S.dlg==='fireside'&&k==='enter'){e.preventDefault();closeDlg();return}if(k==='escape'||k===' '||k===BIND.journal||(S.dlg==='sleepq'&&k==='n')){e.preventDefault();closeDlg()}return}if(k==='escape'){e.preventDefault();openDlg('settings');return}if(k===BIND.journal){openDlg('journal');return}keys[k]=true;
+ if(S.boardOpen){if(k==='escape'||k===' '||k===BIND.use){e.preventDefault();closeBoard()}return}if(S.dlg){if(S.dlg==='settings'){if(k==='escape'){e.preventDefault();closeDlg()}return}if(S.dlg==='fish'){e.preventDefault();if(k==='escape')fishEnd();else if(k===' '||k==='enter'||k===BIND.use)fishPress();return}if(S.dlg==='talk'){if(k==='escape'){e.preventDefault();closeDlg()}else if(k===' '||k==='enter'||k===BIND.use){e.preventDefault();talkNext()}return}if(S.dlg==='finale'||S.dlg==='winter'){if(k==='escape'||k===BIND.use||(k===BIND.journal&&S.dlg==='winter')||k==='enter'||k===' '){e.preventDefault();closeDlg()}return}if(S.dlg==='sleepq'&&(k==='enter'||k==='y')){e.preventDefault();$('sqYes').click();return}if(S.dlg==='fireside'&&k==='enter'){e.preventDefault();closeDlg();return}if(k==='escape'||k===' '||k===BIND.journal||(S.dlg==='sleepq'&&k==='n')){e.preventDefault();closeDlg()}return}if(k==='escape'){e.preventDefault();openDlg('settings');return}if(k===BIND.journal){openDlg('journal');return}keys[k]=true;
  if(k===BIND.use){e.preventDefault();HOLD.key=true;act()}if(k===BIND.next)cycleTool(1);if(k===BIND.prev)cycleTool(-1);
  if(k>='1'&&k<='7'){if(k==='7'&&!S.sword)return;if(k==='3'&&S.tool===2)cycleSeed();else setTool(+k-1)}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k===BIND.use||k===' ')HOLD.key=false});
@@ -1599,7 +1600,7 @@ const costTxt=c=>Object.keys(c).map(k=>`${c[k]} ${RNM[k][c[k]===1?0:1]}`).join('
 const haveTxt=c=>Object.keys(c).map(k=>`${S[k]} ${RNM[k][1]}`).join(', ');
 function millStage(P){const st=S.mill,need=MSTAGE[st];if(!need)return;for(const k in need.c)if(S[k]<need.c[k])return;for(const k in need.c)S[k]-=need.c[k];S.mill++;refreshMill();hud();
  const y=hgt(MILL.x,MILL.z);camShake=.25;emit({x:MILL.x+1.8,y:y+1.4,z:MILL.z+1.2},26,['#C89A6A','#E8C9A0','#A8A098','#8B5A3A'],{size:.15,up:4.2,spread:1.2,sp:3});sparkle({x:MILL.x+1,y:y+1,z:MILL.z+1.5},22,'#FFE39A',{r:2,h:2,life:1.4});SND('level');
- if(S.mill<4){const nx=MSTAGE[S.mill];setTimeout(()=>banner(S.mill===2?'The waterwheel is in':'The gears are fitted',`Next: ${nx.what.toLowerCase()}, ${costTxt(nx.c)}`,'#9FD0E8'),400)}else setTimeout(millFinale,700)}
+ if(S.mill<4){const nx=MSTAGE[S.mill];setTimeout(()=>banner(S.mill===2?'The waterwheel is in':'The gears are fitted',`Next: ${nx.what.toLowerCase()}, ${costTxt(nx.c)}${nx.c.copper?'. The crate sells a little copper each day':''}`,'#9FD0E8'),400)}else setTimeout(millFinale,700)}
 // ---- villagers ----
 const VDATA=[
  {id:'wren',name:'Old Wren',m:'vMage',hide:/^(Spellbook|Spellbook_open|1H_Wand|2H_Staff|Mage_Hat)$/,tint:[1.04,1.0,.9],des:.7,coif:'#D9CEB6',home:{x:2.8*CK,z:-3.0*CK},rad:1.1,bg:'#6E5A8A'},
@@ -1745,7 +1746,7 @@ function vLines(v){const st=S.mill||0,met=S.met[v.id],w=S.weather;let L=[],after
  if(v.id==='ada'){
   if(!met)L=['Ada. I fix walls, chimneys and anything else made of stone. Mostly I fix other people’s mistakes.','That bridge east of here is no good. Mend it and there’s a quarry on the far side worth the walk.'];
   else if(st===1)L=['A waterwheel needs a stone footing, or the river takes it again. Bring Bram the stone and I’ll set it for free.'];
-  else if(st===2)L=[S.quarry?'Gears want copper. The quarry has a good vein of it, back in the corner.':'Gears want copper. There’s a vein in the quarry past the brambles, if you can get through them.'];
+  else if(st===2)L=['Gears want copper. That quarry vein is too hard for a plain pick, so don’t fret over it. The tinker leaves a few lumps at your crate every day.','Goblins in the old mine carry it too, if you have something sharp. So do the rock crabs further down.'];
   else if(st===3)L=['Last job is the roof. Timber, and pennies for the thatcher. You’re nearly there.'];
   else if(st>=4)L=[vday(v,['Best footing I’ve ever laid, if I say so myself. And I do.','Now that the mill’s turning, maybe someone will fix my chimney. Oh wait, that’s me.'])];
   else L=[vday(v,['Swing from the hips, not the shoulders. Saves your back.','Stone is honest. It’s heavy every single day.','Rocks you mine grow back in a few days. The hill is generous.'])];
@@ -1754,8 +1755,8 @@ function vLines(v){const st=S.mill||0,met=S.met[v.id],w=S.weather;let L=[],after
   if(st===0){L=['Hello there. I’m Bram. That’s my mill, or it was, before the spring flood took the wheel.','I’m no good with an axe these days. If you help me rebuild it, I’ll share the flour money with you every morning.','First it needs a new wheel: 30 logs and 20 stone. Have a look at it when you’re ready.'];
    after=()=>{S.mill=1;refreshMill();setTimeout(()=>banner('New goal: mend the old mill','A new wheel needs 30 logs and 20 stone','#9FD0E8'),300)}}
   else if(st===1)L=[`The new wheel needs 30 logs and 20 stone. You have ${S.logs} logs and ${S.stone} stone. No rush, the river isn’t going anywhere.`];
-  else if(st===2)L=[`The wheel’s in! Now the gears. They need 12 copper ore, 10 stone and 150 pennies for the smith. Ada says there’s copper in the quarry.`];
-  else if(st===3)L=['The gears turn by themselves in the breeze. It only needs a roof now: 25 logs and 400 pennies for the thatcher.'];
+  else if(st===2)L=[`The wheel’s in! Now the gears. They need 12 copper ore, 10 stone and 250 pennies for the smith. No copper pick? The tinker sells a few lumps at your crate every day, and the goblins carry some.`];
+  else if(st===3)L=['The gears turn by themselves in the breeze. It only needs a roof now: 25 logs and 650 pennies for the thatcher.'];
   else L=[vday(v,['Every morning I wake up and the wheel is still turning. Thank you, truly.','Your share is in your purse each morning. Don’t spend it all at the alehouse.','The weir used to sing when the wheel turned. It sings again now.'])];
   if(met&&st<4&&rnd()<.35)L.push(vday(v,['The weir used to sing when the wheel turned. I miss it.','Flour from this mill went as far as the coast once.']))}
  return{L,after}}
@@ -1820,7 +1821,7 @@ function daySub(){const a=[seasonName(S.day)];if(S.weather==='snow')a.push('Snow
 EXTRA_T.push((R_,d2)=>{const mp={x:MILL.x+.4,z:MILL.z+2.6};if(d2(mp)>5.5)return;const st=S.mill||0,need=MSTAGE[st];
  if(st===0)R_({label:'The old mill stands still. Bram the miller might know about it',none:true});
  else if(st>=4)R_({label:'The mill is turning again',none:true});
- else{const ok=Object.keys(need.c).every(k=>S[k]>=need.c[k]);R_(ok?{kind:'mill',at:{x:MILL.x,z:MILL.z+1},label:`${need.verb} (${costTxt(need.c)})`,tool:4,cost:8}:{label:`${need.what} needs ${costTxt(need.c)}. You have ${haveTxt(need.c)}`,none:true})}});
+ else{const ok=Object.keys(need.c).every(k=>S[k]>=need.c[k]);R_(ok?{kind:'mill',at:{x:MILL.x,z:MILL.z+1},label:`${need.verb} (${costTxt(need.c)})`,tool:4,cost:8}:{label:`${need.what} needs ${costTxt(need.c)}. You have ${haveTxt(need.c)}`+(st===2&&S.copper<need.c.copper?'. Copper: the crate’s tinker sells some daily, and goblins and rock crabs drop it':''),none:true})}});
 EXTRA_T.push((R_,d2)=>{let b=null,bd=5.3;for(const v of VILL){if(v.asleep)continue;const d=d2(v);if(d<bd){bd=d;b=v}}if(b)R_({kind:'talk',v:b,label:`Talk to ${b.name}`,tool:4})});
 function tickMill(dt,time){if(S.mill>=4){MILLG.wheel.rotation.x-=dt*1.1;MILLG.gear.rotation.x+=dt*2.2;tickMill._t=(tickMill._t||0)-dt;if(tickMill._t<0){tickMill._t=.22;const y=hgt(MILL.x,MILL.z);emit({x:MILL.x+2.45+R(-.2,.2),y:y-.1,z:MILL.z+.2+R(-.9,.9)},3,['#DDEEFF','#B8D8F0','#FFFFFF'],{size:.07,up:2.2,spread:.2,sp:1.2,life:.7})}}
  else if(S.mill===3)MILLG.gear.rotation.x+=dt*.25}
@@ -2101,7 +2102,7 @@ function showSeasonCard(si){const prev=CHARTER.filter(g=>g.s===si-1),nxt=CHARTER
   :'The snow is melting off the fields and the days are milder. Nights burn only a log or two now.';
  $('wtBody').innerHTML=`<p>${intro}</p><p class="chh">Last season’s charter</p>${chList(prev)}<p class="chh">This season</p>${chList(nxt)}
  <div class="wtStats"><span><b>${S.wood}</b>logs stacked</span><span><b>${S.filled}</b>orders filled</span><span><b>${stars(S.standing)}</b>standing</span><span><b>${S.coins}</b>pennies</span></div>`;
- $('winter').style.display='flex'}
+ openWinter()}
 function showFinale(){S.ended=true;const n=CHARTER.filter(g=>S.charter[g.id]).length;
  const title=n>=8?'the Lord’s Steward':n>=6?'Yeoman of Hollins End':n>=4?'Freeholder':'Cottar';
  if(S.fairIn&&!S.fairPaid){S.fairPaid=1;S.coins+=S.fairPrize===1?300:150}
@@ -2109,7 +2110,7 @@ function showFinale(){S.ended=true;const n=CHARTER.filter(g=>S.charter[g.id]).le
  $('wtBody').innerHTML=`<p>All of Hollins End is out on the green. ${S.fairIn?(S.fairPrize===1?'Your basket, with its golden cabbage, takes first prize and 300 pennies.':'Your basket takes second prize and 150 pennies.'):'You watch the judging from the crowd this year.'}</p>
  <p>The steward reads out your charter: ${n} of ${CHARTER.length} tasks done. The lord names you <b>${title}</b>.</p>${chList(CHARTER)}
  <div class="wtStats"><span><b>${S.filled}</b>orders filled</span><span><b>${S.burned}</b>logs burned</span><span><b>${Object.keys(S.seen||{}).length}</b>journal entries</span><span><b>${S.coins}</b>pennies</span></div><p>You can keep farming here as long as you like.</p>`;
- $('wtGo').textContent='Keep farming';$('winter').style.display='flex';SND('level');hud()}
+ $('wtGo').textContent='Keep farming';openWinter();SND('level');hud()}
 let greenDone=false,snapSnow=true,SNV=0;
 function applySeason(){if(seasonIdx(S.day)===2&&!greenDone){greenDone=true;const G=LEAFPAL.Green,c=new THREE.Color();
   for(const px of INSTS){if(!/Orange|Yellow/.test(px.material.name||''))continue;for(let i=0;i<px.cols.length/3;i++){c.set(G[Math.floor(Math.random()*G.length)]).convertSRGBToLinear();c.toArray(px.cols,i*3)}fillInst(px)}
@@ -2190,9 +2191,10 @@ function cookIt(i){const r=RECIPES[i];if(!r||!canCook(r))return false;
  for(const k in r.in){let n=r.in[k];if(k==='fish'){for(const f of FISHK){if(f==='carp')continue;const t=Math.min(n,S[f]);S[f]-=t;n-=t;if(!n)break}}else S[k]-=n}
  S[r.k]++;S.min+=20;S.cooked=(S.cooked||0)+1;ev('cook',1);SND('warm',FIRE);sparkle({x:FIRE.x,y:.8,z:FIRE.z},16,'#FFD08A',{r:.4,h:1,up:1,life:1.2,size:.08});
  if(discover(r.k))banner(`New recipe: ${dName(r.k)}`,'Added to your journal','#E8C88A',icon(r.k,34));gainXP('forage',4);hud();if(S.dlg==='cook')renderCook();return true}
-function eatIt(k){if(!(S[k]>0)||S.energy>=100)return false;const r=RECIPES.find(x=>x.k===k);S[k]--;const g=Math.min(100-S.energy,r.e+(S.herbs?10:0));S.energy+=g;SND('warm');
- popText(player.position,`+${g} energy`,'#FFC98A',true);sparkle(player.position,14,'#FFD08A',{r:.5,h:1.6,up:1,life:1.1,size:.07});toast(`You ate the ${ITEMS[k].n[0]}`);hud();if(S.dlg==='cook')renderCook();return true}
-function eatBest(){const need=100-S.energy;if(need<=0){toast('You are full of energy');return}const own=RECIPES.filter(r=>S[r.k]>0);if(!own.length){toast('No meals in your bag. Cook some at the fire');return}
+const RAW={berries:6,nuts:8};
+function eatIt(k){if(!(S[k]>0)||S.energy>=100)return false;const r=RECIPES.find(x=>x.k===k);if(!r&&!RAW[k])return false;S[k]--;const top=window.__cap?__cap():100;const g=Math.max(0,Math.min(top-S.energy,r?r.e+(S.herbs?10:0):RAW[k]));S.energy+=g;SND('warm');
+ popText(player.position,g?`+${Math.round(g)} energy`:'Fed','#FFC98A',true);sparkle(player.position,14,'#FFD08A',{r:.5,h:1.6,up:1,life:1.1,size:.07});toast(`You ate the ${ITEMS[k].n[0]}`);hud();if(S.dlg==='cook')renderCook();return true}
+function eatBest(){const need=100-S.energy;if(need<=0){toast('You are full of energy');return}const own=RECIPES.filter(r=>S[r.k]>0);if(!own.length){const f=Object.keys(RAW).find(k=>S[k]>0);if(f){eatIt(f);return}toast('Nothing to eat. Gather berries or nuts, or cook at the fire');return}
  own.sort((a,b)=>Math.abs(a.e-need)-Math.abs(b.e-need));eatIt(own[0].k)}
 $('ckBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.c!==undefined)cookIt(+b.dataset.c);else if(b.dataset.e!==undefined)eatIt(RECIPES[+b.dataset.e].k)});
 $('ckClose').onclick=closeDlg;$('fsCook').onclick=()=>{closeDlg();openCook()};
@@ -2325,7 +2327,9 @@ function freeSpot(minD=1.3){for(let t=0;t<80;t++){const x=MINE.x+R(-7.2,7.2),z=M
  if([...MFL.rocks,...MFL.foes].some(o=>Math.hypot(o.x-x,o.z-z)<minD))continue;return{x,z}}return null}
 function buildFloor(f){clearFloor();const n=8+f;const ks=[];for(let i=0;i<n;i++){const u=Math.random();ks.push(f>=4&&u<.12?'gem':f>=3&&u<.3?'gold':u<.62?'copper':'stone')}if(f>=4&&!ks.includes('gem'))ks[0]='gem';
  for(const k of ks){const p=freeSpot(1.4);if(!p)continue;const r=makeRock(p.x,p.z,k);MFL.rocks.push(r)}
- if(f<5&&MFL.rocks.length){const cands=MFL.rocks.filter(r=>r.kind!=='gem');const r=pick(cands.length?cands:MFL.rocks);r.ladder=1}
+ if(f<5&&MFL.rocks.length){const tier=S.pickT||1,gold=tier>=3&&(!window.__gates||(__gates.flag('gold')&&__gates.done('h2')));
+  const can=r=>r.kind==='stone'||(r.kind==='copper'&&tier>=2)||(r.kind==='gold'&&gold);let cands=MFL.rocks.filter(can);
+  if(!cands.length){const p=freeSpot(1.4)||freeSpot(.8)||ARRP;const r=makeRock(p.x,p.z,'stone');MFL.rocks.push(r);cands=[r]}const r=pick(cands.length?cands:MFL.rocks);r.ladder=1}
  const cm=mat(FLCOL[f],{emissive:C(FLCOL[f]),emissiveIntensity:.9,roughness:.3});for(let i=0;i<16;i++){const p=freeSpot(.6);if(!p)continue;const c=mesh(G.ico0,cm,p.x,hgt(p.x,p.z)+.08,p.z,false);c.scale.set(.07,R(.14,.28),.07);c.rotation.set(R(-.5,.5),R(0,3),R(-.5,.5));MFL.deco.add(c)}
  for(let i=0;i<f;i++){const p=freeSpot(2);if(p)MFL.foes.push(makeBat(p.x,p.z))}for(let i=0;i<f-2;i++){const p=freeSpot(2);if(p)MFL.foes.push(makeCrab(p.x,p.z))}
  if(f===5){const p={x:MINE.x+5.4,z:MINE.z-2.2};const g=model('mv_Crate',.75,{center:true});placeAt(g,p);g.rotation.y=-.5;scene.add(g);const gl=new THREE.PointLight(C('#F8D648'),1.4,4,2);gl.position.y=.9;g.add(gl);MFL.chest={x:p.x,z:p.z,r:.6,g};solids.push(MFL.chest)}
