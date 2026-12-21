@@ -122,7 +122,7 @@ const tunes = { dance: { bpm: 84, lead: 1.5, desc: 'An old dance tune in D doria
 const dbl = x => 20 * Math.log10(x);
 const buses = {
   master: { type: 'bus', volume: +dbl(.45).toFixed(2), parent: null },
-  sfx: { type: 'bus', volume: 0, parent: 'master', zoneSend: true }, ambience: { type: 'bus', volume: 0, parent: 'master' },
+  sfx: { type: 'bus', volume: 0, parent: 'master', zoneSend: true }, ambience: { type: 'bus', volume: -8, parent: 'master' },
   music: { type: 'bus', volume: +dbl(.34).toFixed(2), parent: 'master', sends: { rv_hall: .55 }, duck: { by: ['voice'], amount: -2.5, attack: .04, release: .8, threshold: -60 } },
   voice: { type: 'bus', volume: 0, parent: 'master', zoneSend: true }, ui: { type: 'bus', volume: 0, parent: 'master' },
   rv_room: { type: 'reverb', preset: 'room', volume: 0, parent: 'master', predelay: .008, decay: .7, damping: .5, wet: 1 },
