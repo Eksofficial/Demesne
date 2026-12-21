@@ -246,7 +246,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <!-- Demesne Audio runtime (replaces the inline synth audio via mods/audio_bridge.js) -->
 <script src="audio/dau.js"></script>
 <script>window.DEMESNE_MODS=[]</script>
-<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script><script src="mods/tutorial.js"></script><script src="mods/icons.js"></script><script src="mods/winter.js"></script><script src="mods/inventory.js"></script><script src="mods/trail.js"></script><script src="mods/atmos.js"></script><script src="mods/occulttut.js"></script><script src="mods/progress.js"></script><script src="mods/dress.js"></script><script src="mods/life2.js"></script>
+<script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script><script src="mods/tutorial.js"></script><script src="mods/icons.js"></script><script src="mods/winter.js"></script><script src="mods/inventory.js"></script><script src="mods/trail.js"></script><script src="mods/atmos.js"></script><script src="mods/occulttut.js"></script><script src="mods/progress.js"></script><script src="mods/dress.js"></script><script src="mods/life2.js"></script><script src="mods/mood.js"></script>
 <script src="mods/systems.js"></script>
 <script src="mods/villagers.js"></script>
 <script src="mods/ui.js"></script>
@@ -328,7 +328,7 @@ void main(){vec2 px=1./res;vec3 c=texture2D(tC,vUv).rgb;float z=vz(vUv);
   if(cld>.001){float d0=texture2D(tD,vUv).x;if(d0<.9999){vec4 w=ivp*vec4(vUv*2.-1.,d0*2.-1.,1.);w/=w.w;vec2 g=floor((w.xz+vec2(time*.9,time*.35))/2.2)*2.2;float cm=nn(g*.04)*.65+nn(g*.1+3.)*.35;float sh=smoothstep(.5,.6,cm);c*=1.-cld*.34*sh;c+=vec3(-.01,.0,.02)*cld*sh;}}
  if(ao>.001&&z<70.){float acc=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;float zn=vz(vUv+vec2(cos(a),sin(a))*px*5.);float dz=z-zn;acc+=step(.08,dz)*clamp(dz/1.2,0.,1.)*(1.-smoothstep(1.2,3.,dz));}c*=1.-ao*.5*acc/8.;}
  if(bloom>.001){vec3 b=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 o=vec2(cos(a),sin(a))*px*7.;b+=max(texture2D(tC,vUv+o).rgb-vec3(.78),0.)+max(texture2D(tC,vUv+o*2.3).rgb-vec3(.78),0.)*.6;}c+=b*bloom*.12;}
- float l=lu(c);c=mix(vec3(l),c,1.22);c=c*mix(vec3(1.),vec3(1.05,.99,.9),clamp(l,0.,1.))+vec3(.2,.13,.24)*.12*(1.-l)*(1.-l);
+ float l=lu(c);c=mix(vec3(l),c,1.22);c=c*mix(vec3(1.),vec3(1.02,1.,.95),clamp(l,0.,1.))+vec3(.2,.13,.24)*.12*(1.-l)*(1.-l);
  float f=1.-exp(-max(0.,z-24.+wfog*13.)/(26.-wfog*13.));f=max(f,.38*smoothstep(.6,1.,vUv.y));
  vec2 wp=vUv*vec2(res.x/res.y,1.)*2.6+vec2(time*.015,time*.004);float m=nn(wp)*.6+nn(wp*2.3+7.)*.4;
  float pa=clamp((m-.45)*2.2,0.,1.)*clamp((z-18.)/12.,0.,1.)*.5;f=clamp(f+pa*(1.-f),0.,.95);
@@ -560,7 +560,7 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(130,150),new THREE.MeshStanda
   sh.fragmentShader='uniform float uWT;uniform sampler2D uDep;uniform vec4 uDO;varying vec2 vWP;\nfloat wh(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);}\nfloat wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <color_fragment>',
    `#include <color_fragment>
  float dep=texture2D(uDep,(vWP-uDO.xy)/uDO.zw).r*3.;
- vec3 shal=vec3(.10,.50,.46),mid=vec3(.05,.34,.40),deep=vec3(.02,.17,.27);
+ vec3 shal=vec3(.10,.62,.56),mid=vec3(.04,.42,.48),deep=vec3(.02,.20,.32);
  vec3 wc=mix(shal,mid,smoothstep(.1,.9,dep));wc=mix(wc,deep,smoothstep(.9,2.4,dep));
  float t=uWT;
  float rip=wn(vWP*vec2(1.6,.55)+vec2(t*.25,-t*.9))*.6+wn(vWP*vec2(3.5,1.2)+vec2(-t*.2,-t*1.6))*.4;
@@ -568,6 +568,8 @@ const water=new THREE.Mesh(new THREE.PlaneGeometry(130,150),new THREE.MeshStanda
  float streak=smoothstep(.72,.9,wn(vec2(vWP.x*2.6,vWP.y*.4-t*1.1)));wc=mix(wc,vec3(.55,.9,.88),streak*.28);
  float sp=wh(floor(vWP*5.5+vec2(0.,-t*3.))+floor(t*2.5));float tw=step(.982,sp);wc=mix(wc,vec3(.95,1.,1.),tw*.9);
  float sh=1.-smoothstep(.0,.3,dep);float fo=sh*smoothstep(.35,.6,wn(vWP*4.+vec2(t*.5,t*.35)));float edge=1.-smoothstep(.0,.08,dep);
+ {vec2 gq=vWP*.8;vec2 id=floor(gq);float rg=0.;for(int ox=-1;ox<=1;ox++)for(int oz=-1;oz<=1;oz++){vec2 cid=id+vec2(float(ox),float(oz));float hh=wh(cid);vec2 ctr=cid+.5+(vec2(wh(cid+3.1),wh(cid+7.7))-.5)*.6;float ph=fract(t*.28+hh);float r=length(gq-ctr);rg+=smoothstep(.05,.0,abs(r-ph*.62))*(1.-ph)*step(.35,hh);}
+ wc+=vec3(.55,.95,.92)*rg*.34*(.3+.7*smoothstep(.05,.6,dep));}
  wc=mix(wc,vec3(.9,.97,.97),clamp(fo*.75+edge*.5,0.,1.));
  diffuseColor.rgb=pow(wc,vec3(2.2))*(diffuseColor.rgb/vec3(.076,.171,.216));`)}}
 nosnow(water.material);water.rotation.x=-Math.PI/2;water.position.set(0,-.55,-25*WK);water.scale.set(WK,WK,1);scene.add(water);

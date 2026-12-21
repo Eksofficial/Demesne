@@ -21,9 +21,9 @@ DEMESNE_MODS.push(function displayMod() {
   }
   // ---- colour grade: tints shadows and highlights by season and hour (autumn gold, winter violet-pink, spring fresh, dusk warm, night blue)
   const GR = {
-    aut: { S: [.95, .95, .91], H: [1.07, 1.02, .88], sat: 1.12, con: 1.04 },
+    aut: { S: [.88, .95, 1.0], H: [1.04, 1.02, .93], sat: 1.04, con: 1.07 },
     win: { S: [1.0, .86, 1.16], H: [.9, .95, 1.04], sat: 1.12, con: 1.0 },
-    spr: { S: [.93, 1.0, .97], H: [1.03, 1.05, .94], sat: 1.1, con: 1.02 },
+    spr: { S: [.88, 1.0, 1.02], H: [1.0, 1.04, .96], sat: 1.05, con: 1.04 },
     dusk: { S: [.96, .88, 1.08], H: [1.15, .96, .76], sat: 1.14, con: 1.05 },
     night: { S: [.78, .9, 1.24], H: [.92, .98, 1.14], sat: .9, con: 1.04 }
   };
