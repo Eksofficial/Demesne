@@ -46,20 +46,21 @@ DEMESNE_MODS.push(function inventoryMod() {
   }
   const nearChest = () => { try { return (player.position.x - CHESTP.x) ** 2 + (player.position.z - CHESTP.z) ** 2 < 5 * 5 } catch (e) { return false } };
   let sel = null;   // {pane, i}
+  let carry = false; // pad / keyboard: the selected stack or tool is being moved
 
   function slotHtml(pane, i, id, n) {
     const kept = pane === 'bag' && id && !id.startsWith('seed:') && !id.startsWith('find:') && S.keep[id] && !ITEMS[id].keep;
     const cls = 'isl' + (id ? ' has' : '') + (kept ? ' kept' : '') + (sel && sel.pane === pane && sel.i === i ? ' sel' : '');
-    return `<div class="${cls}" data-pane="${pane}" data-i="${i}" title="${id ? nameOf(id).replace(/"/g, '') : ''}">${id ? iconOf(id, 30) + (n > 1 ? `<b>${n}</b>` : '') + (id.startsWith('seed:') ? '<small>seeds</small>' : '') : ''}</div>`;
+    return `<div class="${cls}" tabindex="0" role="button" aria-label="${id ? nameOf(id).replace(/"/g, '') + ' ' + n : 'empty slot'}" data-pane="${pane}" data-i="${i}" title="${id ? nameOf(id).replace(/"/g, '') : ''}">${id ? iconOf(id, 30) + (n > 1 ? `<b>${n}</b>` : '') + (id.startsWith('seed:') ? '<small>seeds</small>' : '') : ''}</div>`;
   }
   function toolSlot(slot) {
     const v = I(), ti = v.hot[slot], locked = ti === 6 && !S.sword;
-    return `<div class="isl has${locked ? ' lock' : ''}${S.tool === ti ? ' on' : ''}" data-pane="tool" data-i="${slot}" title="${TOOLS[ti].name}">${toolIcon(TOOLS[ti].id)}<small>${slot + 1}</small></div>`;
+    return `<div class="isl has${locked ? ' lock' : ''}${S.tool === ti ? ' on' : ''}${carry && sel && sel.pane === 'tool' && sel.i === slot ? ' sel' : ''}" tabindex="0" role="button" aria-label="${TOOLS[ti].name}" data-pane="tool" data-i="${slot}" title="${TOOLS[ti].name}">${toolIcon(TOOLS[ti].id)}<small>${slot + 1}</small></div>`;
   }
   const info = () => {
-    if (!sel) return '<span>Drag stacks to arrange them. Click a stack for details, a tool to equip it.</span>';
+    if (!sel) return PAD.con ? '<span>Cross picks up a stack or equips a tool. Press Cross on another slot to move it there.</span>' : '<span>Drag stacks to arrange them. Click a stack for details, a tool to equip it.</span>';
     const v = I(), id = sel.pane === 'bag' ? v.bag[sel.i] : sel.pane === 'chest' ? v.chest[sel.i] : null;
-    if (sel.pane === 'tool') return `<span><b>${TOOLS[v.hot[sel.i]].name}</b> · key ${sel.i + 1}. Drag onto another tool slot to swap places.</span>`;
+    if (sel.pane === 'tool') return `<span><b>${TOOLS[v.hot[sel.i]].name}</b>${PAD.con ? '' : ' · key ' + (sel.i + 1)}. ${carry ? 'Choose another tool slot to swap places. Circle cancels.' : PAD.con ? '' : 'Drag onto another tool slot to swap places.'}</span><button data-a="move">Move this tool</button>`;
     if (!id) return '<span>Empty slot.</span>';
     const n = sel.pane === 'chest' ? S.store[id] : have[id], pr = sel.pane === 'chest' ? PRICE(id) : priceOf(id);
     let h = `<span><b>${nameOf(id)}</b> × ${n}${pr ? ` · ${pr} pennies each` : ''}</span>`;
@@ -68,8 +69,28 @@ DEMESNE_MODS.push(function inventoryMod() {
       else if (id.startsWith('seed:')) h += `<button data-a="seed">Plant these</button>`;
       if (!DISHK.includes(id) && !id.startsWith('seed:') && !id.startsWith('find:')) h += `<button data-a="keep">${S.keep[id] ? 'Allow selling' : 'Keep from the crate'}</button>`;
     }
+    if (carry) h += `<span>${PAD.con ? 'Cross' : 'Enter'} on another slot moves it${h.includes('data-a="eat"') ? ', on this one again eats it' : h.includes('data-a="seed"') ? ', on this one again readies the seeds' : ''}. ${PAD.con ? 'Square reaches the buttons, Circle cancels' : 'Escape cancels'}.</span>`;
     return h;
   };
+  // Cross or Enter on a slot: first press picks up, second press moves (another slot) or uses (same slot)
+  function activate(pane, i) {
+    const v = I(), id = pane === 'bag' ? v.bag[i] : pane === 'chest' ? v.chest[i] : 1;
+    const same = sel && sel.pane === pane && sel.i === i;
+    if (carry && sel && !same) { if ((sel.pane === 'tool') !== (pane === 'tool')) { toast('Tools only swap with tools'); return } move(sel, { pane, i }); carry = false; sel = { pane, i } }
+    else if (carry && same) {
+      carry = false;
+      const sid = pane === 'bag' ? id : null;
+      if (sid && DISHK.includes(sid)) eatIt(sid); else if (sid && sid.startsWith('seed:')) { setSeed(sid.slice(5)); setTool(2); toast('Seeds ready: ' + nameOf(sid)) }
+    } else {
+      sel = { pane, i };
+      if (pane === 'tool') { const ti = v.hot[i]; if (!(ti === 6 && !S.sword)) { if (ti === 2 && S.tool === 2) cycleSeed(); else setTool(ti) } }
+      else carry = !!id;
+    }
+    renderBag();
+  }
+  $('bgBody').addEventListener('click', e => { const s = e.target.closest('.isl'); if (s && e.detail === 0) activate(s.dataset.pane, +s.dataset.i) });
+  { const _ub = uiBack; uiBack = () => { if (S.dlg === 'bag' && carry) { carry = false; sel = null; renderBag(); return true } return _ub() } }
+  { const _cd = closeDlg; closeDlg = function () { if (S.dlg === 'bag') { sel = null; carry = false } return _cd() } }
   renderBag = function () {
     reconcile(); const v = I(), el = $('bgBody'); if (!el) return;
     $('bag').querySelector('h2').textContent = 'Satchel';
@@ -111,16 +132,18 @@ DEMESNE_MODS.push(function inventoryMod() {
   document.addEventListener('pointerup', e => {
     if (!drag) return; const d = drag; drag = null; gh.style.display = 'none';
     const t = document.elementFromPoint(e.clientX, e.clientY), s = t && t.closest && t.closest('#bgBody .isl');
-    if (d.on) { if (s) move({ pane: d.pane, i: d.i }, { pane: s.dataset.pane, i: +s.dataset.i }); sel = null; }
+    if (d.on) { if (s) move({ pane: d.pane, i: d.i }, { pane: s.dataset.pane, i: +s.dataset.i }); sel = null; carry = false; }
     else if (s) {   // a click
-      sel = { pane: d.pane, i: d.i };
+      sel = { pane: d.pane, i: d.i }; carry = false;
       if (d.pane === 'tool') { const ti = I().hot[d.i]; if (!(ti === 6 && !S.sword)) { if (ti === 2 && S.tool === 2) cycleSeed(); else setTool(ti); } }
     }
     renderBag();
   });
   $('bgBody').addEventListener('click', e => {
-    const b = e.target.closest('button[data-a]'); if (!b || !sel) return; e.stopPropagation();
-    const v = I(), id = v.bag[sel.i], a = b.dataset.a;
+    const b = e.target.closest('button[data-a]'); if (!b || (!sel && b.dataset.a !== 'sort')) return; e.stopPropagation();
+    const v = I(), id = sel && v.bag[sel.i], a = b.dataset.a;
+    if (a === 'move') { carry = true; renderBag(); return }
+    carry = false;
     if (a === 'sort') { const order = ['Crops', 'Forage', 'Fish', 'Minerals and wood', 'Animals', 'Meals']; const key = id => { if (id.startsWith('seed:')) return 0; if (id.startsWith('find:')) return 99; const c = BAGCAT.findIndex(([, ks]) => ks.includes(id)); return c < 0 ? 98 : c + 1 }; counts(); const ids = Object.keys(have).sort((x, y) => key(x) - key(y) || x.localeCompare(y)); v.bag = ids.concat(Array(NB).fill(null)).slice(0, NB); sel = null; SND('pop') }
     else if (a === 'eat' && id) { eatIt(id) }
     else if (a === 'seed' && id) { setSeed(id.slice(5)); setTool(2); toast('Seeds ready: ' + nameOf(id)) }

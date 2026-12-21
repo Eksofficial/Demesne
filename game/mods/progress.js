@@ -20,7 +20,7 @@ DEMESNE_MODS.push(function progress() {
     ['Hands', 'h2', 'Reach mining level 3', 'Stone and copper in the mine and quarry.', () => P(lv('mine'), 3), () => { S.stone = (S.stone || 0) + 8 }, '8 stone'],
     ['Hands', 'h3', 'Reach farming level 4', 'Plant, water, harvest.', () => P(lv('farm'), 4), () => { S.coins += 150 }, '150 pennies'],
     ['Gran’s Craft', 'c1', 'Find a second page of Gran’s notes', 'The old places of the valley hold them.', () => P(Math.max(0, pgs() - 1), 1), () => { O().lore = (O().lore || 0) + 1 }, 'lore'],
-    ['Gran’s Craft', 'c2', 'Look with Second Sight', 'Press V once the book is yours.', () => P(O().sightSeen ? 1 : 0, 1), () => { O().lore = (O().lore || 0) + 1 }, 'lore'],
+    ['Gran’s Craft', 'c2', 'Look with Second Sight', 'Open your Second Sight once the book is yours.', () => P(O().sightSeen ? 1 : 0, 1), () => { O().lore = (O().lore || 0) + 1 }, 'lore'],
     ['Gran’s Craft', 'c3', 'Find all four of Gran’s pages', 'The story leaves pages as it goes.', () => P(pgs(), 4), () => { O().lore = (O().lore || 0) + 2; S.coins += 100 }, 'lore and 100 pennies'],
     ['The Village', 'v1', 'Get to know four villagers', 'Talk to everyone, every day.', () => P(met(), 4), () => { S.coins += 60 }, '60 pennies'],
     ['The Village', 'v2', 'Fill the journal: 25 entries', 'Crops, forage, fish, finds.', () => P(seen(), 25), () => { S.coins += 120 }, '120 pennies']
@@ -58,12 +58,12 @@ DEMESNE_MODS.push(function progress() {
 
   // goal pill under the HUD
   const css = document.createElement('style');
-  css.textContent = `#goalPill{position:fixed;left:12px;bottom:92px;z-index:8;max-width:min(300px,60vw);background:rgba(40,26,20,.82);border:1px solid rgba(255,225,170,.25);border-radius:8px;padding:6px 10px;font:600 12px system-ui;color:#F3E2C0;cursor:pointer;pointer-events:auto}
+  css.textContent = `#goalPill{max-width:260px;background:rgba(40,26,20,.82);border:1px solid rgba(255,225,170,.25);border-radius:8px;padding:6px 10px;font:600 12px system-ui;color:#F3E2C0;cursor:pointer;pointer-events:auto}
 #goalPill small{display:block;font-weight:400;color:#C9B58F;margin-top:1px}#goalPill i{display:block;height:3px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:4px}#goalPill i b{display:block;height:100%;background:#9FD0E8;border-radius:2px}
 .gchain{margin:8px 0 2px;color:#C9B58F;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.gl{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}.gl .ck{width:16px;height:16px;border-radius:50%;border:2px solid #8a7a5a;flex:none;margin-top:1px}.gl.done .ck{background:#8FD18A;border-color:#8FD18A}.gl.done{opacity:.55}.gl.next{background:rgba(159,208,232,.08)}.gl small{display:block;color:#C9B58F}.gl .bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:3px;width:160px}.gl .bar b{display:block;height:100%;background:#9FD0E8}
 #recap{position:fixed;left:50%;bottom:20%;transform:translateX(-50%);z-index:9;background:rgba(40,26,20,.9);border:1px solid rgba(255,225,170,.3);border-radius:10px;padding:10px 16px;color:#F3E2C0;font:14px system-ui;text-align:center;transition:opacity 1.2s;pointer-events:none;max-width:80vw}`;
   document.head.appendChild(css);
-  const pillEl = document.createElement('div'); pillEl.id = 'goalPill'; document.body.appendChild(pillEl);
+  const pillEl = document.createElement('div'); pillEl.id = 'goalPill'; ($('side') || document.body).appendChild(pillEl);
   pillEl.onclick = () => openDlg('journal');
   const active = () => GATES.filter(g => !G()[g[1]]);
   function pill() {
@@ -93,15 +93,15 @@ DEMESNE_MODS.push(function progress() {
   // -------- contextual hints: shown once, the first time the situation arises
   const HINTS = [
     ['rain', () => S.weather === 'rain', 'Rain waters the crops for you. A good day for chores indoors.'],
-    ['night', () => S.min >= 20 * 60 && S.min < 24 * 60, 'After dark the village sleeps. Gran’s world does not. Press V for Second Sight.'],
+    ['night', () => S.min >= 20 * 60 && S.min < 24 * 60, () => 'After dark the village sleeps. Gran’s world does not.' + (O().pages ? ' Press ' + btnName('V', 'Square') + ' for Second Sight.' : '')],
     ['tired', () => S.energy < 25, 'You are worn out. Eat something, or sleep in your own bed.'],
     ['market', () => S.day % 7 === 0 && S.min > 8 * 60, 'It is market day. Villagers pay a little more.'],
-    ['journal', () => S.day >= 2, 'The journal (J) now has a Goals section. Pick one and work towards it.']
+    ['journal', () => S.day >= 2, () => 'The journal (' + btnName('J', 'Triangle') + ') now has a Goals section. Pick one and work towards it.']
   ];
   setInterval(() => {
     if (!running || S.dlg || TUT.on || CINE.on) return;
     S.hintsSeen = S.hintsSeen || {};
-    if (!S.day0) for (const h of HINTS) if (!S.hintsSeen[h[0]] && h[1]()) { S.hintsSeen[h[0]] = 1; toast(h[2], 5); break }
+    if (!S.day0) for (const h of HINTS) if (!S.hintsSeen[h[0]] && h[1]()) { S.hintsSeen[h[0]] = 1; toast(typeof h[2] === 'function' ? h[2]() : h[2], 5); break }
   }, 4000);
 
   // -------- recap when you come back to a saved game
