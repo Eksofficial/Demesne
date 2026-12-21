@@ -773,8 +773,8 @@ function targetInfo(){const C=[];const R_=x=>{C.push(x)};const p=player.position
  if(!S.bridge&&d2(BRIDGE)<3.2)R_(S.logs>=BCOST.logs&&S.stone>=BCOST.stone&&S.coins>=BCOST.coins?{kind:'bridge',label:`Repair the bridge (${BCOST.logs} logs, ${BCOST.stone} stone, ${BCOST.coins} pennies)`,tool:4,cost:10}:{label:`Broken bridge. Fix it with ${BCOST.logs} logs, ${BCOST.stone} stone and ${BCOST.coins} pennies (you carry ${S.logs} logs and ${S.stone} stone)`,none:true});
  const near=(list,max,pos=a=>a)=>{let b=null,bd=max;for(const a of list){if(a.alive===false)continue;const d=d2(pos(a));if(d<bd){bd=d;b=a}}return b?[b,bd]:null};
  const ahead=(o,bd,lim)=>{const dx=o.x-p.x,dz=o.z-p.z,l=Math.hypot(dx,dz)||1;return (dx*f.x+dz*f.z)/l>.2||bd<lim};
- {const n=near(choppable,4);if(n&&ahead(n[0],n[1],1.4))R_({kind:'tree',t:n[0],label:'Chop the tree',tool:0,cost:S.skill.wood.lv>=3?1:2})}
- {const n=near(ROCKS,3.4);if(n&&ahead(n[0],n[1],1.7)){const r=n[0];R_({kind:'rock',r,label:r.kind==='stone'?'Mine the rock':`Mine the ${r.kind} ore`,tool:5,cost:S.skill.mine.lv>=3?1:2})}}
+ {const n=near(choppable,4);if(n&&ahead(n[0],n[1],1.4)){const need=1+(n[0].rar||0);if((S.axe||1)<need)R_({gate:1,none:true,label:need===2?'Too tough for your axe. A sharper axe fells uncommon trees':'Too tough for your axe. Only the iron axe fells a tree this old'});else R_({kind:'tree',t:n[0],label:'Chop the tree',tool:0,cost:S.skill.wood.lv>=3?1:2})}}
+ {const n=near(ROCKS,3.4);if(n&&ahead(n[0],n[1],1.7)){const r=n[0],need={stone:1,copper:2,gold:3}[r.kind]||1;if((S.pickT||1)<need)R_({gate:1,none:true,label:need===2?'Too hard for your pickaxe. A copper pickaxe mines copper ore':'Too hard for your pickaxe. Only the iron pickaxe mines gold ore'});else R_({kind:'rock',r,label:r.kind==='stone'?'Mine the rock':`Mine the ${r.kind} ore`,tool:5,cost:S.skill.mine.lv>=3?1:2})}}
  {const n=near(BRAMBLES,3.6);if(n)R_(S.sword?{kind:'bramble',b:n[0],label:'Hack through the brambles',tool:6,cost:1}:{label:'Thick brambles. Something sharp would cut through',none:true})}
  {const n=near(sheep,3.6,a=>a.position);if(n){const a=n[0],u=a.userData;R_({kind:'pet',a,label:u.gift?`${u.name} has something for you`:u.petToday?`Pet ${u.name} again`:`Pet ${u.name}`,tool:4})}}
  if(d2(BIN)<3.6){const v=bagValue();R_({kind:'bin',label:v?`Shipping crate: sell your bag for ${v} pennies`:'Shipping crate: buy seeds and tools',tool:4})}
@@ -804,7 +804,7 @@ function whiff(A){const P=A.pos,k=A.k;
  if(k==='water'){emit({x:P.x,y:P.y+.5,z:P.z},14,['#BFE6F2','#FFFFFF','#8CC8DA'],{size:.06,up:.6,g:6,spread:.25,life:.6});return}
  if(k==='dig'){if(P.y<-.2)return;SND('thud',P);emit({x:P.x,y:P.y+.1,z:P.z},10,['#8B6A4A','#6E523A','#A88A68'],{size:.08,up:2.2,spread:.3,life:.6});return}}
 const REPEAT={tree:1,tile:1,spot:1,rock:1,bramble:1,grass:1,goblin:1};
-function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetInfo();if(quiet&&(!T||T.none||T.wrong||!REPEAT[T.kind]))return;if((!T||T.none||T.wrong)&&SWING[S.tool]){toolSwing();return}
+function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetInfo();if(T&&T.gate){if(!quiet){SND('deny');toast(T.label)}return}if(quiet&&(!T||T.none||T.wrong||!REPEAT[T.kind]))return;if((!T||T.none||T.wrong)&&SWING[S.tool]){toolSwing();return}
  if(!T){SND('deny');return toast('Nothing to do here')}if(T.none){SND('deny');return toast(T.label)}
  if(T.wrong){SND('deny');return}
  if(T.cost&&S.energy<T.cost){if(quiet)return;SND('deny');return toast('Too tired. Sleep in the cottage')}
@@ -1252,14 +1252,14 @@ function renderBoard(){const near=(player.position.x-BOARD.x)**2+(player.positio
  $('bdSub').textContent=`Market day is day ${md}${left?` (in ${left} day${left>1?'s':''})`:' (today)'}. Deliver before you sleep that night. Board prices beat the crate.`;
  $('bdList').innerHTML=S.orders.map((o,i)=>`<div class="ord${o.done?' done':''}"><div>${vpic(o.who)}<b>${o.who}</b><span>${needTxt(o)}</span><small>Pays ${o.reward} pennies${o.st>1?' · big order':''}</small></div>
   <button data-i="${i}" ${o.done||!canFill(o)||!near?'disabled':''}>${o.done?'Delivered':'Deliver'}</button></div>`).join('');
- const axeOk=S.standing>=3&&S.axe<2;$('bdFoot').innerHTML=`<span>Standing ${stars(S.standing)}</span>`+(S.axe>1?'<span>Sharper axe bought</span>':`<button id="bdAxe" ${axeOk&&S.coins>=150&&near?'':'disabled'}>Sharper axe · 150</button>`)+
-  (S.axe>1?'':`<small>At 3 stars the cooper sells a sharper axe: trees fall in 2 chops.</small>`)}
+ const axeOk=S.standing>=3&&S.axe<2;$('bdFoot').innerHTML=`<span>Standing ${stars(S.standing)}</span>`+(S.axe>1?'<span>Sharper axe bought</span>':`<button id="bdAxe" ${axeOk&&S.coins>=600&&near?'':'disabled'}>Sharper axe · 600</button>`)+
+  (S.axe>1?'':`<small>At 3 stars the cooper sells a sharper axe: common trees fall in 4 chops, and it can fell uncommon trees.</small>`)}
 function openBoard(){renderBoard();$('board').style.display='block';S.boardOpen=true}
 function closeBoard(){$('board').style.display='none';S.boardOpen=false;canvas.focus()}
 $('bdClose').onclick=closeBoard;
 $('bdList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const o=S.orders[+b.dataset.i];if(!canFill(o))return;
  for(const k in o.need)S[k]-=o.need[k];S.coins+=o.reward;S.standing+=o.st;S.filled++;o.done=true;SND('coin');flyCoins(BOARD,o.reward);ev('order');toast(`${o.who} paid ${o.reward} pennies`);hud();renderBoard()});
-$('bdFoot').addEventListener('click',e=>{if(e.target.id!=='bdAxe'||e.target.disabled)return;S.coins-=150;S.axe=2;SND('buy');toast('Sharper axe! Trees fall in 2 chops');hud();renderBoard()});
+$('bdFoot').addEventListener('click',e=>{if(e.target.id!=='bdAxe'||e.target.disabled)return;S.coins-=600;S.axe=2;SND('buy');toast('Sharper axe! Common trees fall in 4 chops, and uncommon trees give way');hud();renderBoard()});
 // called by sleep(): burn firewood, regrow trees, run the calendar
 function overnight(forced){const need=coldNeed(S.day),burn=Math.min(S.wood,need),short=need-burn;S.wood-=burn;S.burned+=burn;drawWood();
  let msg=short?`A cold night: the woodpile ran short by ${short}. You woke up stiff.`:`A warm night. The hearth burned ${burn} log${burn>1?'s':''}.`;
@@ -2139,9 +2139,9 @@ const TOOLSHOP=[
  {id:'can',n:'Copper watering pot',d:'Waters three crops in a row at once',c:{coins:220},show:()=>S.can<2,buy:()=>{S.can=2}},
  {id:'rod',n:'Fishing rod',d:'Fish from the riverbank, day or night',c:{coins:60},show:()=>!S.rod,buy:()=>{S.rod=1;fillNew()}},
  {id:'pot',n:'Cooking pot',d:'Cook meals at the fire for lots of energy',c:{coins:90},show:()=>!S.pot,buy:()=>{S.pot=1;fillNew()}},
- {id:'pick',n:'Copper pickaxe',d:'Twice the bite: rocks break in half the swings',c:{coins:200,copper:10},show:()=>S.pickT<2,buy:()=>{S.pickT=2}},
- {id:'pick3',n:'Iron pickaxe',d:'Four times the bite: even gold ore gives way in a few swings',c:{coins:420,copper:12,gold:3},show:()=>S.pickT===2,buy:()=>{S.pickT=3}},
- {id:'axe',n:'Iron axe',d:'Four times the bite: trees fall in two swings',c:{coins:350,copper:8,gold:2},show:()=>S.axe<3,need:()=>S.axe<2?'Get the sharper axe from the board first':'',buy:()=>{S.axe=3}}];
+ {id:'pick',n:'Copper pickaxe',d:'Twice the bite: rocks break in half the swings. Lets you mine copper ore',c:{coins:900,stone:30},show:()=>S.pickT<2,buy:()=>{S.pickT=2}},
+ {id:'pick3',n:'Iron pickaxe',d:'Four times the bite. Lets you mine gold ore',c:{coins:2200,copper:30},show:()=>S.pickT===2,buy:()=>{S.pickT=3}},
+ {id:'axe',n:'Iron axe',d:'Four times the bite: common trees fall in two swings. Lets you fell the rarest trees',c:{coins:1600,copper:20},show:()=>S.axe<3,need:()=>S.axe<2?'Get the sharper axe from the board first':'',buy:()=>{S.axe=3}}];
 renderShop=function(){const fl=S.skill.farm.lv,si=seasonIdx(Math.min(S.day,END_DAY));
  let h=`<p class="shh">${SN[si]} seeds</p>`+SEEDSHOP.map(([k,n,c,lv],i)=>!inSeason(k)?'':`<div class="ord"><div><b>${CROPS[k].name} seeds × ${n}</b><span>${c} pennies</span><small>${lv>fl?`Needs Farming level ${lv}`:`Ripe after ${CROPS[k].grow} watered night${CROPS[k].grow>1?'s':''} · sells for ${PRICE(CROPS[k].item)}`} · you have ${S.seeds[k]}</small></div><button data-i="${i}" ${lv>fl||S.coins<c?'disabled':''}>Buy</button></div>`).join('');
  const ts=TOOLSHOP.filter(t=>t.show());
