@@ -58,7 +58,8 @@ DEMESNE_MODS.push(function audioBridge() {
     return {
       fire: { x: FIRE.x, y: .6, z: FIRE.z }, mill: { x: MILL.x + 2, y: 1, z: MILL.z }, mine: { x: MINE.x, y: 1, z: MINE.z - 3 }, mine_drips: { x: MINE.x, y: 2.5, z: MINE.z - 2 },
       house: { x: HOUSE.x, y: 2, z: HOUSE.z }, river: { x: riverX(player.position.z), y: 0, z: player.position.z }, paddock: n ? { x: sx / n, y: 0, z: sz / n } : {},
-      birds: { x: player.position.x, y: 0, z: player.position.z }
+      birds: { x: player.position.x, y: 0, z: player.position.z },
+      valleys: { x: player.position.x, y: 0, z: player.position.z }
     };
   }
   function placeEmitters() { patchZones(D.getProject()); D.spawnProjectEmitters(overrides()); }
@@ -104,7 +105,9 @@ DEMESNE_MODS.push(function audioBridge() {
     D.setListener(pl.x, pl.y + 1.6, pl.z, fx, 0, fz, 0, 1, 0);
     // RTPCs
     D.setRTPC('rain', window.__rainV || 0); D.setRTPC('wind', .5 + .4 * Math.sin(T * .21) * Math.sin(T * .13 + 1));
-    D.setRTPC('night', night ? 1 : 0); D.setRTPC('crickets', dusk * (1 - ck)); D.setRTPC('cave', ck); D.setRTPC('millRunning', window.__mill ? 1 : 0);
+    const bk = window.__bioK || { m: 0, f: 0 };
+    D.setRTPC('marsh', bk.m); D.setRTPC('frost', bk.f); D.setRTPC('aurora', window.__aurora ? Math.min(1, bk.f * 2 + .15) : 0);
+    D.setRTPC('night', night ? 1 : 0); D.setRTPC('crickets', dusk * (1 - ck) * (1 - bk.f)); D.setRTPC('cave', ck); D.setRTPC('millRunning', window.__mill ? 1 : 0);
     D.setRTPC('timeOfDay', hr); D.setRTPC('distanceToFire', Math.hypot(pl.x - FIRE.x, pl.z - FIRE.z));
     if (lastP) spd = Math.hypot(pl.x - lastP.x, pl.z - lastP.z) / Math.max(dt, 1e-3); lastP = { x: pl.x, z: pl.z }; D.setRTPC('playerSpeed', Math.min(8, spd));
     // states
@@ -112,7 +115,7 @@ DEMESNE_MODS.push(function audioBridge() {
     D.setState('Place', ck > .5 ? 'Mine' : Math.hypot(pl.x - HOUSE.x, pl.z - HOUSE.z) < 5.5 ? 'House' : 'Outdoors');
     D.setState('TimeOfDay', night ? 'Night' : 'Day');
     // moving emitters
-    D.moveEmitter('river', riverX(pl.z), 0, pl.z, dt); D.moveEmitter('birds', pl.x, 0, pl.z, dt);
+    D.moveEmitter('river', riverX(pl.z), 0, pl.z, dt); D.moveEmitter('birds', pl.x, 0, pl.z, dt); D.moveEmitter('valleys', pl.x, 0, pl.z, dt);
     paddockT -= dt; if (paddockT < 0 && sheep.length) { paddockT = 4; let sx = 0, sz = 0; for (const s of sheep) { sx += s.position.x; sz += s.position.z; } D.moveEmitter('paddock', sx / sheep.length, 0, sz / sheep.length, 4); }
     // the rooster crows once a morning
     if (hr >= 5.5 && hr < 6.5 && rooDay !== window.__day) { rooDay = window.__day; D.post('rooster', { x: HOUSE.x + 5, y: 1.6, z: HOUSE.z + 3 }); }

@@ -101,7 +101,7 @@ DEMESNE_MODS.push(function progress() {
   setInterval(() => {
     if (!running || S.dlg || TUT.on || CINE.on) return;
     S.hintsSeen = S.hintsSeen || {};
-    for (const h of HINTS) if (!S.hintsSeen[h[0]] && h[1]()) { S.hintsSeen[h[0]] = 1; toast(h[2], 5); break }
+    if (!S.day0) for (const h of HINTS) if (!S.hintsSeen[h[0]] && h[1]()) { S.hintsSeen[h[0]] = 1; toast(h[2], 5); break }
   }, 4000);
 
   // -------- recap when you come back to a saved game

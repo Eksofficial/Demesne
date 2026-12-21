@@ -29,7 +29,7 @@ DEMESNE_MODS.push(function occultTutMod() {
   setInterval(() => {
     const now = performance.now(), t = now / 1000; tick++;
     if (!on) {
-      if (!S.otutDone && running && !TUT.on && !CINE.on && !S.dlg && S.day >= 1 && (S.otutWait = (S.otutWait || 0) + 1) > 6) begin();
+      if (!S.otutDone && running && !TUT.on && !CINE.on && !S.dlg && S.day >= 4 && !S.day0 && (S.otutWait = (S.otutWait || 0) + 1) > 6) begin();
       marker.visible = false; return;
     }
     if (!running) { marker.visible = false; return }

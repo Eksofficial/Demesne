@@ -17,7 +17,8 @@ DEMESNE_MODS.push(function life2() {
   let leafSet = '';
   function tickLeaves(dt, t) {
     const si = seasonIdx(S.day), want = si === 0 ? 'aut' : si === 2 ? 'spr' : '', rain = (window.__rainV || 0);
-    const tgt = want && !inside() && rain < .4 ? (want === 'aut' ? .95 : .8) : 0; lm.opacity += (tgt - lm.opacity) * Math.min(1, dt * 1.5); leaves.visible = lm.opacity > .02; if (!leaves.visible) return;
+    const bk = window.__bioK, away = bk && bk.m + bk.f > .3;   // no orchard leaves out in the valleys
+    const tgt = want && !away && !inside() && rain < .4 ? (want === 'aut' ? .95 : .8) : 0; lm.opacity += (tgt - lm.opacity) * Math.min(1, dt * 1.5); leaves.visible = lm.opacity > .02; if (!leaves.visible) return;
     if (want && want !== leafSet) { leafSet = want; recolor(want) }
     const p = player.position, wind = .9 + .6 * Math.sin(t * .23);
     // leaves live in world space: they drift past a standing player and stay behind when you walk, wrapping around a box centred on you

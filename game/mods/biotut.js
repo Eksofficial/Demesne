@@ -22,7 +22,7 @@ DEMESNE_MODS.push(function bioTutMod() {
   S.tips = S.tips || {};
   const card = () => $('tut');
   let cur = null, until = 0;
-  const busy = () => !running || S.dlg || CINE.on || TUT.on || (window.__occulttut && __occulttut.state().on) || S.boardOpen;
+  const busy = () => !running || S.day0 || S.day < 3 || S.dlg || CINE.on || TUT.on || (window.__occulttut && __occulttut.state().on) || S.boardOpen;
   const show = tp => { cur = tp; until = performance.now() + 16000; S.tips[tp.id] = 1; $('tutN').textContent = 'Tip'; $('tutT').textContent = tp.t; $('tutH').textContent = tp.h(); card().classList.remove('ok'); $('tutSkip').textContent = 'Got it'; card().style.display = 'block' };
   const hide = () => { if (!cur) return; cur = null; card().style.display = 'none'; $('tutSkip').textContent = 'Skip tutorial' };
   $('tutSkip').addEventListener('click', hide);

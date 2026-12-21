@@ -288,7 +288,7 @@ DEMESNE_MODS.push(function occultMod() {
   }, true);
 
   // ---------- moon HUD ----------
-  const mh = document.createElement('div');
+  const mh = document.createElement('div'); mh.id = 'moonHud';
   mh.style.cssText = 'position:fixed;left:12px;bottom:170px;z-index:5;font:12px/1 serif;color:#ECE3C8;opacity:.75;pointer-events:none;text-shadow:0 1px 2px #000';
   document.body.appendChild(mh);
   const glyph = ['●', '☽', '◐', '◗', '○', '◖', '◑', '☾'];
@@ -300,7 +300,7 @@ DEMESNE_MODS.push(function occultMod() {
     const now = performance.now(), dt = Math.min(.2, (now - last) / 1000); last = now; acc += dt;
     if (!running) return; const o = O();
     // Gran's pages unlock the book
-    const pg = S.story && S.story.pages; if (pg && Object.keys(pg).length && !o.pages) { o.pages = 1; o.fam = Math.max(o.fam, 0); toast('Gran’s book is yours now. G opens it.', 4); o.lore += 1 }
+    const pg = S.story && S.story.pages; if (pg && Object.keys(pg).length && !o.pages && !S.day0) { o.pages = 1; o.fam = Math.max(o.fam, 0); toast('Gran’s book is yours now. G opens it.', 4); o.lore += 1 }
     if (pg && pg[2] && !o.fam) { o.fam = 1; toast('A black cat has taken to following you') }
     if (acc < .5) { catTick(dt); return }
     const step = acc; acc = 0; catTick(0);

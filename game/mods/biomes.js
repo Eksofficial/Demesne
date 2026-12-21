@@ -50,10 +50,11 @@ DEMESNE_MODS.push(function biomesMod() {
   // ---------- woods: willow (marsh, sharper axe) and frost pine (frostpeak, iron axe) ----------
   TREES.willow = ['CommonTree_2', 'CommonTree_4', 'CommonTree_5'];
   TREES.frostpine = ['PineTree_1', 'PineTree_3'];
-  const WILLOW = ['#8DA864', '#7B9A5A', '#9DB06A', '#6E8E55'], SNOWPINE = ['#CFE0EA', '#B8D0DE', '#A3C0D2', '#DCE9F0'];
+  const WILLOW = ['#B2ABB8', '#A39CAA', '#BEB6B6', '#97929F'], SNOWPINE = ['#CFE0EA', '#B8D0DE', '#A3C0D2', '#DCE9F0'];
   const makeBiomeTree = (x, z, kind, rar, drop, pal) => {
     const t = makeTree(x, z, kind);
     t.rar = rar; t.hp = Math.round(TREEHP * RARHP[rar]); t.drop = drop; t.leaf = pal;
+    // willows are a tired silver-green: their leaves are baked into the voxel colours, so those get tinted too
     t.g.traverse(o => { if (o.isMesh && /Green|Orange|Yellow/.test(o.material.name)) o.material.color = C(pk(pal)) });
     return t;
   };
@@ -75,15 +76,26 @@ DEMESNE_MODS.push(function biomesMod() {
   {
     const L = {};
     const put = (nm, r, n, pal, s0, s1, margin, wet, gap) => { const arr = (L[nm + JSON.stringify(pal)] = L[nm + JSON.stringify(pal)] || { nm, pal, a: [] }).a; for (let i = 0; i < n; i++) { const p = dry(r, margin || 3, 40, gap || .9, wet); if (p) arr.push([p.x, p.y - .04, p.z, RN(s0, s1), RN(0, 6.28)]) } };
+    // the meadow grass and flowers the world scattered here give the game away: keep a third, bleached
+    const straw = ['#8C8266', '#77705A', '#9A9276'].map(h => new THREE.Color(h).convertSRGBToLinear());
+    for (const px of INSTS) {
+      if (!/Green|Petal|Orange|Yellow/.test(px.material.name || '')) continue;
+      let hit = false;
+      for (let i = 0; i < px.mats.length / 16; i++) {
+        if (bioAt(px.mats[i * 16 + 12], px.mats[i * 16 + 14]) !== 'marsh') continue; hit = true;
+        if (i % 3) { px.mats.fill(0, i * 16, i * 16 + 16); px.mats[i * 16 + 15] = 1 } else straw[i % 9 / 3 | 0].toArray(px.cols, i * 3);
+      }
+      if (hit) fillInst(px);
+    }
     // marsh: reeds, tussock, willow-green bushes, cranberry scrub, mossy boulders
-    put('vx_Spike', MARSH, 240, { Petal: ['#7A5A34', '#8C6A3C', '#6B7A3A', '#9A7A46'] }, 1.4, 2.3, 3, true, .8);
-    put('vx_Spike2', MARSH, 120, { Petal: ['#7A5A34', '#6B7A3A'] }, 1.3, 2, 3, true, .8);
-    put('Plant_1', MARSH, 150, { Green: ['#5E7A3A', '#6E8A46', '#4E6A34'] }, .6, 1, 3, false, .6);
-    put('Plant_3', MARSH, 90, { Green: ['#5E7A3A', '#6E8A46'] }, .6, 1, 3, false, .6);
-    put('Bush_1', MARSH, 34, { Green: ['#566E38', '#667E42', '#4A6232'] }, .6, 1, 3, false, 2);
+    put('vx_Spike', MARSH, 240, { Petal: ['#7A5A34', '#8C6A3C', '#6A6450', '#9A8660'], Green: ['#B09A72', '#927E5E', '#BCA880'] }, 1.4, 2.3, 3, true, .8);
+    put('vx_Spike2', MARSH, 120, { Petal: ['#7A5A34', '#6A6450'], Green: ['#A8946C', '#8A7A5A'] }, 1.3, 2, 3, true, .8);
+    put('Plant_1', MARSH, 90, { Green: ['#706A54', '#7E765E', '#5A5848'] }, .6, 1, 3, false, .6);
+    put('Plant_3', MARSH, 50, { Green: ['#706A54', '#7E765E', '#5A5848'] }, .6, 1, 3, false, .6);
+    put('Bush_1', MARSH, 10, { Green: ['#706A54', '#7E765E', '#5A5848'] }, .6, 1, 3, false, 2);
     put('BushBerries_1', MARSH, 12, {}, .7, 1, 3, false, 2.4);
     put('Rock_Moss_4', MARSH, 22, {}, 1.2, 2.6, 4, false, 2.2);
-    for (let i = 0; i < 3; i++) put('Flowers', MARSH, 28, { Petal: [['#F4EBC8', '#E8D9A0', '#C9A0D8'][i]] }, .5, .8, 3, false, .8);
+    put('Flowers', MARSH, 30, { Petal: ['#E8E4F0'] }, .5, .8, 3, false, .8);
     // frostpeak: snow-heavy pines, boulders, ice spires
     put('PineTree_1', FROST, 70, { Green: SNOWPINE }, .8, 1.25, 3, false, 2.4);
     put('PineTree_3', FROST, 50, { Green: SNOWPINE }, .8, 1.25, 3, false, 2.4);
@@ -94,6 +106,43 @@ DEMESNE_MODS.push(function biomesMod() {
     put('Plant_1', FROST, 60, { Green: ['#8FA89A', '#A8BEB2', '#7E9A8E'] }, .5, .9, 3, false, .8);
     for (const k in L) { const o = L[k]; const trees = /Pine/.test(o.nm); inst(o.nm, o.a, o.pal, trees || /Bush|Rock/.test(o.nm)) }
   }
+
+  // ---------- what makes it a marsh: lily pads, duckweed, drowned snags and low mist ----------
+  const marshExtra = [];
+  {
+    const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Sc = new THREE.Vector3();
+    const many = (geo, color, list) => {
+      const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: C(color), roughness: 1, flatShading: true }), list.length);
+      list.forEach((q, i) => { E.set(q.rx || 0, q.ry || 0, q.rz || 0); Q.setFromEuler(E); P.set(q.x, q.y, q.z); Sc.set(q.sx || 1, q.sy || 1, q.sz || 1); M4.compose(P, Q, Sc); im.setMatrixAt(i, M4) });
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; scene.add(im); marshExtra.push(im); return im;
+    };
+    const wetAt = (n, deep) => { const out = []; for (let i = 0; i < n * 14 && out.length < n; i++) { const x = RN(MARSH.x0 + 4, MARSH.x1 - 4), z = RN(MARSH.z0 + 4, MARSH.z1 - 4); if (hgt(x, z) < deep) out.push({ x, z }) } return out };
+    // peat-stained water: a dark glaze just over the shared river water, only in this valley
+    const glaze = new THREE.Mesh(new THREE.PlaneGeometry(MARSH.x1 - MARSH.x0, MARSH.z1 - MARSH.z0), new THREE.MeshBasicMaterial({ color: C('#1C2A20'), transparent: true, opacity: .68, depthWrite: false }));
+    glaze.rotation.x = -Math.PI / 2; glaze.position.set((MARSH.x0 + MARSH.x1) / 2, -.54, (MARSH.z0 + MARSH.z1) / 2); glaze.renderOrder = 2; scene.add(glaze); marshExtra.push(glaze);
+    const WY = -.53, flat = new THREE.CylinderGeometry(.34, .34, .04, 7, 1, false, .5, 5.6);
+    many(flat, '#56703F', wetAt(150, -.6).map(p => { const s = RN(.6, 1.4); return { x: p.x, y: WY, z: p.z, ry: RN(0, 6.28), sx: s, sz: s } }));
+    const weed = []; for (const p of wetAt(60, -.6)) for (let k = 0; k < 9; k++) { const s = RN(.5, 1.3); weed.push({ x: p.x + RN(-.9, .9), y: WY - .005, z: p.z + RN(-.9, .9), ry: RN(0, 6.28), sx: s, sz: s }) }
+    many(new THREE.BoxGeometry(.2, .02, .2), '#8E9A45', weed);
+    const snag = [], limb = [];
+    for (let i = 0; i < 24; i++) {
+      const p = dry(MARSH, 6, 60, 2.6, true); if (!p) continue;
+      const h = RN(2, 4.2), y = Math.max(p.y, -.75), lean = RN(-.14, .14);
+      snag.push({ x: p.x, y: y + h / 2, z: p.z, rz: lean, ry: RN(0, 6.28), sy: h });
+      for (let k = 0; k < 2; k++) { const d = k ? 1 : -1, l = RN(.6, 1.3); limb.push({ x: p.x + d * l * .35, y: y + h * RN(.55, .92), z: p.z, rz: -d * RN(.6, 1.1), sy: l }) }
+      solids.push({ x: p.x, z: p.z, r: .15 });
+    }
+    many(new THREE.BoxGeometry(.26, 1, .26), '#6D675F', snag); many(new THREE.BoxGeometry(.13, 1, .13), '#7A746A', limb);
+  }
+  const mistTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(225,238,232,.9)'); g.addColorStop(1, 'rgba(225,238,232,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })();
+  const mists = [];
+  for (let i = 0; i < 22; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: mistTex, transparent: true, depthWrite: false, opacity: .2 }));
+    const x = RN(MARSH.x0 + 5, MARSH.x1 - 5), z = RN(MARSH.z0 + 5, MARSH.z1 - 5); s.scale.set(RN(7, 12), RN(1.6, 2.6), 1); s.position.set(x, .35, z); scene.add(s);
+    marshExtra.push(s); mists.push({ s, x, ph: RN(0, 6.28) });
+  }
+  const _fh5 = window.__fh; let mt = 0;
+  window.__fh = function (dt, time) { if (_fh5) _fh5(dt, time); if (window.__bioNear && window.__bioNear.marsh === false) return; mt += dt; for (const m of mists) m.s.position.x = m.x + Math.sin(mt * .08 + m.ph) * 3 };
 
   // ---------- gates: each valley has to be opened ----------
   const GATE = {
@@ -122,7 +171,7 @@ DEMESNE_MODS.push(function biomesMod() {
   const openGate = (id, quiet) => {
     S.gate[id] = 1; const o = gateObjs[id]; if (o) { o.objs.forEach(g => scene.remove(g)); o.sol.forEach(s => { s.gone = true; s.r = 0 }) }
     if (id === 'marsh') boardwalk();
-    if (!quiet) { SND('level'); camShake = .25; banner(GATE[id].name + ' is open', GATE[id].sub, '#BFE8A0') }
+    if (!quiet) { SND('gate'); camShake = .25; banner(GATE[id].name + ' is open', GATE[id].sub, '#BFE8A0') }
   };
   if (S.gate.marsh) boardwalk();
   const gateReq = id => {
@@ -177,7 +226,7 @@ DEMESNE_MODS.push(function biomesMod() {
   };
 
   // ---------- moods: fog, grade, glow, first-visit banners ----------
-  const cMarsh = new THREE.Color('#8FA48C'), cFrost = new THREE.Color('#B7CCE0');
+  const cMarsh = new THREE.Color('#6F8C8A'), cFrost = new THREE.Color('#B7CCE0');
   const _fh = window.__fh; let tt = 0;
   window.__fh = function (dt, time) {
     if (_fh) _fh(dt, time);
@@ -188,7 +237,7 @@ DEMESNE_MODS.push(function biomesMod() {
       if (wm > .02) {
         post.uniforms.wfog.value = Math.max(post.uniforms.wfog.value, .95 * wm);
         post.uniforms.fogTop.value.lerp(cMarsh, .85 * wm); post.uniforms.fogBot.value.lerp(cMarsh, .85 * wm);
-        const u = crt.uniforms; u.gS.value.x *= 1 - .06 * wm; u.gS.value.z *= 1 - .03 * wm; u.gH.value.x *= 1 - .05 * wm; u.gH.value.y *= 1 + .03 * wm; u.gH.value.z *= 1 - .08 * wm;
+        const u = crt.uniforms; u.gS.value.x *= 1 - .2 * wm; u.gS.value.y *= 1 - .02 * wm; u.gS.value.z *= 1 + .04 * wm; u.gH.value.x *= 1 - .18 * wm; u.gH.value.y *= 1 - .01 * wm; u.gH.value.z *= 1 - .02 * wm;
       }
       if (wf > .02) {
         post.uniforms.wfog.value = Math.max(post.uniforms.wfog.value, .5 * wf);
@@ -286,15 +335,23 @@ DEMESNE_MODS.push(function biomesMod() {
     if (T && T.kind === 'wisp') {
       const w = T.w; if (!w.alive) return; S.energy = Math.max(0, S.energy - 2); w.alive = false;
       S.wispglass++; const pp = { x: w.x, y: w.s.position.y, z: w.z }; popText(pp, '+1 jar of wisp-light', '#BFFFE0', true); try { fly('wispglass', pp, 1); sparkle(pp, 20, '#BFFFE0') } catch (e) { }
-      if (discover('wispglass')) banner('New find: wisp-light', 'Added to your journal', '#BFFFE0'); gainXP('forage', 10); SND('find'); hud(); return;
+      if (discover('wispglass')) banner('New find: wisp-light', 'Added to your journal', '#BFFFE0'); gainXP('forage', 10); SND('wisp'); hud(); return;
     }
     return _fa2(A);
   };
   // ---------- event: aurora nights over Frostpeak ----------
   const aur = document.createElement('div');
-  aur.style.cssText = 'position:fixed;left:0;right:0;top:0;height:55%;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen;transition:opacity 1.5s;background:linear-gradient(180deg,rgba(60,255,170,.5),rgba(120,120,255,.28) 55%,rgba(120,60,200,0))';
+  aur.id = 'auroraFx';
+  aur.style.cssText = 'position:fixed;left:0;right:0;top:0;height:68%;overflow:hidden;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen;transition:opacity 1.5s';
+  aur.innerHTML = '<i class="sky"></i><i class="c1"></i><i class="c2"></i>';
   document.body.appendChild(aur);
-  const css = document.createElement('style'); css.textContent = '@keyframes aurw{0%{filter:hue-rotate(-25deg) blur(8px)}50%{filter:hue-rotate(35deg) blur(14px)}100%{filter:hue-rotate(-25deg) blur(8px)}}#auroraFx{animation:aurw 9s ease-in-out infinite}'; document.head.appendChild(css); aur.id = 'auroraFx';
+  const css = document.createElement('style'); css.textContent = `#auroraFx{-webkit-mask-image:linear-gradient(180deg,#000 35%,transparent);mask-image:linear-gradient(180deg,#000 35%,transparent)}
+  #auroraFx i{position:absolute;top:-12%;bottom:0;left:-30%;right:-30%;filter:blur(6px);will-change:transform}
+  #auroraFx .sky{background:linear-gradient(180deg,rgba(40,255,160,.5),rgba(70,130,255,.3) 55%,rgba(150,60,220,.12))}
+  #auroraFx .c1{background:repeating-linear-gradient(97deg,transparent 0 3%,rgba(80,255,180,.75) 5%,rgba(80,255,180,.1) 8%,transparent 11% 14%);animation:aur1 13s ease-in-out infinite alternate}
+  #auroraFx .c2{background:repeating-linear-gradient(83deg,transparent 0 6%,rgba(190,100,255,.6) 9%,rgba(90,200,255,.12) 12%,transparent 16% 21%);animation:aur2 19s ease-in-out infinite alternate}
+  @keyframes aur1{from{transform:translateX(-7%) skewX(-9deg) scaleY(.9)}to{transform:translateX(9%) skewX(7deg) scaleY(1.1)}}
+  @keyframes aur2{from{transform:translateX(8%) skewX(10deg) scaleY(1.08)}to{transform:translateX(-8%) skewX(-6deg) scaleY(.92)}}`; document.head.appendChild(css); aur.id = 'auroraFx';
   let lastDay = -1, auroraAnn = -1;
   const _fh3 = window.__fh;
   window.__fh = function (dt, time) {
@@ -304,7 +361,7 @@ DEMESNE_MODS.push(function biomesMod() {
     const night = hr() >= 20 || hr() < 5.3;
     window.__aurora = night && S.day % 6 === 0 && S.day > 2;
     const k = (window.__bioK && window.__bioK.f) || 0;
-    aur.style.opacity = window.__aurora ? String(Math.min(.85, k * 1.2)) : '0';
+    aur.style.opacity = window.__aurora ? String(Math.min(1, k * 1.6)) : '0'; aur.style.display = window.__aurora ? '' : 'none';
     if (window.__aurora && k > .5 && auroraAnn !== S.day && !S.dlg && !CINE.on) { auroraAnn = S.day; banner('The aurora', 'Silver and frost crystal give a little extra tonight', '#BFFFE0') }
     // wisp drift, fade in at night / fog
     const on = nightish(), mk2 = (window.__bioK && window.__bioK.m) || 0;
@@ -331,7 +388,7 @@ DEMESNE_MODS.push(function biomesMod() {
       const near = rectDist(id === 'marsh' ? MARSH : FROST, p.x, p.z) < 60;
       if (window.__bioNear[id] === near) continue; window.__bioNear[id] = near;
       for (const o of CULL[id]) { const g = o.g; if (g) g.visible = near; if (o.bub && !near) o.bub.style.display = 'none' }
-      if (id === 'marsh') { for (const w of wisps) w.s.visible = near; if (boardG) boardG.visible = near }
+      if (id === 'marsh') { for (const w of wisps) w.s.visible = near; if (boardG) boardG.visible = near; for (const o of marshExtra) o.visible = near }
       const go = gateObjs[id]; if (go) go.objs.forEach(g => { g.visible = true });
     }
   };

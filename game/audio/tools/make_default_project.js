@@ -93,11 +93,29 @@ containers.bleats_scatter = SC(['bleat'], { interval: [9, 23], radius: [0, 4], h
 containers.mine_drips = SC(['drip'], { interval: [.8, 3], radius: [0, 6], height: [0, .01], gate: [{ rtpc: 'cave', min: .2 }] }, { bus: 'sfx' });
 containers.mill_creaks = SC(['creak'], { interval: [2.5, 5.5], radius: [0, .01], height: [0, .01], gate: [{ rtpc: 'millRunning', min: .5 }] }, { bus: 'sfx' });
 
+// ---- the two valleys ----
+const V = (min, rtpc, extra = {}) => Object.assign({ spatial: false, rtpc: [{ target: 'gain', rtpc, points: [[0, 0], [min, 1], [1, 1]] }] }, AMB, extra);
+// marsh: slow black water, gas bubbling up, reeds whispering
+snd('marsh_loop', [LOOP('brown', [{ type: 'lowpass', f: 260, lfo: { f: .11, depth: 90 } }], .55), LOOP('crackle', [{ type: 'bandpass', f: 420, q: 6 }], .5), LOOP('white', [{ type: 'bandpass', f: 3100, q: 2.5, lfo: { f: .23, depth: 600 } }], .018)], V(.8, 'marsh'));
+// Frostpeak: a thin whistling wind that swells and drops
+snd('frost_loop', [LOOP('white', [{ type: 'bandpass', f: 900, q: 9, lfo: { f: .09, depth: 260 } }], .5), LOOP('white', [{ type: 'bandpass', f: 1750, q: 14, lfo: { f: .061, depth: 420 } }], .24), LOOP('white', [{ type: 'highpass', f: 4200 }], .025)], V(.8, 'frost'));
+// aurora: a soft high chord that breathes
+snd('aurora_loop', [523.25, 783.99, 987.77, 1318.5].map((f, i) => ({ t: 'osc', wave: 'sine', loop: true, f: f + i * .4, g: .03 - i * .004, pan: [-.5, .4, -.2, .6][i], am: [{ f: .13 + i * .07, depth: .8, wave: 'sine' }] })), V(1, 'aurora'));
+snd('frog', [Object.assign(T(0, 190, .09, .35, 'square', 130), { rep: { n: 3, every: .11 }, filt: [{ type: 'lowpass', f: 900 }] })], { bus: 'ambience', rand: { pitch: [-500, 400], vol: [-6, 0] }, att: ATT(3, 1) });
+snd('bubble', [T(0, 260, .09, .3, 'sine', 620), T(.14, 340, .07, .2, 'sine', 760)], { bus: 'ambience', rand: { pitch: [-400, 400], vol: [-6, 0] } });
+snd('icecrack', [B(0, .05, 'highpass', 3000, .8, .5), B(.07, .25, 'bandpass', 1100, 6, .5), T(.02, 2100, .18, .08, 'triangle', 700)], { bus: 'ambience', rand: { pitch: [-500, 300], vol: [-8, 0] }, att: ATT(3, 1) });
+snd('chime', [T(0, 1568, 1.2, .14), T(.16, 2093, 1.4, .1), T(.34, 2637, 1.6, .06)], { bus: 'ambience', rand: { pitch: [-200, 200], vol: [-6, 0] }, att: ATT(4, 1) });
+snd('wisp', [T(0, 880, .5, .22), T(.08, 1318.5, .6, .18), T(.18, 1760, .9, .16), T(.3, 2637, 1.1, .08), B(0, .4, 'highpass', 5000, .7, .08)]);
+snd('gate', [B(0, .9, 'lowpass', 220, .9, 1.2, .05), Object.assign(T(0, 90, .14, .5, 'sawtooth', 60), { rep: { n: 5, every: .13 } }), B(.7, .35, 'bandpass', 700, 1.2, .8), T(.95, 392, .7, .16, 'triangle'), T(1.1, 587, .9, .14, 'triangle')]);
+containers.marsh_life = SC(['frog', 'frog', 'bubble'], { interval: [.9, 4], radius: [3, 12], height: [0, .01], gate: [{ rtpc: 'marsh', min: .4 }] });
+containers.marsh_lights = SC(['chime'], { interval: [5, 12], radius: [4, 14], height: [1, 1.01], gate: [{ rtpc: 'marsh', min: .4 }, { rtpc: 'night', min: .5 }] });
+containers.frost_life = SC(['icecrack'], { interval: [4, 11], radius: [5, 18], height: [0, .01], gate: [{ rtpc: 'frost', min: .4 }] });
+
 // ---- events: one per old S entry, named after it ----
-const names = ['chop', 'fall', 'dig', 'plant', 'water', 'harvest', 'coin', 'buy', 'combo', 'thunder', 'warm', 'deny', 'door', 'pop', 'tick', 'level', 'find', 'mine', 'crack', 'slash', 'snip', 'thud', 'pet', 'moo', 'splash', 'quack', 'whoosh', 'clang', 'gob', 'gobhit', 'gobdie', 'hurt', 'stack', 'owl', 'rooster', 'drip', 'creak', 'bird', 'bleat'];
+const names = ['chop', 'fall', 'dig', 'plant', 'water', 'harvest', 'coin', 'buy', 'combo', 'thunder', 'warm', 'deny', 'door', 'pop', 'tick', 'level', 'find', 'mine', 'crack', 'slash', 'snip', 'thud', 'pet', 'moo', 'splash', 'quack', 'whoosh', 'clang', 'gob', 'gobhit', 'gobdie', 'hurt', 'stack', 'owl', 'rooster', 'drip', 'creak', 'bird', 'bleat', 'wisp', 'gate'];
 names.forEach(n => ev(n));
 ev('step'); ev('blip');
-for (const [e, t] of [['fire_loop', 'fire_loop'], ['mill_loop', 'mill_loop'], ['river_loop', 'river_loop'], ['mine_loop', 'mine_loop'], ['house_loop', 'house_loop'], ['wind_loop', 'wind_loop'], ['rain_loop', 'rain_loop'], ['crickets_loop', 'crickets_loop'], ['birds', 'birds_scatter'], ['owls', 'owls_scatter'], ['bleats', 'bleats_scatter'], ['mine_drips', 'mine_drips'], ['mill_creaks', 'mill_creaks']]) ev(e, t);
+for (const [e, t] of [['fire_loop', 'fire_loop'], ['mill_loop', 'mill_loop'], ['river_loop', 'river_loop'], ['mine_loop', 'mine_loop'], ['house_loop', 'house_loop'], ['wind_loop', 'wind_loop'], ['rain_loop', 'rain_loop'], ['crickets_loop', 'crickets_loop'], ['birds', 'birds_scatter'], ['owls', 'owls_scatter'], ['bleats', 'bleats_scatter'], ['mine_drips', 'mine_drips'], ['mill_creaks', 'mill_creaks'], ['marsh_loop', 'marsh_loop'], ['frost_loop', 'frost_loop'], ['aurora_loop', 'aurora_loop'], ['marsh_life', 'marsh_life'], ['marsh_lights', 'marsh_lights'], ['frost_life', 'frost_life']]) ev(e, t);
 // day and dusk/night music: two looping tracks cross-faded by the hour (the synthesised dance tune is their fallback and plays at the fair)
 const _tune = { type: 'tune', tune: 'dance' };
 snd('music_main', [], { bus: 'music', loop: true, spatial: false, priority: 95, fadeIn: 2.5, fadeOut: 3, source: _tune, rtpc: [{ target: 'gain', rtpc: 'timeOfDay', points: [[0, 0], [5, 0], [7, 1], [17, 1], [19.5, 0], [24, 0]] }] });
@@ -137,6 +155,7 @@ const rtpcs = {
   night: { min: 0, max: 1, default: 0, desc: '1 at night' }, crickets: { min: 0, max: 1, default: 0, desc: 'dusk/night x outside the mine' },
   cave: { min: 0, max: 1, default: 0, desc: 'how far inside the mine the player is' }, millRunning: { min: 0, max: 1, default: 0 },
   comboLevel: { min: 0, max: 12, default: 0, desc: 'combo level (pitch steps of 1.19x)' }, playerSpeed: { min: 0, max: 8, default: 0 },
+  marsh: { min: 0, max: 1, default: 0, desc: 'how far into the Sunken Marsh' }, frost: { min: 0, max: 1, default: 0, desc: 'how far into Frostpeak' }, aurora: { min: 0, max: 1, default: 0, desc: 'northern lights overhead' },
   timeOfDay: { min: 0, max: 24, default: 12 }, distanceToFire: { min: 0, max: 100, default: 50 }
 };
 const states = {
@@ -154,7 +173,9 @@ const emitters = {
   fire: E(FIRE.x, .6, FIRE.z, ['fire_loop']), mill: E(MILL.x + 2, 1, MILL.z, ['mill_loop', 'mill_creaks']), river: E(riverX(0), 0, 0, ['river_loop']),
   mine: E(MINE.x, 1, MINE.z - 3, ['mine_loop']), mine_drips: E(MINE.x, 2.5, MINE.z - 2, ['mine_drips']), house: E(HOUSE.x, 2, HOUSE.z, ['house_loop']),
   wind: E(0, 0, 0, ['wind_loop'], { twoD: true }), rain: E(0, 0, 0, ['rain_loop'], { twoD: true }), crickets: E(0, 0, 0, ['crickets_loop'], { twoD: true }), music: E(0, 0, 0, ['music_start'], { twoD: true }),
-  birds: E(0, 0, 0, ['birds', 'owls'], { follow: 'listener', note: 'scatter centre follows the listener' }), paddock: E(-17, 0, -4, ['bleats'])
+  birds: E(0, 0, 0, ['birds', 'owls'], { follow: 'listener', note: 'scatter centre follows the listener' }), paddock: E(-17, 0, -4, ['bleats']),
+  marsh: E(0, 0, 0, ['marsh_loop'], { twoD: true }), frost: E(0, 0, 0, ['frost_loop'], { twoD: true }), aurora: E(0, 0, 0, ['aurora_loop'], { twoD: true }),
+  valleys: E(0, 0, 0, ['marsh_life', 'marsh_lights', 'frost_life'], { follow: 'listener', note: 'valley wildlife around the listener' })
 };
 const project = {
   format: 'demesne-audio', version: 1, name: 'Demesne default (synth)', notes: 'The original synthesised game audio expressed as DAU content. Replace any sound source with an imported sample in the studio.',

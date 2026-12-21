@@ -86,6 +86,9 @@ DEMESNE_MODS.push(function routinesMod() {
       if (v.home && v.home.x === 9999) continue;
       v._h0 = v._h0 || { x: v.home.x, z: v.home.z, rad: v.rad };
       if (v.cheer || (typeof CINE !== 'undefined' && CINE.on) || S.ended && v.cheer) { v.plan = null; continue }
+      // not in the valley yet
+      if (window.__away && __away(v)) { v.plan = null; v.asleep = true; v.g.visible = false; v._r = v._r || v.r; v.r = -.3; hideNP(v); if (v._sy) v._sy.style.display = 'none'; v._init = 0; continue }
+      if (v._r != null) { v.r = v._r; v._r = null; v.asleep = false; v.g.visible = true; v.x = v._h0.x; v.z = v._h0.z }
       const pl = plan(v); v.plan = pl;
       const at = pl.at;
       const wasSleep = v.asleep;

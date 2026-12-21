@@ -52,7 +52,7 @@ DEMESNE_MODS.push(function storyMod() {
   function pageCheck() {
     const g = ST(); let n = 0;
     const want = { 1: true, 2: MYST.stone >= 1 || S.day >= 12, 3: MYST.shrine >= 1 || S.day >= 22, 4: MYST.door >= 2 };
-    for (const p of PAGES) if (want[p.id] && !g.pages[p.id]) { g.pages[p.id] = S.day; if (p.id > 1) { banner('A page of Gran’s note', p.t, '#E8D6AE'); S.jNew = true; try { $('bJour').classList.add('new') } catch (e) { } diaryNote(p.t + ': “' + p.x.split('.')[0] + '.”') } n++; }
+    for (const p of PAGES) if (want[p.id] && !g.pages[p.id]) { g.pages[p.id] = S.day; if (p.id > 1 && !S.day0) { banner('A page of Gran’s note', p.t, '#E8D6AE'); S.jNew = true; try { $('bJour').classList.add('new') } catch (e) { } diaryNote(p.t + ': “' + p.x.split('.')[0] + '.”') } n++; }
     return n;
   }
   window.__PAGES = PAGES;
