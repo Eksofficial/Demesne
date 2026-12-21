@@ -86,11 +86,11 @@ DEMESNE_MODS.push(function life2() {
   function tickBreath(t) { breathe(player, t, 0); (VILL || []).forEach((v, i) => v.g && breathe(v.g, t, i * 1.7)) }
 
   // ---------- title screen: the camera drifts slowly around the farm
-  const camHome = camOff.clone(); let orbA = 0;
+  const camHome = camOff.clone(), camTarget = new V3(); let orbA = 0;
   function tickTitle(dt) {
     const t = $('start'), onTitle0 = window.__t0 = [t && t.style.display, running], onTitle = t && t.style.display !== 'none' && !running;
     if (onTitle) { orbA += dt * .14; camOff.lerp(new V3(Math.sin(orbA) * 18, 11 + Math.sin(orbA * .7) * 1.8, Math.cos(orbA) * 18), Math.min(1, dt * 1.2)) }
-    else if (camOff.distanceToSquared(camHome) > .0004 && !CINE.on) camOff.lerp(camHome, Math.min(1, dt * 2.5));
+    else if (!CINE.on) { const z = inside() ? Math.min(1, CFG.camz) : CFG.camz; camTarget.set(0, 10.6 * z, 9.6 * z); if (camOff.distanceToSquared(camTarget) > .0004) camOff.lerp(camTarget, Math.min(1, dt * 2.5)) }
   }
 
   const _fh = window.__fh;
