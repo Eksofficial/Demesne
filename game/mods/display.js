@@ -15,7 +15,7 @@ DEMESNE_MODS.push(function displayMod() {
   let lastQ = -1;
   function qApply() {
     if (CFG.q === lastQ) return; lastQ = CFG.q;
-    const sz = CFG.q === 0 ? 1024 : 2048;
+    const sz = CFG.q === 0 ? 1024 : CFG.q === 2 ? 4096 : 2048;   // High gets a sharper sun shadow; mods/lightpool.js also gives it more lamp lights
     if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null } }
     crt.uniforms.hq.value = CFG.q >= 1 ? 1 : 0;
   }

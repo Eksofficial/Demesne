@@ -253,10 +253,63 @@ DAU.loadAsset = function (name, force) {
   if (S.assetState[name] === 'loading' && _inflight[name]) return _inflight[name];       // a second caller waits for the same decode instead of getting nothing
   return _inflight[name] = loadAssetNow(name).finally(() => { delete _inflight[name]; });
 };
+/* Long loops and music are streamed through <audio> elements instead of being decoded whole: a decoded
+   2-minute stereo loop holds about 45 MB of memory, and the game has nine of them (about 370 MB together).
+   An asset streams when its meta says stream:true, or its url looks like a loop or music file (*_loop.ogg, music_*.ogg).
+   The studio keeps decoding everything, because it draws waveforms. */
+const STREAM_RE = /(?:_loop|(?:^|\/)music_)[^\/]*\.(?:ogg|oga|mp3|m4a|opus|webm)$/i;
+S.streamOK = !!(root.Audio && !/studio\.html/i.test(root.location ? root.location.pathname : ''));
+DAU.setStreaming = on => { S.streamOK = !!on && !!root.Audio; };
+const wantsStream = meta => S.streamOK && meta && meta.url && !meta.idb && (meta.stream === true || (meta.stream !== false && STREAM_RE.test(meta.url)));
+function streamMeta(url) {
+  return new Promise(res => {
+    const a = new root.Audio(); let done = false;
+    const fin = v => { if (done) return; done = true; a.onloadedmetadata = a.onerror = null; try { a.removeAttribute('src'); a.load(); } catch (e) { } res(v); };
+    a.preload = 'metadata'; a.onloadedmetadata = () => fin(a.duration); a.onerror = () => fin(null); setTimeout(() => fin(null), 15000); a.src = url;
+  });
+}
+// a small pool of <audio> elements, each wired once into the audio graph (an element can only ever have one source node)
+const SPOOL = [];
+const SILENT = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+function streamEl() {
+  let e = SPOOL.find(x => !x.busy);
+  if (!e) { if (SPOOL.length >= 12 || !S.ctx || !S.ctx.createMediaElementSource) return null; const el = new root.Audio(); el.preload = 'auto'; let node = null; try { node = S.ctx.createMediaElementSource(el); } catch (x) { return null; } e = { el, node, busy: false, primed: false }; SPOOL.push(e); }
+  e.busy = true; return e;
+}
+const PENDING = new Set();
+// phones only let an <audio> element start from inside a tap or key press, so the pool is unlocked on the first one
+function unlockStreams() {
+  for (let i = SPOOL.length; i < 8; i++) { const e = streamEl(); if (!e) break; e.busy = false; }
+  for (const e of SPOOL) { if (e.primed || e.busy) continue; e.primed = true; try { e.el.src = SILENT; const p = e.el.play(); if (p && p.then) p.then(() => { if (!e.busy) e.el.pause(); }, () => { e.primed = false; }); else e.el.pause(); } catch (x) { e.primed = false; } }
+  for (const w of PENDING) { try { const p = w._e.el.play(); if (p && p.then) p.then(() => PENDING.delete(w), () => { }); else PENDING.delete(w); } catch (x) { } }
+}
+if (root.addEventListener) for (const ev of ['pointerdown', 'keydown', 'touchend']) root.addEventListener(ev, () => { if (S.ctx) unlockStreams(); }, true);
+function streamSource(v, buf, s, d, offset) {
+  const e = streamEl(); if (!e) return null; const el = e.el, loop = d.loop === true;
+  el.loop = loop; if (el.src !== buf.url) el.src = buf.url;
+  const dur = buf.duration || 1, tS = clamp(s.start || 0, 0, dur); let off = tS + (v.startOff || 0) + offset; if (loop) off = off % Math.max(.01, dur); else off = Math.min(off, dur - .005);
+  try { if (el.readyState >= 1) el.currentTime = off; else el.addEventListener('loadedmetadata', () => { try { el.currentTime = off; } catch (x) { } }, { once: true }); } catch (x) { }
+  try { el.preservesPitch = false; el.mozPreservesPitch = false; el.webkitPreservesPitch = false; } catch (x) { }
+  e.node.connect(v.fadeG);
+  let cents = 0; const rate = () => { try { el.playbackRate = clamp(Math.pow(2, cents / 1200), .25, 4); } catch (x) { } };
+  const detune = { get value() { return cents; }, set value(c) { cents = c; rate(); }, cancelScheduledValues() { }, setValueAtTime(c) { this.value = c; }, setTargetAtTime(c) { this.value = c; }, linearRampToValueAtTime(c) { this.value = c; }, exponentialRampToValueAtTime(c) { this.value = c; } };
+  const w = { _e: e, onended: null, done: false, detune,
+    _end(fire) { if (this.done) return; this.done = true; clearTimeout(this._t); PENDING.delete(this); try { el.pause(); } catch (x) { } el.onended = null; try { e.node.disconnect(); } catch (x) { } e.busy = false; const f = this.onended; this.onended = null; if (fire && f) f(); },
+    stop(when) { if (this.done) return; clearTimeout(this._t); const ms = Math.max(0, ((when == null ? nowT() : when) - nowT()) * 1000); this._t = setTimeout(() => this._end(true), ms); },
+    disconnect() { this._end(false); } };
+  el.onended = () => w._end(true);
+  try { const p = el.play(); if (p && p.catch) p.catch(() => PENDING.add(w)); } catch (x) { PENDING.add(w); }
+  return { w, loop, off, dur };
+}
 async function loadAssetNow(name) {
   S.assetState[name] = 'loading';
   try {
     const meta = (P().assets || {})[name] || {}; let bytes = null;
+    if (wantsStream(meta)) {
+      const url = new URL(meta.url, DAU_BASE).href, dur = await streamMeta(url);
+      if (dur && isFinite(dur)) { S.assets[name] = { isStream: true, url, duration: dur, numberOfChannels: meta.channels || 2, sampleRate: S.ctx.sampleRate }; S.assetState[name] = 'ok'; S.rev++; return S.assets[name]; }
+      // the browser could not read it as a stream: decode it as before
+    }
     if (meta.idb || !meta.url) { try { const rec = await IDB.get(name); if (rec) bytes = rec.bytes.slice(0); } catch (e) { } }
     if (!bytes && meta.url) { const r = await fetch(new URL(meta.url, DAU_BASE).href); if (!r.ok) throw new Error('HTTP ' + r.status); bytes = await r.arrayBuffer(); }
     if (!bytes) throw new Error('not found');
@@ -275,7 +328,8 @@ DAU.importAudio = async function (file, name) {
   const buf = await DAU.loadAsset(name, true); if (buf) { p.assets[name].duration = buf.duration; p.assets[name].channels = buf.numberOfChannels; p.assets[name].sampleRate = buf.sampleRate; }
   return { name, buffer: buf };
 };
-DAU.getAssetBuffer = n => S.assets[n] || null;
+DAU.getAssetBuffer = n => (S.assets[n] && !S.assets[n].isStream) ? S.assets[n] : null;
+DAU.isStreamed = n => !!(S.assets[n] && S.assets[n].isStream);
 DAU.assetStatus = n => S.assetState[n] || 'unloaded';
 
 /* ------------------------------------------------------------------ RTPC / switch / state */
@@ -521,6 +575,11 @@ function buildSources(v, offset) {
   const ctx = S.ctx, d = soundDef(v), src = d.source || {}; v.srcs.length = 0; v.pitchP.length = 0; v.pending = 0; v.endsIn = null;
   let s = src; let fileBuf = null;
   if (s.type === 'file') { fileBuf = S.assets[s.asset]; if (!fileBuf) { if (s.fallback) s = s.fallback; else return false; } }
+  if (s.type === 'file' && fileBuf && fileBuf.isStream) {
+    const r = streamSource(v, fileBuf, s, d, offset); if (!r) return false;
+    if (r.loop) v.looping = true; else v.endsIn = Math.max(.01, r.dur - r.off);
+    v.noRetrig = true; track(v, r.w, true); v.pitchP.push(r.w.detune); return true;
+  }
   if (s.type === 'file') {
     const b = fileBuf, src0 = ctx.createBufferSource(); src0.buffer = b; const tS = clamp(s.start || 0, 0, b.duration), tE = clamp(s.end || b.duration, tS + .01, b.duration);
     const loop = d.loop === true, lS = s.loopStart != null ? s.loopStart : tS, lE = s.loopEnd != null ? s.loopEnd : tE;

@@ -70,5 +70,6 @@ DEMESNE_MODS.push(function nourishMod() {
   ['eatIt', 'cookIt'].forEach(wrapEat);
   window.__nourish = () => S.nour;
   // the title card and the diary should say so
-  setTimeout(() => { try { if (!S.nourToldDay) { S.nourToldDay = 1; toast('You are weak from hunger. Eat well and the work gets easier.', 5) } } catch (e) { } }, 6000);
+  // wait until a game is actually running (not the title screen, not the intro), and after Continue the loaded save says it was already told
+  (function tell() { try { if (S.nourToldDay) return; if (!running || CINE.on) { setTimeout(tell, 1000); return } setTimeout(() => { if (!S.nourToldDay && running) { S.nourToldDay = 1; toast('You are weak from hunger. Eat well and the work gets easier.', 5) } }, 6000) } catch (e) { } })();
 });

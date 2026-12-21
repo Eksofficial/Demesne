@@ -50,12 +50,9 @@ DEMESNE_MODS.push(function systemsMod() {
       if (ripeT.length) { const n = Math.min(ripeT.length, 1 + Math.floor(Math.random() * 3)); for (let i = 0; i < n; i++) { const t = ripeT.splice(Math.floor(Math.random() * ripeT.length), 1)[0]; t.crop = -1; t.wet = false; drawTile(t) } msgs.push(`Goblins raided the field and took ${n} plots of ripe crops.`); y.quiet = 1 }
       else if (nearWard(FIRE.x, FIRE.z, 40)) msgs.push('Something prowled the field and turned back at the ward-oil.');
     }
-    // 4. a cold house: winter nights burn wood
-    if (S.day >= 15 && S.day < 40) {
-      const need = S.day >= 20 && S.day <= 26 ? 2 : 1;
-      if (S.logs >= need) { S.logs -= need; msgs.push(`The hearth burned ${need} log${need > 1 ? 's' : ''} against the cold.`); }
-      else { r.energyPenalty = (r.energyPenalty || 0) + 25; msgs.push('The woodpile ran out. You woke stiff with cold.'); note('No wood. I will not let that happen twice.'); }
-    }
+    // 4. a cold house: the base game already burns the night's logs from the woodpile (coldNeed) and charges
+    // energy when it runs short. This used to burn extra logs from the bag on top, and punished a full woodpile.
+    if (S.day >= 15 && S.day < 40 && (r.energyPenalty || 0) > 0) note('No wood. I will not let that happen twice.');
     if (msgs.length) r.msg = ((r.msg || '') + ' ' + msgs.join(' ')).trim();
     return r;
   };

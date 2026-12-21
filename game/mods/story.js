@@ -122,6 +122,7 @@ DEMESNE_MODS.push(function storyMod() {
       const m = S.min, dawn = m >= 365 && m < 640, dusk = m >= 1080 && m < 1260;
       if ((b.at === 'dawn' && dawn) || (b.at === 'dusk' && dusk)) {
         if (b.at === 'dawn' && S.day > b.day + 2) { g.beats[b.id] = -1; continue; } // slept through it: it simply happened offscreen
+        if (b.at === 'dusk' && S.day > b.day + (b.id === 'harvest' ? 0 : 1)) { g.beats[b.id] = -1; continue; } // an evening scene missed by a night (the harvest feast is autumn's last night only)
         g.beats[b.id] = S.day; b.run(); break;
       }
     }

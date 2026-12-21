@@ -93,7 +93,7 @@ DEMESNE_MODS.push(function winterMod() {
     return r;
   };
 
-  // ---------- Midwinter night, day 21 ----------
+  // ---------- Midwinter night, day 21 (or the next evening, if you were asleep, indoors or busy on the 21st) ----------
   function midwinter() {
     const w = W(); w.mid = 1;
     const F = FIRE, vs = VILL.filter(v => !v.away && !v.sick), ids = vs.map(v => v.id);
@@ -111,7 +111,7 @@ DEMESNE_MODS.push(function winterMod() {
       toast('A hot meal and company. You feel stronger. (+10 nourishment)', 5); hud();
     });
   }
-  setInterval(() => { if (running && !CINE.on && !S.dlg && !S.act && !fading && S.day === 21 && S.min >= 1050 && !W().mid && !(window.__interior && __interior.isIn(player.position.x, player.position.z))) midwinter() }, 2000);
+  setInterval(() => { if (running && !CINE.on && !S.dlg && !S.act && !fading && (S.day === 21 || S.day === 22) && S.min >= 1050 && !W().mid && !(window.__interior && __interior.isIn(player.position.x, player.position.z))) midwinter() }, 2000);
 
   window.__winter = { W, follow, spawnTrk, trk: () => trk, CLUES, midwinter };
 });
