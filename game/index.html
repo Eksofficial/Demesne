@@ -239,7 +239,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="SkeletonUtils.js"></script>
-<script src="assets.js?v=7"></script>
+<script src="assets.js?v=8"></script>
 <script src="vox/vox.js"></script>
 <script src="vox/props.js"></script>
 <script src="vox/props_build.js"></script><script src="vox/landmarks.js"></script>
@@ -251,7 +251,15 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <script src="vox/chars_life.js"></script>
 <!-- Demesne Audio runtime (replaces the inline synth audio via mods/audio_bridge.js) -->
 <script src="audio/dau.js"></script>
+<<<<<<< HEAD
 <script>window.DEMESNE_MODS=[];window.DEMESNE_MODFAIL=[];addEventListener('error',e=>{const u=(e.target&&e.target.src)||e.filename||'';if(/\/mods\/[^\/]+\.js/.test(u))DEMESNE_MODFAIL.push(u)},true)</script>
+=======
+<script>window.DEMESNE_MODS=[]
+// cap all animation loops at 60 fps. Callbacks of one screen refresh share a timestamp, so they run or wait together.
+{const raf=window.requestAnimationFrame.bind(window),STEP=1000/60;let next=0,cur=-1,ok=true;
+ window.requestAnimationFrame=f=>raf(function g(t){if(t!==cur){cur=t;ok=t>=next-2;if(ok)next=t-next>STEP?t+STEP:next+STEP}if(ok)f(t);else raf(g)})}
+</script>
+>>>>>>> worktree-agent-ab42b75920e893490
 <script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script><script src="mods/tutorial.js"></script><script src="mods/icons.js"></script><script src="mods/winter.js"></script><script src="mods/inventory.js"></script><script src="mods/trail.js"></script><script src="mods/atmos.js"></script><script src="mods/occulttut.js"></script><script src="mods/progress.js"></script><script src="mods/dress.js"></script><script src="mods/life2.js"></script><script src="mods/mood.js"></script><script src="mods/biomes.js"></script><script src="mods/biotut.js"></script><script src="mods/day0.js"></script>
 <script src="mods/systems.js"></script>
 <script src="mods/villagers.js"></script><script src="mods/routines.js"></script>
@@ -395,7 +403,7 @@ vec3 nearestPal(vec3 c){float bd=9.;vec3 b=c;for(int i=0;i<20;i++){vec3 p=PAL(i)
 void main(){vec2 d=vUv-.5;float r2=dot(d,d);
  vec3 c=smp(vUv)*(snap>.5&&pal<.01?1.04:1.);
  if(soft>.01){vec3 acc=c;float ws=1.;for(int i=0;i<8;i++){float a=float(i)*.785398;vec3 s2=smp(vUv+vec2(cos(a),sin(a))*soft*1.5/lres);float w=exp(-dot(s2-c,s2-c)*16.);acc+=s2*w;ws+=w;}c=acc/ws;}
- if(tilt>.01){float dy=abs(vUv.y-fc),dx=abs(vUv.x-.5);float f=smoothstep(fw,fw+.34,dy+dx*dx*.5)*min(1.,tilt);vec3 b=blur(vUv,3.5*f+.01);if(hq>.5)b=b*.5+blur(vUv,9.*f+.01)*.5;c=mix(c,b,f);}
+ if(tilt>.01){float dy=abs(vUv.y-fc),dx=abs(vUv.x-.5);float f=smoothstep(fw,fw+.34,dy+dx*dx*.5)*min(1.,tilt);if(f>0.){vec3 b=blur(vUv,3.5*f+.01);if(hq>.5)b=b*.5+blur(vUv,9.*f+.01)*.5;c=mix(c,b,f);}}
  c=sat(c,satv);if(toon>.01){float l=lum(c),b=l*4.,f=fract(b),sm=(floor(b)+smoothstep(.35,.65,f))/4.;float l2=mix(l,sm,toon*.7);c*=l2/max(l,.02);c=mix(c,vec3(1.,.96,.9),.07*toon);}
  {float l=lum(c);c*=mix(gS,gH,smoothstep(.1,.8,l));c=(c-.5)*gC+.5;}if(tilt>.01){c=(c-.5)*(1.+.08*tilt)+.5;c*=mix(vec3(1.),vec3(1.03,1.01,.97),tilt);}
  if(pal>.01){vec3 q=nearestPal(clamp(c+bayer(vUv*lres)*.07,0.,1.));c=mix(c,q,pal);}
@@ -461,13 +469,38 @@ const FADE={value:12},PLU={value:new THREE.Vector3(0,-99,0)};function camFade(m)
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;uniform float uFade;uniform vec3 uPl;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float fd=distance(vFW,cameraPosition);vec2 q=mod(floor(gl_FragCoord.xy),4.);float th=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(smoothstep(uFade-.6,uFade+.6,fd)<th+.03)discard;vec3 ab=uPl-cameraPosition;float tt=clamp(dot(vFW-cameraPosition,ab)/dot(ab,ab),0.,1.);float dl=distance(vFW,cameraPosition+ab*tt);if(tt<.93&&vFW.y>uPl.y+.25&&smoothstep(2.5,3.4,dl)<th+.03)discard;}')};m.customProgramCacheKey=()=>'camfade'}
 const CHS=24,CHUNKS=new Map(),INSTS=[];let VISK=new Set(),NEARK=new Set(),visGen=0;
 function chunkOf(x,z){const i=Math.floor(x/CHS),j=Math.floor(z/CHS),k=i+','+j;let c=CHUNKS.get(k);if(!c){c={k,x:(i+.5)*CHS,z:(j+.5)*CHS};CHUNKS.set(k,c)}return c}
-// one instanced mesh per model part, as before, but it only holds the copies in chunks near the camera
-function fillInst(px){const im=px.im,MA=im.instanceMatrix.array,CA=im.instanceColor.array;let k=0;px.slot.fill(-1);
- if(px.lo){const lo=px.lo,LM=lo.instanceMatrix.array,LC=lo.instanceColor.array;let j=0;
-  for(const key of VISK){const idx=px.by.get(key);if(!idx)continue;if(NEARK.has(key)){for(const i of idx){MA.set(px.mats.subarray(i*16,i*16+16),k*16);CA.set(px.cols.subarray(i*3,i*3+3),k*3);px.slot[i]=k;k++}}else{for(const i of idx){LM.set(px.mats.subarray(i*16,i*16+16),j*16);LC.set(px.cols.subarray(i*3,i*3+3),j*3);j++}}}
-  im.count=k;lo.count=j;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;lo.instanceMatrix.needsUpdate=true;lo.instanceColor.needsUpdate=true;return}
- for(const key of VISK){const idx=px.by.get(key);if(!idx)continue;for(const i of idx){MA.set(px.mats.subarray(i*16,i*16+16),k*16);CA.set(px.cols.subarray(i*3,i*3+3),k*3);px.slot[i]=k;k++}}
- im.count=k;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}
+// one instanced mesh per model part, but it only holds the copies that can be seen: in chunks near the camera, and then
+// inside the view (or, for shadow casters, casting a shadow into it). cullInst() below refreshes this as the view moves.
+// CULL_M is the slack around each copy: how far the view may move before a refresh, plus the sway and lean in the shaders.
+const CULL={on:true,ready:false,dirty:true,gen:-1,cam:new THREE.Frustum(),sh:null,L:new THREE.Vector3(),cp:new THREE.Vector3(),cd:new THREE.Vector3(),cl:new THREE.Vector3(),ct:new THREE.Vector3(),p0:0,p5:0};
+const CULL_M=2.2,CULL_STEP=1.2,CULL_FLOOR=-3,_cullM=new THREE.Matrix4(),_cullD=new THREE.Vector3(),_cullL=new THREE.Vector3();
+function instSeen(M,o,bs,cast){if(!CULL.on||!CULL.ready)return true;
+ const a=M[o],b=M[o+1],c=M[o+2],d=M[o+4],e=M[o+5],f=M[o+6],g=M[o+8],h=M[o+9],k=M[o+10],s2=Math.max(a*a+b*b+c*c,d*d+e*e+f*f,g*g+h*h+k*k);if(!s2)return false;
+ const v=bs.center,x=a*v.x+d*v.y+g*v.z+M[o+12],y=b*v.x+e*v.y+h*v.z+M[o+13],z=c*v.x+f*v.y+k*v.z+M[o+14],r=bs.radius*Math.sqrt(s2)+CULL_M,P=CULL.cam.planes;
+ let q=0;for(;q<6;q++){const n=P[q].normal;if(n.x*x+n.y*y+n.z*z+P[q].constant<-r)break}
+ if(q===6)return true;if(!cast)return false;
+ for(const p of CULL.sh.planes)if(p.normal.x*x+p.normal.y*y+p.normal.z*z+p.constant<-r)return false; // not in the shadow map anyway
+ // sweep the sphere away from the sun down to the lowest ground: does that shadow reach the view?
+ const L=CULL.L,t=Math.max(0,(y+r-CULL_FLOOR)/Math.max(.05,L.y)),ex=x-L.x*t,ey=y-L.y*t,ez=z-L.z*t;
+ for(q=0;q<6;q++){const n=P[q].normal,w=P[q].constant;if(n.x*x+n.y*y+n.z*z+w<-r&&n.x*ex+n.y*ey+n.z*ez+w<-r)return false}
+ return true}
+function fillInst(px){const im=px.im,lo=px.lo,MA=im.instanceMatrix.array,CA=im.instanceColor.array,M=px.mats,CO=px.cols;let k=0,j=0;px.slot.fill(-1);
+ const bs=im.geometry.boundingSphere,cast=im.castShadow,LM=lo&&lo.instanceMatrix.array,LC=lo&&lo.instanceColor.array,lbs=lo&&lo.geometry.boundingSphere;
+ for(const key of VISK){const idx=px.by.get(key);if(!idx)continue;const near=!lo||NEARK.has(key);
+  for(const i of idx){const o=i*16,c=i*3;
+   if(near){if(!instSeen(M,o,bs,cast))continue;for(let n=0;n<16;n++)MA[k*16+n]=M[o+n];CA[k*3]=CO[c];CA[k*3+1]=CO[c+1];CA[k*3+2]=CO[c+2];px.slot[i]=k++}
+   else{if(!instSeen(M,o,lbs,false))continue;for(let n=0;n<16;n++)LM[j*16+n]=M[o+n];LC[j*3]=CO[c];LC[j*3+1]=CO[c+1];LC[j*3+2]=CO[c+2];j++}}}
+ im.count=k;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;
+ if(lo){lo.count=j;lo.instanceMatrix.needsUpdate=true;lo.instanceColor.needsUpdate=true}}
+window.__cull={state:CULL,run:()=>cullInst(),insts:INSTS}; // test hook
+// called just before drawing, once the camera and sun are in place
+sun.shadow.camera.updateProjectionMatrix();
+function cullInst(){camera.updateMatrixWorld();camera.getWorldDirection(_cullD);_cullL.subVectors(sun.position,sun.target.position).normalize();const e=camera.projectionMatrix.elements,C0=CULL;
+ if(!C0.dirty&&C0.gen===visGen&&C0.p0===e[0]&&C0.p5===e[5]&&C0.cp.distanceToSquared(camera.position)<CULL_STEP*CULL_STEP&&C0.ct.distanceToSquared(sun.target.position)<CULL_STEP*CULL_STEP&&C0.cd.dot(_cullD)>.99995&&C0.cl.dot(_cullL)>.99985)return;
+ C0.dirty=false;C0.gen=visGen;C0.p0=e[0];C0.p5=e[5];C0.cp.copy(camera.position);C0.ct.copy(sun.target.position);C0.cd.copy(_cullD);C0.cl.copy(_cullL);C0.L.copy(_cullL);
+ C0.cam.setFromProjectionMatrix(_cullM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ sun.updateMatrixWorld();sun.target.updateMatrixWorld();sun.shadow.updateMatrices(sun);C0.sh=sun.shadow.getFrustum();C0.ready=true;
+ for(const px of INSTS)fillInst(px)}
 // grass, flowers and plants lean away from whoever walks through them (uniform = the player's position)
 const PBEND={value:new THREE.Vector3(0,-999,0)};
 function bendMat(m){const prev=m.onBeforeCompile;m.onBeforeCompile=sh=>{if(prev)prev(sh);sh.uniforms.uPB=PBEND;
@@ -481,14 +514,14 @@ function bendMat(m){const prev=m.onBeforeCompile;m.onBeforeCompile=sh=>{if(prev)
  const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>pk()+'bend'}
 function instModel(n,list,o={}){const out=[];if(!list.length)return out;const c=new THREE.Color(),d=new THREE.Object3D();
  const by=new Map();list.forEach((a,i)=>{const k=chunkOf(a[0],a[2]).k;let g=by.get(k);if(!g)by.set(k,g=[]);g.push(i)});
- for(const p of mparts(n)){const m=p.m.clone();const base='#'+p.m.color.clone().convertLinearToSRGB().getHexString();m.color.set(0xffffff);
+ for(const p of mparts(n)){if(!p.g.boundingSphere)p.g.computeBoundingSphere();const m=p.m.clone();const base='#'+p.m.color.clone().convertLinearToSRGB().getHexString();m.color.set(0xffffff);
   if(o.fade)camFade(m);if(/^(Grass|Flowers|Plant_)/.test(n))bendMat(m);const im=new THREE.InstancedMesh(p.g,m,list.length);const mats=new Float32Array(list.length*16),cols=new Float32Array(list.length*3);
   list.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.scale.set(a[3],a[3]*(a[5]||1),a[3]);d.rotation.set(0,a[4]||0,0);d.updateMatrix();d.matrix.toArray(mats,i*16);
    const pal=o.pal&&o.pal[p.m.name];c.set(pal?pick(pal):jitter(base,o.jit===undefined?.08:o.jit)).convertSRGBToLinear();c.toArray(cols,i*3);im.setColorAt(i,c)});
   im.castShadow=o.shadow!==false;im.receiveShadow=true;im.frustumCulled=false;im.count=0;scene.add(im);
-  let lo=null;if((o.lod||n+'_lo')&&MD[o.lod||n+'_lo']){const lp=mparts(o.lod||n+'_lo')[out.length];if(lp){const lm=lp.m.clone();lm.color.set(0xffffff);if(o.fade)camFade(lm);lo=new THREE.InstancedMesh(lp.g,lm,list.length);lo.setColorAt(0,c.set('#fff'));lo.castShadow=false;lo.receiveShadow=true;lo.frustumCulled=false;lo.count=0;scene.add(lo)}}
+  let lo=null;if((o.lod||n+'_lo')&&MD[o.lod||n+'_lo']){const lp=mparts(o.lod||n+'_lo')[out.length];if(lp){if(!lp.g.boundingSphere)lp.g.computeBoundingSphere();const lm=lp.m.clone();lm.color.set(0xffffff);if(o.fade)camFade(lm);lo=new THREE.InstancedMesh(lp.g,lm,list.length);lo.setColorAt(0,c.set('#fff'));lo.castShadow=false;lo.receiveShadow=true;lo.frustumCulled=false;lo.count=0;scene.add(lo)}}
   const px={im,mats,cols,by,slot:new Int32Array(list.length).fill(-1),material:m,getColorAt(i,col){return col.fromArray(cols,i*3)},
-   setMatrixAt(i,mx){mx.toArray(mats,i*16);const k=this.slot[i];if(k>=0){mx.toArray(im.instanceMatrix.array,k*16);im.instanceMatrix.needsUpdate=true}},instanceMatrix:{needsUpdate:false}};
+   setMatrixAt(i,mx){mx.toArray(mats,i*16);const k=this.slot[i];if(k>=0){mx.toArray(im.instanceMatrix.array,k*16);im.instanceMatrix.needsUpdate=true}else CULL.dirty=true},instanceMatrix:{needsUpdate:false}};
   if(lo)px.lo=lo;INSTS.push(px);if(VISK.size)fillInst(px);out.push(px)}return out}
 // stream the world around where the camera is looking: only nearby chunks are drawn
 const _sv=new THREE.Vector3();let streamT=0;
@@ -496,7 +529,7 @@ function tickStream(dt,force){streamT-=dt;if(streamT>0&&!force)return;streamT=.2
  const cx=camera.position.x+_sv.x/fl*20,cz=camera.position.z+_sv.z/fl*20;const nk=new Set();let ch=false;
  const nn=new Set();for(const c of CHUNKS.values()){const d=Math.hypot(c.x-cx,c.z-cz);const had=VISK.has(c.k);if(d<(NEARK.has(c.k)?27:22))nn.add(c.k);if(had?d<62:d<54){nk.add(c.k);if(!had)ch=true}else if(had)ch=true}
  for(const k of nn)if(!NEARK.has(k)){ch=true;break}if(nn.size!==NEARK.size)ch=true;NEARK=nn;
- if(!ch&&!force)return;VISK=nk;visGen++;for(const px of INSTS)fillInst(px)}
+ if(!ch&&!force)return;VISK=nk;visGen++}
 const TREES={round:['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_4','CommonTree_5','CommonTree_Autumn_1','CommonTree_Autumn_2','CommonTree_Autumn_3','CommonTree_Autumn_4','BirchTree_Autumn_1'],pine:['PineTree_1','PineTree_3','PineTree_Autumn_2']};
 const treeH=n=>/Pine/.test(n)?R(5.4,6.8):/Birch/.test(n)?R(5.2,6.2):R(4.6,5.8);
 const LEAFPAL={Green:['#5E7E34','#6E8A38','#7A9440','#587A3A','#869A44'],Orange:['#C8742E','#D2903A','#B45A30','#D9A23E','#C06A2A'],Yellow:['#D9A23E','#E0B048','#C8923A'],Pine:['#2F5C52','#386A5A','#2E5A4C','#3F6E5E']};
@@ -1266,7 +1299,7 @@ const marketDay=d=>Math.ceil(d/7)*7;
 Object.assign(S,{wood:4,standing:0,orders:[],filled:0,axe:1,winterShown:false,burned:0});
 solids.push({x:WOOD.x,z:WOOD.z,r:.75},{x:BOARD.x,z:BOARD.z,r:.5});
 const woodG=new THREE.Group();scene.add(woodG);woodG.position.set(WOOD.x,hgt(WOOD.x,WOOD.z),WOOD.z);
-function drawWood(){while(woodG.children.length)woodG.remove(woodG.children[0]);const lg=tcyl(.15,.15,.95,7,1.5),m=tmat('bark.jpg','#c0b09c');
+function drawWood(){while(woodG.children.length)woodG.remove(woodG.children[0]);
  for(let i=0;i<Math.min(S.wood,42);i++){const L=Math.floor(i/7),k=i%7;const o=model('vx_Log',0,{s:1,center:true});o.position.set(0,L*.27,-1.05+k*.33+(L%2)*.16);o.rotation.y=R(-.06,.06);woodG.add(o)}
  if(!S.wood){const o=model('vx_Pallet',0,{s:1,center:true});woodG.add(o)}}
 // the board: two posts, a roofed plank board and pinned notes
@@ -1835,7 +1868,8 @@ EXTRA_T.push((R_,d2)=>{let b=null,bd=5.3;for(const v of VILL){if(v.asleep)contin
 function tickMill(dt,time){if(S.mill>=4){MILLG.wheel.rotation.x-=dt*1.1;MILLG.gear.rotation.x+=dt*2.2;tickMill._t=(tickMill._t||0)-dt;if(tickMill._t<0){tickMill._t=.22;const y=hgt(MILL.x,MILL.z);emit({x:MILL.x+2.45+R(-.2,.2),y:y-.1,z:MILL.z+.2+R(-.9,.9)},3,['#DDEEFF','#B8D8F0','#FFFFFF'],{size:.07,up:2.2,spread:.2,sp:1.2,life:.7})}}
  else if(S.mill===3)MILLG.gear.rotation.x+=dt*.25}
 function tickP8(dt,time){tickStream(dt);tickGobs(dt,time);tickVill(dt,time);tickTalk(dt);tickTut(dt,time);tickMill(dt,time);crt.uniforms.tm.value=time;if(CINE.on)post.uniforms.wfog.value=Math.min(post.uniforms.wfog.value,-.9);
- if(TUT.on){const t=$('top');if(t){const r=t.getBoundingClientRect();$('tut').style.top=(r.bottom+8)+'px'}}}
+ if(TUT.on&&!(time-tickP8._t<.5)){tickP8._t=time;const t=$('top');if(t){const y=(t.getBoundingClientRect().bottom+8)+'px';if($('tut').style.top!==y)$('tut').style.top=y}}
+ else if(!TUT.on)tickP8._t=undefined}
 
 // ---------- old tales: places that hint at hidden things ----------
 const MYST={stone:0,shrine:0,river:0,door:0,tok:{sun:0,ring:0,seal:0},set:{sun:0,ring:0,seal:0},seen:{},shrineDay:0,open:0};
@@ -2011,7 +2045,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;const time=now
  // target highlight + prompt
  const T=running&&!fading?targetInfo():null;
  if(T&&T.kind==='tile'){sel.visible=selEdge.visible=true;sel.position.set(T.t.x,hgt(T.t.x,T.t.z)+.14,T.t.z);selEdge.position.copy(sel.position);sel.material.opacity=.25+Math.sin(time*5)*.1}else sel.visible=selEdge.visible=false;
- if(T){$('prompt').style.display='flex';$('pt').textContent=T.label;$('prompt').classList.toggle('wrong',!!T.wrong)}else $('prompt').style.display='none';
+ if(T){const pr=$('prompt'),pt=$('pt');if(pr.style.display!=='flex')pr.style.display='flex';if(pt.textContent!==T.label)pt.textContent=T.label;pr.classList.toggle('wrong',!!T.wrong)}else if($('prompt').style.display!=='none')$('prompt').style.display='none';
  tickParts(dt);tickPops(dt);tickBanner(dt);tickFlies(dt);tickFx(dt);tickLife(dt,time,h,day);tickWeather(dt,time,h,day);tickP8(dt,time);
  for(const sp of spots){if(!sp.alive)continue;sp.sp-=dt;if(sp.sp<0){sp.sp=sp.kind==='dig'?R(.25,.5):R(1,2.2);sparkle({x:sp.x,y:hgt(sp.x,sp.z),z:sp.z},sp.kind==='dig'?2:1,sp.kind==='dig'?'#FFE39A':'#FFF6D8',{r:.4,h:.4,dy:.1,life:1.1,size:.06})}}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
@@ -2019,7 +2053,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;const time=now
  camPos.copy(player.position).add(camOff);camera.position.lerp(camPos,Math.min(1,dt*4));camLook.copy(camera.position).sub(camOff);camera.lookAt(camLook.x,camLook.y+.5,camLook.z);PLU.value.copy(player.position);FADE.value=camOff.length()*.6;if(camShake>0){camShake-=dt;const a=Math.min(.5,camShake)*.7;camera.position.x+=(Math.random()-.5)*a;camera.position.y+=(Math.random()-.5)*a}
  if(CINE.on)cineCam(dt);
  if(running&&Math.floor(time*2)!==frame._h){frame._h=Math.floor(time*2);hud()}
- renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(rt2);renderer.render(pscene,pcam);renderer.setRenderTarget(null);renderer.render(cscene,pcam);requestAnimationFrame(frame)}
+ cullInst();renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(rt2);renderer.render(pscene,pcam);renderer.setRenderTarget(null);renderer.render(cscene,pcam);requestAnimationFrame(frame)}
 camera.position.copy(player.position).add(camOff);camera.lookAt(player.position);tickStream(0,true);
 hud();requestAnimationFrame(frame);
 $('go').disabled=false;if(hasSave()){$('go').textContent='Continue';$('goNew').hidden=false}else $('go').textContent='Start';
@@ -2346,7 +2380,7 @@ function buildFloor(f){clearFloor();const n=8+f;const ks=[];for(let i=0;i<n;i++)
   if(!cands.length){const p=freeSpot(1.4)||freeSpot(.8)||ARRP;const r=makeRock(p.x,p.z,'stone');MFL.rocks.push(r);cands=[r]}const r=pick(cands.length?cands:MFL.rocks);r.ladder=1}
  const cm=mat(FLCOL[f],{emissive:C(FLCOL[f]),emissiveIntensity:.9,roughness:.3});for(let i=0;i<16;i++){const p=freeSpot(.6);if(!p)continue;const c=mesh(G.ico0,cm,p.x,hgt(p.x,p.z)+.08,p.z,false);c.scale.set(.07,R(.14,.28),.07);c.rotation.set(R(-.5,.5),R(0,3),R(-.5,.5));MFL.deco.add(c)}
  for(let i=0;i<f;i++){const p=freeSpot(2);if(p)MFL.foes.push(makeBat(p.x,p.z))}for(let i=0;i<f-2;i++){const p=freeSpot(2);if(p)MFL.foes.push(makeCrab(p.x,p.z))}
- if(f===5){const p={x:MINE.x+5.4,z:MINE.z-2.2};const g=model('mv_Crate',.75,{center:true});placeAt(g,p);g.rotation.y=-.5;scene.add(g);const gl=new THREE.PointLight(C('#F8D648'),1.4,4,2);gl.position.y=.9;g.add(gl);MFL.chest={x:p.x,z:p.z,r:.6,g};solids.push(MFL.chest)}
+ if(f===5){const p={x:MINE.x+5.4,z:MINE.z-2.2};const g=model('mv_Crate',.75,{center:true});placeAt(g,p);g.rotation.y=-.5;scene.add(g);const gl=new THREE.PointLight(C('#F8D648'),1.4,4,2);gl.position.y=.9;gl.visible=false;g.add(gl);MFL.chest={x:p.x,z:p.z,r:.6,g};solids.push(MFL.chest)}
  MFL.down.visible=false;MFL.up.visible=true;placeAt(MFL.up,UPP)}
 function goFloor(f,why){if(fading)return;fading=true;const fd=$('fade');fd.innerHTML=`<div class="fdT"><b>${f===1?'The old mine':`Mine floor ${f}`}</b><small>${f===1?'Back up into the daylight':f===5?'The deepest seam':'Deeper and darker'}</small></div>`;fd.style.opacity=1;SND('door',player.position);
  setTimeout(()=>{const from=MFL.f;MFL.f=f;if(f===1){clearFloor();if(from>1)showSurface();refreshSurfaceLadder();const p={x:LADP.x-1.4,z:LADP.z};player.position.set(p.x,hgt(p.x,p.z),p.z)}

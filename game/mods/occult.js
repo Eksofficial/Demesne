@@ -44,13 +44,16 @@ DEMESNE_MODS.push(function occultMod() {
 
   // herb meshes
   const herbGroup = new THREE.Group(); scene.add(herbGroup);
+  // geometries and materials are shared: herbs come and go every night
+  const HG = [0, 1, 2, 3].map(i => new THREE.BoxGeometry(.07, .3 + i * .05, .07)), HF = new THREE.BoxGeometry(.14, .14, .14), HM = {};
   function herbMesh(k) {
-    const H = HERBS[k], gr = new THREE.Group(), col = new THREE.Color(H.c);
+    const gr = new THREE.Group(), c = HERBS[k].c;
+    const mt = HM[c] || (HM[c] = [new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(.55) }), new THREE.MeshBasicMaterial({ color: new THREE.Color(c) })]);
     for (let i = 0; i < 4; i++) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(.07, .3 + i * .05, .07), new THREE.MeshBasicMaterial({ color: i === 3 ? col : col.clone().multiplyScalar(.55) }));
+      const m = new THREE.Mesh(HG[i], mt[i === 3 ? 1 : 0]);
       m.position.set((i - 1.5) * .09, .18, ((i * 7) % 3 - 1) * .07); m.rotation.z = (i - 1.5) * .15; gr.add(m);
     }
-    const f = new THREE.Mesh(new THREE.BoxGeometry(.14, .14, .14), new THREE.MeshBasicMaterial({ color: col })); f.position.y = .42; gr.add(f);
+    const f = new THREE.Mesh(HF, mt[1]); f.position.y = .42; gr.add(f);
     return gr;
   }
   function validSpot(x, z) { return hgt(x, z) > .15 && Math.abs(x - riverX(z)) > RW + 1.2 && Math.hypot(x - FIRE.x, z - FIRE.z) > 4; }
@@ -82,15 +85,16 @@ DEMESNE_MODS.push(function occultMod() {
   tint.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,rgba(120,90,200,0) 35%,rgba(70,40,140,.45) 100%);mix-blend-mode:screen;opacity:0;transition:opacity .6s';
   document.body.appendChild(tint);
   const ringG = new THREE.Group(); scene.add(ringG);
-  const ringMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false });
-  function ring(x, z, c, r = .9) { const m = new THREE.Mesh(new THREE.RingGeometry(r * .8, r, 24), ringMat(c)); m.rotation.x = -Math.PI / 2; m.position.set(x, hgt(x, z) + .08, z); ringG.add(m); }
+  const ringMats = {}, ringGeos = {};
+  const ringMat = c => ringMats[c] || (ringMats[c] = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false }));
+  function ring(x, z, c, r = .9) { const m = new THREE.Mesh(ringGeos[r] || (ringGeos[r] = new THREE.RingGeometry(r * .8, r, 24)), ringMat(c)); m.rotation.x = -Math.PI / 2; m.position.set(x, hgt(x, z) + .08, z); ringG.add(m); }
   function sightSetup(on) {
     O().sight = on; tint.style.opacity = on ? 1 : 0;
     toast(on ? 'Second Sight: the valley shows what it keeps' : 'Second Sight closes');
     if (on) { SND && SND('warm', player.position); if (!O().sightSeen) { O().sightSeen = 1; O().lore++; note('I looked, the way Gran said I would one day. It is not a thing one sees with the eyes.'); } }
   }
   function refreshRings() {
-    while (ringG.children.length) { const c = ringG.children.pop(); c.geometry.dispose() }
+    while (ringG.children.length) ringG.remove(ringG.children[0]);
     const o = O(); if (!o.sight) return;
     for (const w of o.wards) ring(w.x, w.z, 0xE8C25A, 1.6);
     for (const v of VILL) { const st = o.ill[v.id]; if (st && st.s === 'sick') ring(v.x, v.z, 0x7CFF6A, 1.1); else if (st && st.s === 'exposed') ring(v.x, v.z, 0xE8E060, 1.0) }
@@ -310,7 +314,7 @@ DEMESNE_MODS.push(function occultMod() {
     o.wards = o.wards.filter(w => S.day - w.day < 6);
     for (const gb of (typeof GOBS !== 'undefined' ? GOBS : [])) { if (!gb.alive) continue; for (const w of o.wards) { const dx = gb.x - w.x, dz = gb.z - w.z, d = Math.hypot(dx, dz); if (d < 7 && d > .01) { gb.x += dx / d * 3 * step; gb.z += dz / d * 3 * step; if (gb.g) gb.g.position.set(gb.x, hgt(gb.x, gb.z), gb.z) } } }
     syncHerbMeshes(); refreshRings(); hudMoon();
-    if (o.nightsight === S.day && (S.min > 1140 || S.min < 400)) { if (!tick.l) { tick.l = new THREE.PointLight(0xB8C8FF, .9, 28); scene.add(tick.l) } tick.l.position.set(player.position.x, player.position.y + 2, player.position.z) } else if (tick.l) { scene.remove(tick.l); tick.l = null }
+    if (o.nightsight === S.day && (S.min > 1140 || S.min < 400)) { if (!tick.l) { tick.l = new THREE.PointLight(0xB8C8FF, .9, 28); tick.l.visible = false; scene.add(tick.l) } tick.l.position.set(player.position.x, player.position.y + 2, player.position.z) } else if (tick.l) { scene.remove(tick.l); tick.l = null }
     // being seen: familiar, night work, lit window on market day
     if (S.min === 0) { }
   }
