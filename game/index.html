@@ -2115,13 +2115,8 @@ function showSeasonCard(si){const prev=CHARTER.filter(g=>g.s===si-1),nxt=CHARTER
   :'The snow is melting off the fields and the days are milder. Nights burn only a log or two now.';
  $('wtBody').innerHTML=`<p>${intro}</p><p class="chh">Last season’s charter</p>${chList(prev)}<p class="chh">This season</p>${chList(nxt)}
  <div class="wtStats"><span><b>${S.wood}</b>logs stacked</span><span><b>${S.filled}</b>orders filled</span><span><b>${stars(S.standing)}</b>standing</span><span><b>${S.coins}</b>pennies</span></div>`;
-<<<<<<< HEAD
  openWinter()}
-function showFinale(){S.ended=true;const n=CHARTER.filter(g=>S.charter[g.id]).length;
-=======
- $('winter').style.display='flex'}
 function showFinale(){if(S.day>END_DAY)window.__cardSeen=()=>{S.ended=true};const n=CHARTER.filter(g=>S.charter[g.id]).length;
->>>>>>> worktree-agent-afaf5ed44fdeb36b3
  const title=n>=8?'the Lord’s Steward':n>=6?'Yeoman of Hollins End':n>=4?'Freeholder':'Cottar';
  if(S.fairIn&&!S.fairPaid){S.fairPaid=1;S.coins+=S.fairPrize===1?300:150}
  $('wtTitle').textContent='The Spring Fair';
