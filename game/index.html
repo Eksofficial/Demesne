@@ -1306,8 +1306,9 @@ function oldWinterCheck(){if(S.day<=AUTUMN_DAYS||S.winterShown)return;S.winterSh
  $('wtTitle').textContent=ok?'Winter arrives, and you are ready':'Winter arrives';
  $('wtBody').innerHTML=`<p>${ok?'The woodpile is stacked high and the cottage will stay warm.':`The woodpile has ${S.wood} of the ${WINTER_GOAL} logs it needs. Winter nights burn 4 logs each.`}</p>
  <div class="wtStats"><span><b>${S.wood}</b>logs stacked</span><span><b>${S.filled}</b>orders filled</span><span><b>${stars(S.standing)}</b>standing</span><span><b>${S.coins}</b>pennies</span></div><p>${S.mill>=4?'Down by the weir, the old mill is turning, and Bram has bread to share all winter.':'Down by the weir, the old mill still stands idle. You can keep working on it.'}</p>`;
- $('winter').style.display='flex'}
  openWinter()}
+function openWinter(){if(S.dlg)closeDlg();S.dlg='winter';$('winter').style.display='flex'}
+$('wtGo').onclick=()=>{if(S.dlg==='winter')closeDlg();else $('winter').style.display='none';canvas.focus();$('wtNew').textContent='Start over';delete $('wtNew').dataset.sure;delete S.millPend;if(window.__cardSeen){__cardSeen();window.__cardSeen=null;saveGame(true)}};
 $('wtNew').onclick=()=>{const b=$('wtNew');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Press again to erase this farm';return}window.__noSave=true;try{localStorage.removeItem('demesne_save_v1');sessionStorage.setItem('demesne_fresh','1')}catch(e){}location.reload()};
 newOrders();drawWood();
 
