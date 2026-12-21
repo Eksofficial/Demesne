@@ -97,8 +97,15 @@ const names = ['chop', 'fall', 'dig', 'plant', 'water', 'harvest', 'coin', 'buy'
 names.forEach(n => ev(n));
 ev('step'); ev('blip');
 for (const [e, t] of [['fire_loop', 'fire_loop'], ['mill_loop', 'mill_loop'], ['river_loop', 'river_loop'], ['mine_loop', 'mine_loop'], ['house_loop', 'house_loop'], ['wind_loop', 'wind_loop'], ['rain_loop', 'rain_loop'], ['crickets_loop', 'crickets_loop'], ['birds', 'birds_scatter'], ['owls', 'owls_scatter'], ['bleats', 'bleats_scatter'], ['mine_drips', 'mine_drips'], ['mill_creaks', 'mill_creaks']]) ev(e, t);
-events.music_start = { actions: [{ type: 'play', target: 'music_dance' }], maxInstances: 1, limit: 'drop' };
-events.music_stop = { actions: [{ type: 'stop', target: 'music_dance', fade: 2 }] };
+// day and dusk/night music: two looping tracks cross-faded by the hour (the synthesised dance tune is their fallback and plays at the fair)
+const _tune = { type: 'tune', tune: 'dance' };
+snd('music_main', [], { bus: 'music', loop: true, spatial: false, priority: 95, fadeIn: 2.5, fadeOut: 3, source: _tune, rtpc: [{ target: 'gain', rtpc: 'timeOfDay', points: [[0, 0], [5, 0], [7, 1], [17, 1], [19.5, 0], [24, 0]] }] });
+snd('music_dusk', [], { bus: 'music', loop: true, spatial: false, priority: 95, fadeIn: 2.5, fadeOut: 3, source: _tune, rtpc: [{ target: 'gain', rtpc: 'timeOfDay', points: [[0, 1], [5, 1], [7, 0], [17, 0], [19.5, 1], [24, 1]] }] });
+// the second, calmer wind: the strong loop fades in with the gust level, this one fades out
+snd('wind_soft_loop', [LOOP('white', [{ type: 'bandpass', f: 380, q: .5 }, { type: 'lowpass', f: 900 }], .08)], Object.assign({ spatial: false, rtpc: [{ target: 'gain', rtpc: 'wind', points: [[0, 1], [.7, .25], [1, 0]] }] }, AMB));
+events.wind_loop = { actions: [{ type: 'play', target: 'wind_loop' }, { type: 'play', target: 'wind_soft_loop' }] };
+events.music_start = { actions: [{ type: 'play', target: 'music_main' }, { type: 'play', target: 'music_dusk' }], maxInstances: 2, limit: 'drop' };
+events.music_stop = { actions: [{ type: 'stop', target: 'music_main', fade: 2 }, { type: 'stop', target: 'music_dusk', fade: 2 }, { type: 'stop', target: 'music_dance', fade: 2 }] };
 events.stop_all = { actions: [{ type: 'stopAll', fade: .3 }] };
 events.enter_mine = { actions: [{ type: 'setState', group: 'Place', value: 'Mine' }] };
 events.leave_mine = { actions: [{ type: 'setState', group: 'Place', value: 'Outdoors' }] };
