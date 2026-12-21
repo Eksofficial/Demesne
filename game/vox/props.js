@@ -77,11 +77,15 @@ function downVox(v, n) {
   return o;
 }
 function build(v, o) {
+  if (window.__lod) o = Object.assign({}, o, { down: 2, soft: 0, fine: 0 });   // distance-LOD variant
   o = o || {};
+  const v0 = v, o0 = o;
   if ((o.fine || window.__fineProp) && !(o.down > 1) && o.fine !== 0) { const w0 = v.w, d0 = v.d; v = refineVox(v); o = Object.assign({}, o, { fine: 0, ox: (o.ox === undefined ? w0 / 2 : o.ox) * 2, oy: (o.oy || 0) * 2, oz: (o.oz === undefined ? d0 / 2 : o.oz) * 2, vs: (o.vs || VS) / 2, h: o.h }); }
   if (o.soft) v = softVox(v, o.soft === 2);
   if (o.down > 1) { const n = o.down, w0 = v.w, d0 = v.d; v = downVox(v, n); o = Object.assign({}, o, { down: 0, ox: (o.ox === undefined ? w0 / 2 : o.ox) / n, oy: (o.oy || 0) / n, oz: (o.oz === undefined ? d0 / 2 : o.oz) / n, vs: (o.vs || VS) * n }); }
   const parts = meshC(v, o), grp = new THREE.Group(), classes = o.classes || [];
+  // triangle budget: a big building refined 2x2x2 can reach 250k triangles; those stay at native resolution with rounded corners
+  if (o.fine === 0 && v !== v0 && !o.down) { let tr = 0; for (const q of parts) tr += (q.g.index ? q.g.index.count : q.g.attributes.position.count) / 3; if (tr > 70000) { for (const q of parts) q.g.dispose(); return build(v0, Object.assign({}, o0, { fine: 0, soft: o0.soft || 2 })) } }
   let ymax = 0;
   for (const p of parts) { p.g.computeBoundingBox(); ymax = Math.max(ymax, p.g.boundingBox.max.y); }
   let s = o.vs || VS;
@@ -544,5 +548,10 @@ function mushroom() {
 }
 reg('cr_Mushroom_2', mushroom);
 
+// distance LOD: the same models merged 2x2x2 and unshaved, drawn beyond the near ring (about a fifth of the triangles)
+['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_4','CommonTree_5','CommonTree_Autumn_1','CommonTree_Autumn_2','CommonTree_Autumn_3','CommonTree_Autumn_4','BirchTree_Autumn_1','PineTree_1','PineTree_3','PineTree_Autumn_2','Bush_1','Bush_2','BushBerries_1','Rock_3','Rock_5','Rock_Moss_4','Rock_Moss_6'].forEach(n => {
+  const f = VOXGEN[n]; if (!f) return;
+  VOX.reg(n + '_lo', () => { window.__lod = 1; try { return f() } finally { window.__lod = 0 } });
+});
 VOXP.R3 = R3; VOXP.chA = chA; VOXP.tintC = tintC; VOXP.LEAF = LEAF; VOXP.leafV = leafV; VOXP.bark = bark; VOXP.reg = reg; VOXP.CM = CM; VOXP.meshC = meshC;
 })();

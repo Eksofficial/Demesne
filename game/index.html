@@ -426,10 +426,13 @@ const PC={};function mparts(n){if(PC[n])return PC[n];const sc=MD[n].scene,b=mbox
 // trees between the camera and the farmer fade out with a soft dither, so they never block the view
 const FADE={value:12},PLU={value:new THREE.Vector3(0,-99,0)};function camFade(m){m.onBeforeCompile=sh=>{sh.uniforms.uFade=FADE;sh.uniforms.uPl=PLU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 fw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nfw=instanceMatrix*fw;\n#endif\nvFW=(modelMatrix*fw).xyz;}');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;uniform float uFade;uniform vec3 uPl;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float fd=distance(vFW,cameraPosition);vec2 q=mod(floor(gl_FragCoord.xy),4.);float th=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(smoothstep(uFade-.6,uFade+.6,fd)<th+.03)discard;vec3 ab=uPl-cameraPosition;float tt=clamp(dot(vFW-cameraPosition,ab)/dot(ab,ab),0.,1.);float dl=distance(vFW,cameraPosition+ab*tt);if(tt<.93&&vFW.y>uPl.y+.25&&smoothstep(2.5,3.4,dl)<th+.03)discard;}')};m.customProgramCacheKey=()=>'camfade'}
-const CHS=24,CHUNKS=new Map(),INSTS=[];let VISK=new Set(),visGen=0;
+const CHS=24,CHUNKS=new Map(),INSTS=[];let VISK=new Set(),NEARK=new Set(),visGen=0;
 function chunkOf(x,z){const i=Math.floor(x/CHS),j=Math.floor(z/CHS),k=i+','+j;let c=CHUNKS.get(k);if(!c){c={k,x:(i+.5)*CHS,z:(j+.5)*CHS};CHUNKS.set(k,c)}return c}
 // one instanced mesh per model part, as before, but it only holds the copies in chunks near the camera
 function fillInst(px){const im=px.im,MA=im.instanceMatrix.array,CA=im.instanceColor.array;let k=0;px.slot.fill(-1);
+ if(px.lo){const lo=px.lo,LM=lo.instanceMatrix.array,LC=lo.instanceColor.array;let j=0;
+  for(const key of VISK){const idx=px.by.get(key);if(!idx)continue;if(NEARK.has(key)){for(const i of idx){MA.set(px.mats.subarray(i*16,i*16+16),k*16);CA.set(px.cols.subarray(i*3,i*3+3),k*3);px.slot[i]=k;k++}}else{for(const i of idx){LM.set(px.mats.subarray(i*16,i*16+16),j*16);LC.set(px.cols.subarray(i*3,i*3+3),j*3);j++}}}
+  im.count=k;lo.count=j;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;lo.instanceMatrix.needsUpdate=true;lo.instanceColor.needsUpdate=true;return}
  for(const key of VISK){const idx=px.by.get(key);if(!idx)continue;for(const i of idx){MA.set(px.mats.subarray(i*16,i*16+16),k*16);CA.set(px.cols.subarray(i*3,i*3+3),k*3);px.slot[i]=k;k++}}
  im.count=k;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}
 // grass, flowers and plants lean away from whoever walks through them (uniform = the player's position)
@@ -450,14 +453,16 @@ function instModel(n,list,o={}){const out=[];if(!list.length)return out;const c=
   list.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.scale.set(a[3],a[3]*(a[5]||1),a[3]);d.rotation.set(0,a[4]||0,0);d.updateMatrix();d.matrix.toArray(mats,i*16);
    const pal=o.pal&&o.pal[p.m.name];c.set(pal?pick(pal):jitter(base,o.jit===undefined?.08:o.jit)).convertSRGBToLinear();c.toArray(cols,i*3);im.setColorAt(i,c)});
   im.castShadow=o.shadow!==false;im.receiveShadow=true;im.frustumCulled=false;im.count=0;scene.add(im);
+  let lo=null;if((o.lod||n+'_lo')&&MD[o.lod||n+'_lo']){const lp=mparts(o.lod||n+'_lo')[out.length];if(lp){const lm=lp.m.clone();lm.color.set(0xffffff);if(o.fade)camFade(lm);lo=new THREE.InstancedMesh(lp.g,lm,list.length);lo.setColorAt(0,c.set('#fff'));lo.castShadow=false;lo.receiveShadow=true;lo.frustumCulled=false;lo.count=0;scene.add(lo)}}
   const px={im,mats,cols,by,slot:new Int32Array(list.length).fill(-1),material:m,getColorAt(i,col){return col.fromArray(cols,i*3)},
    setMatrixAt(i,mx){mx.toArray(mats,i*16);const k=this.slot[i];if(k>=0){mx.toArray(im.instanceMatrix.array,k*16);im.instanceMatrix.needsUpdate=true}},instanceMatrix:{needsUpdate:false}};
-  INSTS.push(px);if(VISK.size)fillInst(px);out.push(px)}return out}
+  if(lo)px.lo=lo;INSTS.push(px);if(VISK.size)fillInst(px);out.push(px)}return out}
 // stream the world around where the camera is looking: only nearby chunks are drawn
 const _sv=new THREE.Vector3();let streamT=0;
 function tickStream(dt,force){streamT-=dt;if(streamT>0&&!force)return;streamT=.25;camera.getWorldDirection(_sv);const fl=Math.hypot(_sv.x,_sv.z)||1;
  const cx=camera.position.x+_sv.x/fl*20,cz=camera.position.z+_sv.z/fl*20;const nk=new Set();let ch=false;
- for(const c of CHUNKS.values()){const d=Math.hypot(c.x-cx,c.z-cz);const had=VISK.has(c.k);if(had?d<62:d<54){nk.add(c.k);if(!had)ch=true}else if(had)ch=true}
+ const nn=new Set();for(const c of CHUNKS.values()){const d=Math.hypot(c.x-cx,c.z-cz);const had=VISK.has(c.k);if(d<(NEARK.has(c.k)?27:22))nn.add(c.k);if(had?d<62:d<54){nk.add(c.k);if(!had)ch=true}else if(had)ch=true}
+ for(const k of nn)if(!NEARK.has(k)){ch=true;break}if(nn.size!==NEARK.size)ch=true;NEARK=nn;
  if(!ch&&!force)return;VISK=nk;visGen++;for(const px of INSTS)fillInst(px)}
 const TREES={round:['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_4','CommonTree_5','CommonTree_Autumn_1','CommonTree_Autumn_2','CommonTree_Autumn_3','CommonTree_Autumn_4','BirchTree_Autumn_1'],pine:['PineTree_1','PineTree_3','PineTree_Autumn_2']};
 const treeH=n=>/Pine/.test(n)?R(5.4,6.8):/Birch/.test(n)?R(5.2,6.2):R(4.6,5.8);
@@ -599,7 +604,7 @@ const FOREST={},INST={},WILD=[];const fput=(n,a)=>(FOREST[n]=FOREST[n]||[]).push
 {let n=0,t=0;while(n<Math.round(1500*DK)&&t<200000){t++;const x=R(-48*WK,48*WK),z=R(-80*WK,26*WK);if(blockedTree(x,z)||!free(x,z,.9))continue;const mh=mtnH(x,z);if(mh>5.5||(z<PB.z1+1&&(mh>2.4||(mh>.9&&rnd()<.5)))||(mh<.45&&x>PB.x0&&x<PB.x1&&z>PB.z0&&z<PB.z1&&rnd()<.3))continue;
  const nm=pick(TREES[rnd()<(mh>1?.8:.4)?'pine':'round']);const a=[x,hgt(x,z)-.08,z,treeH(nm)/hOf(nm),R(0,6.28)];fput(nm,a);taken.push([x,z,.9]);
  if(mh<.45&&x>PB.x0-1&&x<PB.x1+1&&z>PB.z0-1&&z<PB.z1+1)WILD.push({nm,i:FOREST[nm].length-1,a});else solids.push({x,z,r:.7});n++}}
-for(const nm in FOREST)INST[nm]=instModel(nm,FOREST[nm],{pal:palFor(nm),fade:true});
+for(const nm in FOREST)INST[nm]=instModel(nm,FOREST[nm],{pal:palFor(nm),fade:true,lod:nm+'_lo'});
 // big rocks on the mountain slopes
 {const RK={};for(let k=0,t=0;k<Math.round(300*DK)&&t<26000;t++){const x=R(-46*WK,48*WK),z=R(-70*WK,30*WK);const mh=mtnH(x,z);if(mh<1.2||mh>11||Math.abs(x-riverX(z))<RW+1.5)continue;
  const n=pick(['Rock_3','Rock_5','Rock_Moss_4','Rock_Moss_6']);(RK[n]=RK[n]||[]).push([x,hgt(x,z)-.4,z,R(2.2,5.5),R(0,6.28),R(.7,1.3)]);k++}

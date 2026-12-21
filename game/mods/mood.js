@@ -64,5 +64,19 @@ DEMESNE_MODS.push(function mood() {
     if (campL) campL.intensity = inside ? 0 : (.9 + 1.4 * gloom) * fl;
   }
   const _fh = window.__fh; window.__fh = (dt, t) => { if (_fh) _fh(dt, t); try { tick(dt, t) } catch (e) { if (!window.__mde) { window.__mde = 1; console.log('mood', e) } } };
+  // perf probe: draw calls / triangles of the last full frame (all passes)
+  renderer.info.autoReset = false; const _fh2 = window.__fh; window.__fh = (dt, t) => { renderer.info.reset(); if (_fh2) _fh2(dt, t) };
+  window.__perf = () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, lights: scene.children.filter(o => o.isLight).length });
+  // F3 (or ?perf in the address): frame-rate readout with draw calls and triangles per frame
+  {
+    const el = document.createElement('div'); el.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99999;font:12px/1.35 monospace;color:#9F9;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:4px;pointer-events:none;display:none;white-space:pre';
+    document.body.appendChild(el); let on = /[?&]perf/.test(location.search), n = 0, t0 = performance.now(), worst = 0, last = performance.now();
+    const show = () => { el.style.display = on ? 'block' : 'none' }; show();
+    addEventListener('keydown', e => { if (e.key === 'F3') { on = !on; show(); e.preventDefault() } });
+    const _fh3 = window.__fh; window.__fh = (dt, t) => {
+      if (_fh3) _fh3(dt, t); const now = performance.now(); worst = Math.max(worst, now - last); last = now; n++;
+      if (on && now - t0 > 500) { const p = window.__perf(); el.textContent = Math.round(n * 1000 / (now - t0)) + ' fps  worst ' + Math.round(worst) + ' ms\n' + p.calls + ' calls  ' + (p.tris / 1e6).toFixed(2) + 'M tris  q' + CFG.q; n = 0; t0 = now; worst = 0 }
+    };
+  }
   window.__mood = { camp: () => camp, f: undefined };
 });
