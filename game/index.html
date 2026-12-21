@@ -797,7 +797,7 @@ const DUR={chop:1.05,dig:.95,plant:.75,harvest:.8,water:1.1,bin:.7,fire:1.6,door
 const SWING={0:'chop',1:'dig',3:'water',5:'mine',6:'slash'};
 function toolSwing(){const k=SWING[S.tool];if(k==='slash'&&!S.sword)return;const p=player.position,f={x:Math.sin(player.rotation.y),z:Math.cos(player.rotation.y)},at={x:p.x+f.x*1.1,z:p.z+f.z*1.1};
  S.combo=0;S.act={T:{kind:'swing',tool:S.tool},k,t:0,dur:{chop:.6,dig:.7,water:.85,mine:.6,slash:.5}[k],pos:{x:at.x,y:hgt(at.x,at.z),z:at.z},swing:1};
- if(k==='water')SND('water',S.act.pos,.8);else if(k!=='slash')setTimeout(()=>SND('whoosh',S.act&&S.act.pos),140)}
+ if(k==='water')SND('water',S.act.pos,.8);else if(k!=='slash')setTimeout(()=>SND('whoosh',S.act&&S.act.pos),340)}
 function whiff(A){const P=A.pos,k=A.k;
  if(k==='slash'){slash(P);return}
  if(k==='water'){emit({x:P.x,y:P.y+.5,z:P.z},14,['#BFE6F2','#FFFFFF','#8CC8DA'],{size:.06,up:.6,g:6,spread:.25,life:.6});return}
