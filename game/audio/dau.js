@@ -245,10 +245,14 @@ const IDB = {
   async all() { const db = await IDB.open(); return new Promise((res, rej) => { const q = db.transaction('assets').objectStore('assets').getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 };
 DAU.idb = IDB;
-DAU.loadAsset = async function (name, force) {
-  if (!S.ctx) return null;
-  if (S.assets[name] && !force) return S.assets[name];
-  if (S.assetState[name] === 'loading') return null;
+const _inflight = {};
+DAU.loadAsset = function (name, force) {
+  if (!S.ctx) return Promise.resolve(null);
+  if (S.assets[name] && !force) return Promise.resolve(S.assets[name]);
+  if (S.assetState[name] === 'loading' && _inflight[name]) return _inflight[name];       // a second caller waits for the same decode instead of getting nothing
+  return _inflight[name] = loadAssetNow(name).finally(() => { delete _inflight[name]; });
+};
+async function loadAssetNow(name) {
   S.assetState[name] = 'loading';
   try {
     const meta = (P().assets || {})[name] || {}; let bytes = null;
@@ -258,7 +262,7 @@ DAU.loadAsset = async function (name, force) {
     const buf = await new Promise((res, rej) => { const pr = S.ctx.decodeAudioData(bytes, res, rej); if (pr && pr.catch) pr.catch(rej); });
     S.assets[name] = buf; S.assetState[name] = 'ok'; S.rev++; return buf;
   } catch (e) { S.assetState[name] = 'missing'; return null; }
-};
+}
 DAU.loadAssets = function () { if (!S.ctx) return Promise.resolve(); const names = new Set(Object.keys(P().assets || {})); return Promise.all([...names].map(n => DAU.loadAsset(n))); };
 DAU.importAudio = async function (file, name) {
   name = name || file.name.replace(/\.[^.]+$/, '').replace(/[^\w\- ]/g, '_');

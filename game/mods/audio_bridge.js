@@ -76,7 +76,11 @@ DEMESNE_MODS.push(function audioBridge() {
     if (inited) return D.resume();
     inited = true;
     const p = D.init();
-    projP.then(() => { D.setOcclusionProvider(occlusion); applyVol(); placeEmitters(); ready = true; });
+    projP.then(async () => {
+      // looping beds (ambience, music) must have their recordings decoded before they start, or they would start on the synth fallback and stay on it
+      try { const P = D.getProject(), need = Object.keys(P.sounds || {}).filter(k => P.sounds[k].loop === true && P.sounds[k].source && P.sounds[k].source.type === 'file').map(k => P.sounds[k].source.asset); await Promise.race([Promise.all(need.map(n => D.loadAsset(n))), new Promise(r => setTimeout(r, 15000))]); } catch (e) { }
+      D.setOcclusionProvider(occlusion); applyVol(); placeEmitters(); ready = true;
+    });
     return p;
   };
   AU.play = function (n, a0, a1) {
