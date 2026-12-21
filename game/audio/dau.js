@@ -4,6 +4,8 @@
 (function (root) {
 'use strict';
 const DAU = root.DAU = { version: '1.0.0' };
+// asset urls in the project are relative to this file (audio/), so the game page and the studio both find audio/samples/*
+const DAU_BASE = (document.currentScript && document.currentScript.src) || (location.href.replace(/[^/]*$/, '') + 'audio/dau.js');
 
 /* ------------------------------------------------------------------ helpers */
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
@@ -251,7 +253,7 @@ DAU.loadAsset = async function (name, force) {
   try {
     const meta = (P().assets || {})[name] || {}; let bytes = null;
     if (meta.idb || !meta.url) { try { const rec = await IDB.get(name); if (rec) bytes = rec.bytes.slice(0); } catch (e) { } }
-    if (!bytes && meta.url) { const r = await fetch(meta.url); if (!r.ok) throw new Error('HTTP ' + r.status); bytes = await r.arrayBuffer(); }
+    if (!bytes && meta.url) { const r = await fetch(new URL(meta.url, DAU_BASE).href); if (!r.ok) throw new Error('HTTP ' + r.status); bytes = await r.arrayBuffer(); }
     if (!bytes) throw new Error('not found');
     const buf = await new Promise((res, rej) => { const pr = S.ctx.decodeAudioData(bytes, res, rej); if (pr && pr.catch) pr.catch(rej); });
     S.assets[name] = buf; S.assetState[name] = 'ok'; S.rev++; return buf;

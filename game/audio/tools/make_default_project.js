@@ -152,6 +152,16 @@ const project = {
   studio: { walls: [{ x1: r2(HOUSE.x - 2.7), z1: r2(HOUSE.z - 3.2), x2: r2(HOUSE.x + 2.7), z2: r2(HOUSE.z + 3), occlusion: .85, obstruction: 0, label: 'Cottage' }], listener: { x: r2(HOUSE.x + 6), z: r2(HOUSE.z + 8), yaw: 0 } }
 };
 const out = path.join(__dirname, '..');
+// recorded samples: any audio/samples/<soundName>.(ogg|wav|mp3) replaces that sound's synth recipe (the recipe stays as the fallback)
+{
+  const sd = path.join(out, 'samples');
+  if (fs.existsSync(sd)) for (const f of fs.readdirSync(sd)) {
+    const m = /^(.+)\.(ogg|wav|mp3)$/i.exec(f); if (!m || !sounds[m[1]]) continue;
+    const s = sounds[m[1]], old = s.source; project.assets[m[1]] = { url: 'samples/' + f };
+    s.source = { type: 'file', asset: m[1], start: 0, loopStart: 0, fallback: old };
+    console.log('sample ->', m[1], f);
+  }
+}
 fs.writeFileSync(path.join(out, 'default_project.json'), JSON.stringify(project));
 fs.writeFileSync(path.join(out, 'default_project.js'), 'window.DAU_DEFAULT_PROJECT=' + JSON.stringify(project) + ';');
 console.log('sounds', Object.keys(sounds).length, 'containers', Object.keys(containers).length, 'events', Object.keys(events).length, 'bytes', JSON.stringify(project).length, 'mine', MINE, 'mill', MILL, 'fire', FIRE, 'house', HOUSE);
