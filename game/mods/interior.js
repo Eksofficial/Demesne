@@ -74,7 +74,7 @@ DEMESNE_MODS.push(function interiorMod() {
     const W = (p) => ({ x: INT.x + p.x, z: INT.z + p.z });
     if (d2(W({ x: 0, z: 2.5 })) < 1.6) R_({ kind: 'house', house: 'exit', at: W({ x: 0, z: 2.9 }), label: 'Leave the cottage', tool: 4 });
     else if (d2(W(BED)) < 2.4) R_({ kind: 'house', house: 'bed', at: W(BED), label: 'Sleep in the bed', tool: 4 });
-    else if (d2(W({ x: TABLE.x - .2, z: TABLE.z })) < 1.9) R_({ kind: 'house', house: 'book', at: W(TABLE), label: 'Open Gran’s grimoire (G)', tool: 4 });
+    else if (d2(W({ x: TABLE.x - .2, z: TABLE.z })) < 1.9) R_({ kind: 'house', house: 'book', at: W(TABLE), label: 'Open Gran’s grimoire' + (PAD.con ? '' : ' (G)'), tool: 4 });
     else if (d2(W({ x: HEARTH.x, z: HEARTH.z + .9 })) < 1.7) R_({ kind: 'house', house: 'hearth', at: W(HEARTH), label: 'Warm yourself and brew at the hearth', tool: 4 });
   });
   const _ti = targetInfo;

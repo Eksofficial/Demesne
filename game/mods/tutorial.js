@@ -7,7 +7,7 @@ DEMESNE_MODS.push(function tutorialMod() {
   const extra = [
     { t: 'Step inside the cottage', h: () => `Walk to the cottage door and press ${useName()}. Gran’s book is on the table.`,
       at: () => ({ x: DOOR.x, y: hgt(DOOR.x, DOOR.z) + 3.2, z: DOOR.z }), done: () => !!(window.__interior && __interior.isIn()) },
-    { t: 'Eat something', h: () => 'You are weak with hunger, so work is slow. Open your bag (B) and eat, or press F.',
+    { t: 'Eat something', h: () => 'You are weak with hunger, so work is slow. Open your bag (' + btnName('B', 'L2') + ') and eat, or press ' + btnName('F', 'R3') + '.',
       start() { TUT.n0 = S.nour || 0 }, done: () => (S.nour || 0) > TUT.n0 }
   ];
   const k = at('Read the order board');

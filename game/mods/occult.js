@@ -118,7 +118,7 @@ DEMESNE_MODS.push(function occultMod() {
         if (g.wren === 'sick') { st.s = 'sick' } else if (g.wren === 'recovered') st.s = 'ok'; else if (g.wren === 'away') st.s = 'away';
         continue;
       }
-      if (st.s === 'exposed' && S.day - st.d >= 2) { st.s = 'sick'; st.d = S.day; st.treated = 0; banner(({ ada: 'Ada', bram: 'Bram' }[id] || id) + ' is ill', 'Keep an eye on the village, and check Second Sight (V)'); }
+      if (st.s === 'exposed' && S.day - st.d >= 2) { st.s = 'sick'; st.d = S.day; st.treated = 0; banner(({ ada: 'Ada', bram: 'Bram' }[id] || id) + ' is ill', 'Keep an eye on the village, and check Second Sight (' + btnName('V', 'Square') + ')'); }
       else if (st.s === 'sick') {
         if (st.immune) continue;
         if (st.treated >= 2 || (st.treated >= 1 && Math.random() < .6)) { st.s = 'ok'; st.immune = S.day + 7; o.trust += 2; o.lore++; mem(id, 'nursed', 'was brought back from the fever'); }
@@ -182,7 +182,7 @@ DEMESNE_MODS.push(function occultMod() {
   function renderGrim() {
     const o = O(), have = HK.filter(k => o.herbs[k] > 0);
     let h = `<h2>Gran’s grimoire</h2><div style="opacity:.8;margin-bottom:8px">${MOON[moon()]} moon · ${RANKS[rank()]} · lore ${o.lore} · trust ${o.trust.toFixed(0)} · suspicion ${o.susp.toFixed(0)}</div>`;
-    h += '<h3>Pouch</h3><div>' + (have.length ? have.map(k => `<button class="gh" data-h="${k}" style="margin:2px;${sel.includes(k) ? 'outline:2px solid #E8C25A' : ''}">${HERBS[k].n} ×${o.herbs[k]} <small>(${['cold','cool','·','warm','hot'][HERBS[k].h+2]}, ${['dry','dryish','·','moist','wet'][HERBS[k].m+2]})</small></button>`).join('') : '<i>Nothing gathered yet. Herbs grow in the wood edges and by the water. Press V for Second Sight.</i>') + '</div>';
+    h += '<h3>Pouch</h3><div>' + (have.length ? have.map(k => `<button class="gh" data-h="${k}" style="margin:2px;${sel.includes(k) ? 'outline:2px solid #E8C25A' : ''}">${HERBS[k].n} ×${o.herbs[k]} <small>(${['cold','cool','·','warm','hot'][HERBS[k].h+2]}, ${['dry','dryish','·','moist','wet'][HERBS[k].m+2]})</small></button>`).join('') : '<i>Nothing gathered yet. Herbs grow in the wood edges and by the water. Press ' + btnName('V', 'Square') + ' for Second Sight.</i>') + '</div>';
     if (atCauldron) {
       const r = sel.length ? recipeFor(sel) : null;
       const sum = sel.reduce((a, k) => [a[0] + HERBS[k].h, a[1] + HERBS[k].m], [0, 0]);
@@ -262,7 +262,7 @@ DEMESNE_MODS.push(function occultMod() {
   EXTRA_T.push((R_, d2, p) => {
     const o = O();
     for (const s of o.spots) { if (HERBS[s.k].hidden && !o.sight) continue; if (d2(s) < 1.7) { R_({ kind: 'occ', occ: 'herb', s, at: s, label: o.sight || o.known.seen ? 'Gather ' + HERBS[s.k].n : 'Gather a plant', tool: 4 }); break } }
-    if (o.pages && d2(FIRE) < 3.2 && S.pot) R_({ kind: 'occ', occ: 'brew', at: FIRE, label: 'Brew at the cauldron (G)', tool: 4 });
+    if (o.pages && d2(FIRE) < 3.2 && S.pot) R_({ kind: 'occ', occ: 'brew', at: FIRE, label: 'Brew at the cauldron' + (PAD.con ? '' : ' (G)'), tool: 4 });
   });
   const _act = act;
   act = function (quiet) {
@@ -289,10 +289,10 @@ DEMESNE_MODS.push(function occultMod() {
 
   // ---------- moon HUD ----------
   const mh = document.createElement('div'); mh.id = 'moonHud';
-  mh.style.cssText = 'position:fixed;left:12px;bottom:170px;z-index:5;font:12px/1 serif;color:#ECE3C8;opacity:.75;pointer-events:none;text-shadow:0 1px 2px #000';
-  document.body.appendChild(mh);
+  mh.style.cssText = 'font:12px/1.3 serif;padding-left:4px;color:#ECE3C8;opacity:.75;pointer-events:none;text-shadow:0 1px 2px #000';
+  ($('side') || document.body).appendChild(mh);
   const glyph = ['●', '☽', '◐', '◗', '○', '◖', '◑', '☾'];
-  function hudMoon() { const o = O(); mh.textContent = (o.pages ? '' : '') + glyph[moon()] + ' ' + MOON[moon()] + (o.sight ? '  ·  Sight' : '') + (o.ill && Object.values(o.ill).some(s => s.s === 'sick') ? '  ·  ☠ sickness in the village' : ''); }
+  function hudMoon() { const o = O(); mh.style.display = o.pages ? '' : 'none'; mh.textContent = glyph[moon()] + ' ' + MOON[moon()] + ' moon' + (o.sight ? '  ·  Sight' : '') + (o.ill && Object.values(o.ill).some(s => s.s === 'sick') ? '  ·  ☠ sickness in the village' : ''); }
 
   // ---------- ticks ----------
   let last = performance.now(), acc = 0, sightDrain = 0;
@@ -300,7 +300,7 @@ DEMESNE_MODS.push(function occultMod() {
     const now = performance.now(), dt = Math.min(.2, (now - last) / 1000); last = now; acc += dt;
     if (!running) return; const o = O();
     // Gran's pages unlock the book
-    const pg = S.story && S.story.pages; if (pg && Object.keys(pg).length && !o.pages && !S.day0) { o.pages = 1; o.fam = Math.max(o.fam, 0); toast('Gran’s book is yours now. G opens it.', 4); o.lore += 1 }
+    const pg = S.story && S.story.pages; if (pg && Object.keys(pg).length && !o.pages && !S.day0) { o.pages = 1; o.fam = Math.max(o.fam, 0); toast('Gran’s book is yours now. ' + btnName('G', 'L3') + ' opens it.', 4); o.lore += 1 }
     if (pg && pg[2] && !o.fam) { o.fam = 1; toast('A black cat has taken to following you') }
     if (acc < .5) { catTick(dt); return }
     const step = acc; acc = 0; catTick(0);

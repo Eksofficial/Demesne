@@ -9,14 +9,14 @@ DEMESNE_MODS.push(function occultTutMod() {
     { t: 'Find a herb', h: () => 'Herbs grow wild in the fields and along the river. Walk up to a marked plant and gather it with ' + useName() + '.',
       start() { S.otutH = herbCount(); try { if (!(O().spots || []).length) __occult.spawnHerbs(6) } catch (e) { } },
       at: () => { const s = nearestHerb(); return s ? { x: s.x, y: hgt(s.x, s.z) + 1.5, z: s.z } : null }, done: () => herbCount() > (S.otutH || 0) },
-    { t: 'Open Gran’s grimoire', h: () => 'Press G. Each herb is warm or cold, wet or dry, and has a nature: cool, ward, dream or staunch. Gran’s margins will tell you more.',
+    { t: 'Open Gran’s grimoire', h: () => 'Press ' + btnName('G', 'L3') + '. Each herb is warm or cold, wet or dry, and has a nature: cool, ward, dream or staunch. Gran’s margins will tell you more.',
       done: () => S.dlg === 'grim' },
-    { t: 'Second Sight', h: () => 'Press V. The world shows what is hidden: rare herbs, the sick, old wards. It drains your energy while it lasts, and V again stops it.',
+    { t: 'Second Sight', h: () => 'Press ' + btnName('V', 'Square (with any tool but the seed bag)') + '. The world shows what is hidden: rare herbs, the sick, old wards. It drains your energy while it lasts, and ' + btnName('V', 'Square') + ' again stops it.',
       done: () => !!O().sight || !!O().sightSeen },
-    { t: 'Brew at the cauldron', h: () => 'Take your herbs to the cauldron by the fire, press G there, pick up to three herbs and brew. Cool for fever, ward for the door, dream for sleep.',
+    { t: 'Brew at the cauldron', h: () => 'Take your herbs to the cauldron by the fire, press ' + btnName('G', 'L3') + ' there, pick up to three herbs and brew. Cool for fever, ward for the door, dream for sleep.',
       start() { const o = O(); if (!S.pot) { S.pot = 1; toast('Gran’s old pot still hangs over the fire.', 4) } if (!o.pages) o.pages = 1; S.otutK = Object.keys(o.known || {}).length + Object.values(o.pot || {}).reduce((a, b) => a + b, 0) },
       at: () => ({ x: FIRE.x, y: hgt(FIRE.x, FIRE.z) + 2.4, z: FIRE.z }), done: () => Object.keys(O().known || {}).length + Object.values(O().pot || {}).reduce((a, b) => a + b, 0) > (S.otutK || 0) },
-    { t: 'Keep it quiet', h: () => 'Hollins End fears what it does not understand. Brew out of sight, do not boast, and watch the moon at the lower right: some herbs only show when it is full.',
+    { t: 'Keep it quiet', h: () => 'Hollins End fears what it does not understand. Brew out of sight, do not boast, and watch the moon under your tasks on the left: some herbs only show when it is full.',
       start() { S.otutT = performance.now() }, done: () => performance.now() - S.otutT > 9000 }
   ];
   const card = () => $('tut');

@@ -75,7 +75,7 @@ DEMESNE_MODS.push(function finishMod() {
   const badges = { bBag: 'B', bMap: 'M', bJour: 'J', bSet: 'Esc' };
   Object.keys(badges).forEach(id => { const b = document.getElementById(id); if (!b) return; const k = document.createElement('span'); k.className = 'kb'; k.textContent = badges[id]; b.appendChild(k); b.title = (b.title || b.getAttribute('aria-label') || '').replace(/ \(.*\)$/, '') + ' (' + badges[id] + ')'; });
   const kh = document.createElement('div'); kh.id = 'keyhints';
-  kh.innerHTML = '<div><b>WASD</b>Move</div><div><b>Space</b>Use / act</div><div><b>1-6</b>Tools</div><div><b>J</b>Journal &nbsp;<b>B</b>Bag &nbsp;<b>M</b>Map</div><div><b>G</b>Grimoire &nbsp;<b>V</b>Second Sight</div><div><b>F</b>Eat &nbsp;<b>Esc</b>Settings</div>';
+  kh.innerHTML = '<div><b>WASD</b>Move</div><div><b>Space</b>Use / act</div><div><b>1-6</b>Tools</div><div><b>J</b>Journal &nbsp;<b>B</b>Bag &nbsp;<b>M</b>Map</div><div class="kgrim"><b>G</b>Grimoire &nbsp;<b>V</b>Second Sight</div><div><b>F</b>Eat &nbsp;<b>Esc</b>Settings</div>';
   document.body.appendChild(kh);
   setInterval(() => { kh.style.display = (running && !CINE.on) ? 'flex' : 'none'; kh.classList.toggle('fade', idleT > 10) }, 700);
 });

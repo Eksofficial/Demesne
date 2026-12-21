@@ -6,7 +6,7 @@ DEMESNE_MODS.push(function bioTutMod() {
   const U = () => useName();
   const near = (o, r) => o && Math.hypot(player.position.x - o.x, player.position.z - o.z) < r;
   const TIPS = [
-    { id: 'folk', t: 'Folk of Hollins End', h: () => 'Everyone keeps a weekly timetable. Market day is every 7th day at the board, fire night is the 6th day after dusk. Talk to people every day for hearts, and a gift on their birthday counts double.',
+    { id: 'folk', t: 'Folk of Hollins End', h: () => 'Everyone keeps a weekly timetable. Market day is every 7th day at the board, fire night is the 6th day after dusk. Talk to people every day and they will warm to you, and a gift on their birthday counts double.',
       when: () => S.day >= 3 && VILL.some(v => v.plan && !v.stay && Math.hypot(v.x - player.position.x, v.z - player.position.z) < 5 && S.met[v.id]) },
     { id: 'tiers', t: 'Better tools, better finds', h: () => 'Tougher trees and ores need a better tool: a sharper axe for uncommon trees, the copper pickaxe for copper and bog iron, the iron pickaxe for gold and silver. Upgrades are sold at the crate and the board.',
       when: () => !!S.__gated || S.day >= 4 },
@@ -61,7 +61,7 @@ DEMESNE_MODS.push(function bioTutMod() {
     const pk = document.getElementById('pk'), kh = kh0();
     if (PAD.con !== padOn) {
       padOn = PAD.con;
-      if (kh) { if (kbHtml === null) kbHtml = kh.innerHTML; kh.innerHTML = padOn ? '<div><b>L-stick</b>Move</div><div><b>Cross</b>Use / act</div><div><b>L1 R1</b>Tools</div><div><b>Triangle</b>Journal &nbsp;<b>L2</b>Bag &nbsp;<b>Pad</b>Map</div><div><b>L3</b>Grimoire &nbsp;<b>Square</b>Second Sight</div><div><b>R3</b>Eat &nbsp;<b>Options</b>Settings</div>' : kbHtml }
+      if (kh) { if (kbHtml === null) kbHtml = kh.innerHTML; kh.innerHTML = padOn ? '<div><b>L-stick</b>Move</div><div><b>Cross</b>Use / act</div><div><b>L1 R1</b>Tools</div><div><b>Triangle</b>Journal &nbsp;<b>L2</b>Bag &nbsp;<b>Pad</b>Map</div><div class="kgrim"><b>L3</b>Grimoire &nbsp;<b>Square</b>Second Sight</div><div><b>R3</b>Eat &nbsp;<b>Options</b>Settings</div>' : kbHtml }
     }
     if (pk) pk.textContent = padOn ? 'Cross' : keyName(BIND.use);
   }, 400);
