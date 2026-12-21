@@ -1252,14 +1252,14 @@ function renderBoard(){const near=(player.position.x-BOARD.x)**2+(player.positio
  $('bdSub').textContent=`Market day is day ${md}${left?` (in ${left} day${left>1?'s':''})`:' (today)'}. Deliver before you sleep that night. Board prices beat the crate.`;
  $('bdList').innerHTML=S.orders.map((o,i)=>`<div class="ord${o.done?' done':''}"><div>${vpic(o.who)}<b>${o.who}</b><span>${needTxt(o)}</span><small>Pays ${o.reward} pennies${o.st>1?' · big order':''}</small></div>
   <button data-i="${i}" ${o.done||!canFill(o)||!near?'disabled':''}>${o.done?'Delivered':'Deliver'}</button></div>`).join('');
- const axeOk=S.standing>=3&&S.axe<2;$('bdFoot').innerHTML=`<span>Standing ${stars(S.standing)}</span>`+(S.axe>1?'<span>Sharper axe bought</span>':`<button id="bdAxe" ${axeOk&&S.coins>=600&&near?'':'disabled'}>Sharper axe · 600</button>`)+
+ const axeOk=S.standing>=3&&S.axe<2;$('bdFoot').innerHTML=`<span>Standing ${stars(S.standing)}</span>`+(S.axe>1?'<span>Sharper axe bought</span>':`<button id="bdAxe" ${axeOk&&S.coins>=2000&&near?'':'disabled'}>Sharper axe · 2000</button>`)+
   (S.axe>1?'':`<small>At 3 stars the cooper sells a sharper axe: common trees fall in 4 chops, and it can fell uncommon trees.</small>`)}
 function openBoard(){renderBoard();$('board').style.display='block';S.boardOpen=true}
 function closeBoard(){$('board').style.display='none';S.boardOpen=false;canvas.focus()}
 $('bdClose').onclick=closeBoard;
 $('bdList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const o=S.orders[+b.dataset.i];if(!canFill(o))return;
  for(const k in o.need)S[k]-=o.need[k];S.coins+=o.reward;S.standing+=o.st;S.filled++;o.done=true;SND('coin');flyCoins(BOARD,o.reward);ev('order');toast(`${o.who} paid ${o.reward} pennies`);hud();renderBoard()});
-$('bdFoot').addEventListener('click',e=>{if(e.target.id!=='bdAxe'||e.target.disabled)return;S.coins-=600;S.axe=2;SND('buy');toast('Sharper axe! Common trees fall in 4 chops, and uncommon trees give way');hud();renderBoard()});
+$('bdFoot').addEventListener('click',e=>{if(e.target.id!=='bdAxe'||e.target.disabled)return;S.coins-=2000;S.axe=2;SND('buy');toast('Sharper axe! Common trees fall in 4 chops, and uncommon trees give way');hud();renderBoard()});
 // called by sleep(): burn firewood, regrow trees, run the calendar
 function overnight(forced){const need=coldNeed(S.day),burn=Math.min(S.wood,need),short=need-burn;S.wood-=burn;S.burned+=burn;drawWood();
  let msg=short?`A cold night: the woodpile ran short by ${short}. You woke up stiff.`:`A warm night. The hearth burned ${burn} log${burn>1?'s':''}.`;
@@ -2139,9 +2139,9 @@ const TOOLSHOP=[
  {id:'can',n:'Copper watering pot',d:'Waters three crops in a row at once',c:{coins:220},show:()=>S.can<2,buy:()=>{S.can=2}},
  {id:'rod',n:'Fishing rod',d:'Fish from the riverbank, day or night',c:{coins:60},show:()=>!S.rod,buy:()=>{S.rod=1;fillNew()}},
  {id:'pot',n:'Cooking pot',d:'Cook meals at the fire for lots of energy',c:{coins:90},show:()=>!S.pot,buy:()=>{S.pot=1;fillNew()}},
- {id:'pick',n:'Copper pickaxe',d:'Twice the bite: rocks break in half the swings. Lets you mine copper ore',c:{coins:900,stone:30},show:()=>S.pickT<2,buy:()=>{S.pickT=2}},
- {id:'pick3',n:'Iron pickaxe',d:'Four times the bite. Lets you mine gold ore',c:{coins:2200,copper:30},show:()=>S.pickT===2,buy:()=>{S.pickT=3}},
- {id:'axe',n:'Iron axe',d:'Four times the bite: common trees fall in two swings. Lets you fell the rarest trees',c:{coins:1600,copper:20},show:()=>S.axe<3,need:()=>S.axe<2?'Get the sharper axe from the board first':'',buy:()=>{S.axe=3}}];
+ {id:'pick',n:'Copper pickaxe',d:'Twice the bite: rocks break in half the swings. Lets you mine copper ore',c:{coins:3500,stone:30},show:()=>S.pickT<2,buy:()=>{S.pickT=2}},
+ {id:'pick3',n:'Iron pickaxe',d:'Four times the bite. Lets you mine gold ore',c:{coins:7000,copper:30},show:()=>S.pickT===2,buy:()=>{S.pickT=3}},
+ {id:'axe',n:'Iron axe',d:'Four times the bite: common trees fall in two swings. Lets you fell the rarest trees',c:{coins:5000,copper:20},show:()=>S.axe<3,need:()=>S.axe<2?'Get the sharper axe from the board first':'',buy:()=>{S.axe=3}}];
 renderShop=function(){const fl=S.skill.farm.lv,si=seasonIdx(Math.min(S.day,END_DAY));
  let h=`<p class="shh">${SN[si]} seeds</p>`+SEEDSHOP.map(([k,n,c,lv],i)=>!inSeason(k)?'':`<div class="ord"><div><b>${CROPS[k].name} seeds × ${n}</b><span>${c} pennies</span><small>${lv>fl?`Needs Farming level ${lv}`:`Ripe after ${CROPS[k].grow} watered night${CROPS[k].grow>1?'s':''} · sells for ${PRICE(CROPS[k].item)}`} · you have ${S.seeds[k]}</small></div><button data-i="${i}" ${lv>fl||S.coins<c?'disabled':''}>Buy</button></div>`).join('');
  const ts=TOOLSHOP.filter(t=>t.show());
