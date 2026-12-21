@@ -2524,7 +2524,7 @@ window.__padBag=()=>openBag();window.__padMap=()=>openMap();window.__padEat=()=>
 
 // mods: functions pushed to window.DEMESNE_MODS by mods/*.js are re-evaluated here so they see everything in this scope
 (window.DEMESNE_MODS||[]).forEach(f=>{try{eval('('+f.toString()+')')()}catch(e){console.error('mod failed',f.name,e)}});
-window.__game={sleep:(f)=>sleep(f),resetQ:()=>openDlg('resetq'),
+window.__game={sleep:(f)=>sleep(f),finish:(T,P)=>finishAct({T,k:actKind(T),pos:P||{x:0,y:0,z:0}}),resetQ:()=>openDlg('resetq'),
 openMap,drawMap,fogReveal,FW,FH,
 newOrders:()=>newOrders(),ITEMS,
 openBag,renderBag,openChestDlg,moveItem,todaySpecials,SPECIALS,CHESTP,isKept,bagValue:()=>bagValue(),
