@@ -24,25 +24,14 @@ DEMESNE_MODS.push(function finishMod() {
   };
 
   // ---- 6. bells: dawn, and three strokes at dusk
-  let ac = null;
-  function bell(n, vol = .09) {
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
-      for (let k = 0; k < n; k++) {
-        const t0 = ac.currentTime + k * 1.9, g = ac.createGain(), lp = ac.createBiquadFilter();
-        lp.type = 'lowpass'; lp.frequency.value = 2200; g.connect(lp); lp.connect(ac.destination);
-        g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + 4.5);
-        [[1, 1], [2.76, .45], [5.4, .25], [8.93, .12]].forEach(([r, a]) => { const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = 196 * r; og.gain.value = a; o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + 4.6) });
-      }
-    } catch (e) { }
-  }
+  // played through DAU (AU.play), so the sound toggle and volume sliders apply
+  function bell(n) { for (let k = 0; k < n; k++) setTimeout(() => { if (AU) AU.play('bell') }, k * 1900) }
   let lastDay = S.day, lastMin = S.min;
   setInterval(() => {
     if (!running) { lastDay = S.day; lastMin = S.min; return }
-    if (S.day !== lastDay) { setTimeout(() => bell(1, .07), 1500); }
-    else if (lastMin < 1080 && S.min >= 1080 && S.min < 1200) bell(3, .06);
-    else if (lastMin < 360 && S.min >= 360) bell(1, .07);
+    if (S.day !== lastDay) { setTimeout(() => bell(1), 1500); }
+    else if (lastMin < 1080 && S.min >= 1080 && S.min < 1200) bell(3);
+    else if (lastMin < 360 && S.min >= 360) bell(1);
     lastDay = S.day; lastMin = S.min;
   }, 700);
   window.__bell = bell;

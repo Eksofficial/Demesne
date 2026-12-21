@@ -72,6 +72,19 @@ DEMESNE_MODS.push(function audioBridge() {
     D.setBusUserGain('ambience', soundOn ? VOL.amb : 0);
   }
 
+  // ---- unlock: a pad's synthetic click does not count as a gesture, so resume on any real one ----
+  const locked = () => !!D.ctx && D.ctx.state !== 'running';
+  for (const e of ['pointerdown', 'pointerup', 'keydown', 'touchstart', 'touchend']) addEventListener(e, () => { if (locked()) D.resume(); }, { capture: true, passive: true });
+  let hint = null;
+  setInterval(() => {
+    const want = locked() && PAD.con && (soundOn || musicOn);
+    if (want && !hint) {
+      hint = document.createElement('div'); hint.id = 'soundHint'; hint.textContent = 'Click once for sound';
+      hint.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:60;pointer-events:none;padding:7px 12px;border-radius:8px;background:rgba(20,12,9,.85);color:#FFF3DC;font:13px Georgia,serif';
+      document.body.appendChild(hint);
+    } else if (!want && hint) { hint.remove(); hint = null; }
+  }, 500);
+
   // ---- replace the old AU surface ----
   AU.init = function () {
     if (inited) return D.resume();
@@ -97,8 +110,12 @@ DEMESNE_MODS.push(function audioBridge() {
       }
     } catch (e) { window.__auErr = n + ': ' + e; }
   };
+  let paused = false;
   AU.update = function (dt, pl) {
     if (!ready) return;
+    // muffle the world behind a dialog or menu (fishing is play, not a menu)
+    const inMenu = running && menuOpen() && S.dlg !== 'fish';
+    if (inMenu !== paused) { paused = inMenu; D.setSnapshot(paused ? 'Paused' : null); }
     const T = D.ctx ? D.ctx.currentTime : 0, hr = window.__hr == null ? 12 : window.__hr, night = hr < 5.3 || hr >= 20, dusk = hr >= 19 && hr < 20 ? (hr - 19) : night ? 1 : 0, ck = window.__caveK || 0;
     // listener: ears at head height, facing along the camera's ground heading
     let fx = 0, fz = -1; try { camera.getWorldDirection(bridge._v || (bridge._v = new THREE.Vector3())); const d = bridge._v, m = Math.hypot(d.x, d.z); if (m > .05) { fx = d.x / m; fz = d.z / m; } } catch (e) { }

@@ -2,7 +2,7 @@
 
 Drop files here and run `node ../tools/make_default_project.js` (from this folder), then commit the regenerated `default_project.json/.js`.
 
-- `<soundname>.ogg` (or `.wav`, `.mp3`) replaces that synthesised sound. A missing file leaves the synth in place.
+- `<soundname>.ogg` (or `.wav`, `.mp3`) replaces that synthesised sound. A missing file leaves the synth in place. Ship OGG Vorbis (`ffmpeg -i in.wav -c:a libvorbis -q:a 4 out.ogg`), not WAV.
 - Several takes: `<soundname>_1.ogg`, `<soundname>_2.ogg` ... or `<soundname>-001.wav` ... They play in random order, never the same take twice in a row.
 - Files named after what they are can be mapped in the `ALIAS` table at the top of the samples block in `tools/make_default_project.js` (for example `axe_chop` -> `chop`, `sheep` -> `bleat`, `cow` -> `moo`, `sword_whoosh` -> `slash` and `whoosh`).
 

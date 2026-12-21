@@ -74,6 +74,9 @@ snd('step_dirt', [B(0, .09, 'bandpass', [900, 1300], .9, .15, .004), B(.03, .06,
 snd('step_grass', [B(0, .11, 'lowpass', [650, 900], .7, .16, .01), B(.02, .08, 'bandpass', [2200, 3000], 1.2, .05, .01)], Object.assign({ spatial: false }, ST));
 containers.step = { kind: 'switch', bus: 'sfx', vol: 0, pitch: 0, priority: 30, loop: false, rand: {}, children: ['wood', 'stone', 'dirt', 'grass'].map(s => ({ ref: 'step_' + s })), switch: { group: 'Surface', default: 'grass', map: { wood: 'step_wood', stone: 'step_stone', dirt: 'step_dirt', grass: 'step_grass' } } };
 
+// the village bell (dawn and dusk, struck by mods/finish.js): four inharmonic partials of 196 Hz
+snd('bell', [[1, 1], [2.76, .45], [5.4, .25], [8.93, .12]].map(([r, a]) => ({ t: 'osc', wave: 'sine', f: r2(196 * r), g: r2(.15 * a), a: .01, d: 4.5, filt: [{ type: 'lowpass', f: 2200 }] })), { spatial: false, priority: 80 });
+
 // ---- ambience loops ----
 const AMB = { bus: 'ambience', loop: true, priority: 40 };
 snd('fire_loop', [LOOP('crackle', [{ type: 'highpass', f: 700 }], .9), LOOP('brown', [{ type: 'lowpass', f: 380 }], .5)], Object.assign({ att: ATT(1.6, 1.4) }, AMB));
@@ -112,7 +115,7 @@ containers.marsh_lights = SC(['chime'], { interval: [5, 12], radius: [4, 14], he
 containers.frost_life = SC(['icecrack'], { interval: [4, 11], radius: [5, 18], height: [0, .01], gate: [{ rtpc: 'frost', min: .4 }] });
 
 // ---- events: one per old S entry, named after it ----
-const names = ['chop', 'fall', 'dig', 'plant', 'water', 'harvest', 'coin', 'buy', 'combo', 'thunder', 'warm', 'deny', 'door', 'pop', 'tick', 'level', 'find', 'mine', 'crack', 'slash', 'snip', 'thud', 'pet', 'moo', 'splash', 'quack', 'whoosh', 'clang', 'gob', 'gobhit', 'gobdie', 'hurt', 'stack', 'owl', 'rooster', 'drip', 'creak', 'bird', 'bleat', 'wisp', 'gate'];
+const names = ['chop', 'fall', 'dig', 'plant', 'water', 'harvest', 'coin', 'buy', 'combo', 'thunder', 'warm', 'deny', 'door', 'pop', 'tick', 'level', 'find', 'mine', 'crack', 'slash', 'snip', 'thud', 'pet', 'moo', 'splash', 'quack', 'whoosh', 'clang', 'gob', 'gobhit', 'gobdie', 'hurt', 'stack', 'owl', 'rooster', 'drip', 'creak', 'bird', 'bleat', 'wisp', 'gate', 'bell'];
 names.forEach(n => ev(n));
 ev('step'); ev('blip');
 for (const [e, t] of [['fire_loop', 'fire_loop'], ['mill_loop', 'mill_loop'], ['river_loop', 'river_loop'], ['mine_loop', 'mine_loop'], ['house_loop', 'house_loop'], ['wind_loop', 'wind_loop'], ['rain_loop', 'rain_loop'], ['crickets_loop', 'crickets_loop'], ['birds', 'birds_scatter'], ['owls', 'owls_scatter'], ['bleats', 'bleats_scatter'], ['mine_drips', 'mine_drips'], ['mill_creaks', 'mill_creaks'], ['marsh_loop', 'marsh_loop'], ['frost_loop', 'frost_loop'], ['aurora_loop', 'aurora_loop'], ['marsh_life', 'marsh_life'], ['marsh_lights', 'marsh_lights'], ['frost_life', 'frost_life']]) ev(e, t);
@@ -123,6 +126,9 @@ snd('music_dusk', [], { bus: 'music', loop: true, spatial: false, priority: 95, 
 // the second, calmer wind: the strong loop fades in with the gust level, this one fades out
 snd('wind_soft_loop', [LOOP('white', [{ type: 'bandpass', f: 380, q: .5 }, { type: 'lowpass', f: 900 }], .08)], Object.assign({ spatial: false, rtpc: [{ target: 'gain', rtpc: 'wind', points: [[0, 1], [.7, .25], [1, 0]] }] }, AMB));
 ev('cat');
+ev('pickup', 'harvest');   // gathering a witch's herb
+// weather is not heard inside the mine
+for (const n of ['wind_loop', 'wind_soft_loop', 'rain_loop']) sounds[n].rtpc.push({ target: 'gain', rtpc: 'cave', points: [[0, 1], [1, 0]] });
 sounds.fire_loop.vol = (sounds.fire_loop.vol || 0) - 7;
 sounds.wind_loop.vol = (sounds.wind_loop.vol || 0) - 6; sounds.wind_soft_loop.vol = (sounds.wind_soft_loop.vol || 0) - 6;   // both winds sit 6 dB lower   // the campfire sits 7 dB under the other ambiences
 events.wind_loop = { actions: [{ type: 'play', target: 'wind_loop' }, { type: 'play', target: 'wind_soft_loop' }] };
