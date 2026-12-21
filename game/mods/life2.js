@@ -32,11 +32,11 @@ DEMESNE_MODS.push(function life2() {
   // ---------- river mist at dawn (and in fog weather)
   const mc = document.createElement('canvas'); mc.width = mc.height = 64; { const g = mc.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64) }
   const mtex = new THREE.CanvasTexture(mc), NM = 26, mist = [];
-  for (let i = 0; i < NM; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: mtex, transparent: true, opacity: 0, depthWrite: false, color: 0xEDE4F2 })); s.scale.set(9 + rnd() * 5, 3 + rnd() * 1.6, 1); s.userData = { ph: rnd() * 6.28, off: rnd() * 6 - 3 }; scene.add(s); mist.push(s) }
+  for (let i = 0; i < NM; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: mtex, transparent: true, opacity: 0, depthWrite: false, color: 0xF6EEFA })); s.scale.set(10 + rnd() * 6, 4.5 + rnd() * 2.5, 1); s.userData = { ph: rnd() * 6.28, off: rnd() * 6 - 3 }; scene.add(s); mist.push(s) }
   function tickMist(dt, t) {
-    const h = S.min / 60, dawn = sstp(4.8, 6.2, h) * (1 - sstp(8.2, 10.5, h)), fog = S.weather === 'fog' ? .8 : 0, k = Math.max(dawn * .75, fog) * (1 - (window.__rainV || 0) * .6) * (inside() ? 0 : 1);
+    const h = S.min / 60, dawn = window.__mistForce ? 1 : sstp(4.8, 6.2, h) * (1 - sstp(8.2, 10.5, h)), fog = S.weather === 'fog' ? .8 : 0, k = Math.max(dawn * .75, fog) * (1 - (window.__rainV || 0) * .6) * (inside() ? 0 : 1);
     const p = player.position, step = 3.4, z0 = Math.floor(p.z / step) * step;
-    mist.forEach((s, i) => { const z = z0 + (i - NM / 2) * step, x = riverX(z) + s.userData.off + Math.sin(t * .15 + s.userData.ph) * 1.6; s.position.set(x, .35 + .15 * Math.sin(t * .3 + s.userData.ph), z); const near = 1 - sstp(24, 38, Math.hypot(x - p.x, z - p.z)); s.material.opacity += (k * .32 * near - s.material.opacity) * Math.min(1, dt * 2); s.visible = s.material.opacity > .01 });
+    mist.forEach((s, i) => { const z = z0 + (i - NM / 2) * step, x = riverX(z) + s.userData.off + Math.sin(t * .15 + s.userData.ph) * 1.6; s.position.set(x, .9 + .2 * Math.sin(t * .3 + s.userData.ph), z); const near = 1 - sstp(24, 38, Math.hypot(x - p.x, z - p.z)); s.material.opacity += (k * 1.15 * near - s.material.opacity) * Math.min(1, dt * 2); s.visible = s.material.opacity > .01 });
   }
 
   // ---------- rings: rain splashes and river ripples (one pool)
@@ -52,19 +52,19 @@ DEMESNE_MODS.push(function life2() {
   }
 
   // ---------- footprints in snow and mud
-  const NF = 70, prints = [], fgeo = new THREE.PlaneGeometry(.2, .34); fgeo.rotateX(-Math.PI / 2);
+  const NF = 70, prints = [], fgeo = new THREE.PlaneGeometry(.28, .46); fgeo.rotateX(-Math.PI / 2);
   for (let i = 0; i < NF; i++) { const m = new THREE.Mesh(fgeo, new THREE.MeshBasicMaterial({ color: 0x40485E, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.visible = false; m.userData = { age: 99 }; scene.add(m); prints.push(m) }
   let fi = 0, lastP = null, side = 1;
   function tickPrints(dt) {
     const p = player.position, si = seasonIdx(S.day), snow = (si === 1 || S.weather === 'snow'), mud = (window.__rainV || 0) > .3;
-    for (const m of prints) { if (!m.visible) continue; m.userData.age += dt; const k = m.userData.age / (snow ? 40 : 18); if (k >= 1) { m.visible = false; continue } m.material.opacity = .42 * (1 - k) }
+    for (const m of prints) { if (!m.visible) continue; m.userData.age += dt; const k = m.userData.age / (snow ? 40 : 18); if (k >= 1) { m.visible = false; continue } m.material.opacity = .6 * (1 - k) }
     if (inside() || !(snow || mud)) { lastP = null; return }
     if (!lastP) { lastP = new V3(p.x, 0, p.z); return }
     const dx = p.x - lastP.x, dz = p.z - lastP.z, d = Math.hypot(dx, dz); if (d < .75) return;
     if (d > 3) { lastP.set(p.x, 0, p.z); return }
     const nx = -dz / d, nz = dx / d, m = prints[fi = (fi + 1) % NF]; side = -side;
     const x = p.x + nx * .13 * side, z = p.z + nz * .13 * side;
-    m.position.set(x, hgt(x, z) + .035, z); m.rotation.y = Math.atan2(dx, dz); m.material.color.set(snow ? 0x4A5878 : 0x3A2A1E); m.userData.age = 0; m.material.opacity = .42; m.visible = true; lastP.set(p.x, 0, p.z);
+    m.position.set(x, hgt(x, z) + .035, z); m.rotation.y = Math.atan2(dx, dz); m.material.color.set(snow ? 0x4A5878 : 0x3A2A1E); m.userData.age = 0; m.material.opacity = .6; m.visible = true; lastP.set(p.x, 0, p.z);
   }
 
   // ---------- dust motes in the cottage
@@ -94,7 +94,7 @@ DEMESNE_MODS.push(function life2() {
   }
 
   const _fh = window.__fh;
-  window.__fh = (dt, t) => { if (_fh) _fh(dt, t); try { tickLeaves(dt, t); tickMist(dt, t); tickRings(dt, t); tickPrints(dt); tickDust(dt, t); tickBreath(t); tickTitle(dt) } catch (e) { if (!window.__l2e) { window.__l2e = 1; console.log('life2', e) } } };
+  window.__fh = (dt, t) => { if (_fh) _fh(dt, t); try { tickLeaves(dt, t); tickMist(dt, t); tickRings(dt, t); tickPrints(dt); tickDust(dt, t); tickBreath(t); tickTitle(dt); if (window.__nobend) PBEND.value.set(0, -999, 0); else PBEND.value.copy(player.position) } catch (e) { if (!window.__l2e) { window.__l2e = 1; console.log('life2', e) } } };
 
   // ---------- painted UI frame: parchment grain, double rule, corner studs
   const css = document.createElement('style');
@@ -104,5 +104,5 @@ DEMESNE_MODS.push(function life2() {
 #hotbar button,#hot button,#hot>*{background-image:${grain} !important}
 h2{text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 14px rgba(255,200,120,.18)}`;
   document.head.appendChild(css);
-  window.__life2 = { ring, leaves };
+  window.__life2 = { ring, leaves, rings, prints, mist, dust, get orb() { return camOff.toArray().map(v => +v.toFixed(1)) } };
 });

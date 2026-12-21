@@ -430,10 +430,21 @@ function chunkOf(x,z){const i=Math.floor(x/CHS),j=Math.floor(z/CHS),k=i+','+j;le
 function fillInst(px){const im=px.im,MA=im.instanceMatrix.array,CA=im.instanceColor.array;let k=0;px.slot.fill(-1);
  for(const key of VISK){const idx=px.by.get(key);if(!idx)continue;for(const i of idx){MA.set(px.mats.subarray(i*16,i*16+16),k*16);CA.set(px.cols.subarray(i*3,i*3+3),k*3);px.slot[i]=k;k++}}
  im.count=k;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}
+// grass, flowers and plants lean away from whoever walks through them (uniform = the player's position)
+const PBEND={value:new THREE.Vector3(0,-999,0)};
+function bendMat(m){const prev=m.onBeforeCompile;m.onBeforeCompile=sh=>{if(prev)prev(sh);sh.uniforms.uPB=PBEND;
+ sh.vertexShader='uniform vec3 uPB;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ {mat4 bm=modelMatrix;
+ #ifdef USE_INSTANCING
+ bm=modelMatrix*instanceMatrix;
+ #endif
+ vec3 bw=(bm*vec4(transformed,1.)).xyz;vec2 bd=bw.xz-uPB.xz;float bl=length(bd)+.001;float bk=smoothstep(1.7,.15,bl)*smoothstep(.0,.6,transformed.y)*step(abs(bw.y-uPB.y),2.5);
+ vec3 pw=vec3(bd.x/bl,0.,bd.y/bl)*bk*.75;mat3 im=mat3(bm);vec3 lp=transpose(im)*pw/dot(im[0],im[0]);transformed.xz+=lp.xz;transformed.y-=bk*transformed.y*.28;}`)};
+ const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>pk()+'bend'}
 function instModel(n,list,o={}){const out=[];if(!list.length)return out;const c=new THREE.Color(),d=new THREE.Object3D();
  const by=new Map();list.forEach((a,i)=>{const k=chunkOf(a[0],a[2]).k;let g=by.get(k);if(!g)by.set(k,g=[]);g.push(i)});
  for(const p of mparts(n)){const m=p.m.clone();const base='#'+p.m.color.clone().convertLinearToSRGB().getHexString();m.color.set(0xffffff);
-  if(o.fade)camFade(m);const im=new THREE.InstancedMesh(p.g,m,list.length);const mats=new Float32Array(list.length*16),cols=new Float32Array(list.length*3);
+  if(o.fade)camFade(m);if(/^(Grass|Flowers|Plant_)/.test(n))bendMat(m);const im=new THREE.InstancedMesh(p.g,m,list.length);const mats=new Float32Array(list.length*16),cols=new Float32Array(list.length*3);
   list.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.scale.set(a[3],a[3]*(a[5]||1),a[3]);d.rotation.set(0,a[4]||0,0);d.updateMatrix();d.matrix.toArray(mats,i*16);
    const pal=o.pal&&o.pal[p.m.name];c.set(pal?pick(pal):jitter(base,o.jit===undefined?.08:o.jit)).convertSRGBToLinear();c.toArray(cols,i*3);im.setColorAt(i,c)});
   im.castShadow=o.shadow!==false;im.receiveShadow=true;im.frustumCulled=false;im.count=0;scene.add(im);
