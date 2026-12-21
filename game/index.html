@@ -154,6 +154,11 @@ body.cine #top,body.cine #hot,body.cine #side,body.cine #prompt,body.cine #use,b
 #finale{z-index:31}
 .tale{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.2);margin-bottom:7px}.tale b{display:block;font-size:15px}.tale span{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}.tale.done{box-shadow:inset 0 0 0 2px rgba(243,184,90,.55)}.tale svg{flex:none}
 #start .go2{display:block;margin:8px auto 0;background:none;border:1px solid rgba(255,214,150,.32);color:#FCEBD0;font:500 15px Fredoka,sans-serif;padding:8px 20px;border-radius:12px;cursor:pointer}
+#newq.dlg{top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:40}
+#start button:focus,#newq button:focus{outline:3px solid #FFE07A;outline-offset:2px}
+#block{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(30,16,24,.85)}
+#block>div{max-width:420px;margin:16px;padding:24px 28px;border-radius:20px;background:var(--panel);border:2px solid var(--line);text-align:center;color:var(--cream)}
+#block button{font:600 18px 'Fredoka',sans-serif;border:0;border-radius:12px;padding:10px 24px;background:var(--amber);color:#3A261C;cursor:pointer}
 #start .go2[hidden]{display:none}
 #charter{position:static;padding:8px 12px;background:rgba(52,34,25,.62);border-radius:14px;pointer-events:auto;cursor:pointer;color:var(--cream)}
 #charter h4{margin:0 0 5px;font-size:14px;display:flex;justify-content:space-between}#charter h4 span{color:var(--amber)}
@@ -208,6 +213,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <div id="shop" class="p dlg" role="dialog" aria-label="Shipping crate"><h2>Shipping crate</h2><p>Put what you have grown in the crate and it is sold for pennies. Here you can also buy seeds and tools. Turnips are quick, parsnips pay more, cabbages pay most.</p><div id="shBody"></div><button class="close" id="shClose">Close</button></div>
 <div id="journal" class="p dlg" role="dialog" aria-label="Journal"><h2>Field journal</h2><div id="skills"></div><div id="jrBody"></div><button class="close" id="jrClose">Close</button></div>
 <div id="resetq" class="p dlg" role="dialog" aria-label="Start over?"><h2>Start over?</h2><p>This wipes your farm, money, friendships and story, and starts a new game on day 1. Your settings and controls stay as they are. It can’t be undone.</p><div class="row2"><button class="close" id="rqNo">Keep playing</button><button id="rqYes" class="danger">Start over</button></div></div>
+<div id="newq" class="p dlg" role="dialog" aria-label="Start a new game?"><h2>Start a new game?</h2><p>Your saved farm will be replaced. It can’t be undone.</p><div class="row2"><button class="close" id="nqNo">Keep my farm</button><button id="nqYes" class="danger">Start new game</button></div></div>
 <div id="sleepq" class="p dlg" role="dialog" aria-label="Go to bed?"><h2>Go to bed?</h2><p id="sqTxt"></p><div class="row2"><button id="sqYes">Sleep</button><button class="close" id="sqNo">Not yet</button></div></div>
 <div id="fireside" class="p dlg" role="dialog" aria-label="By the fire"><h2 id="fsTitle">By the fire</h2><p id="fsSub"></p><div id="fsBody"></div><div class="row2"><button class="close" id="fsStay">Stay out a while</button><button id="fsCook">Cook a meal</button><button id="fsBed">Head to bed</button></div></div>
 <div id="lbT"></div><div id="lbB"></div><div id="cap"></div><button id="skip">Skip intro ▸</button>
@@ -245,13 +251,14 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <script src="vox/chars_life.js"></script>
 <!-- Demesne Audio runtime (replaces the inline synth audio via mods/audio_bridge.js) -->
 <script src="audio/dau.js"></script>
-<script>window.DEMESNE_MODS=[]</script>
+<script>window.DEMESNE_MODS=[];window.DEMESNE_MODFAIL=[];addEventListener('error',e=>{const u=(e.target&&e.target.src)||e.filename||'';if(/\/mods\/[^\/]+\.js/.test(u))DEMESNE_MODFAIL.push(u)},true)</script>
 <script src="mods/story.js"></script><script src="mods/occult.js"></script><script src="mods/gameplay.js"></script><script src="mods/finish.js"></script><script src="mods/interior.js"></script><script src="mods/fire.js"></script><script src="mods/world.js"></script><script src="mods/display.js"></script><script src="mods/tutorial.js"></script><script src="mods/icons.js"></script><script src="mods/winter.js"></script><script src="mods/inventory.js"></script><script src="mods/trail.js"></script><script src="mods/atmos.js"></script><script src="mods/occulttut.js"></script><script src="mods/progress.js"></script><script src="mods/dress.js"></script><script src="mods/life2.js"></script><script src="mods/mood.js"></script><script src="mods/biomes.js"></script><script src="mods/biotut.js"></script><script src="mods/day0.js"></script>
 <script src="mods/systems.js"></script>
 <script src="mods/villagers.js"></script><script src="mods/routines.js"></script>
 <script src="mods/ui.js"></script>
 <script src="mods/audio_bridge.js"></script><script src="mods/guide.js"></script>
 <script src="mods/lightpool.js"></script>
+<script src="mods/saves.js"></script>
 <script>
 loadModels(p=>{const b=document.getElementById('go');if(b)b.textContent='Loading… '+Math.round(p*100)+'%'},ks=>{const b=document.getElementById('go');if(b&&/Loading/.test(b.textContent))b.textContent=b.textContent.replace(/ ·.*$/,'')+' · waiting on '+ks.slice(0,2).join(', ')}).then(MODELS=>{
 const $=id=>document.getElementById(id);
@@ -886,7 +893,7 @@ let fading=false;
 function sleep(forced){fading=true;fadeTxt(S.day+1,'');$('fade').style.opacity=1;
  let night;setTimeout(()=>{night=overnight(forced);S.min=360;S.energy=Math.max(30,(forced?70:100)-night.energyPenalty);tiles.forEach(t=>{if(t.crop>=0&&!ripe(t)&&t.wet)t.crop++;t.wet=false;drawTile(t)});morningSpots();newDailies();if(S.gobClear&&S.day-S.gobClear>=2)gobReset();
   player.position.set(DOOR.x,hgt(DOOR.x,DOOR.z+.8),DOOR.z+.8);player.rotation.y=0;hud();fadeTxt(S.day,daySub());
-  setTimeout(()=>{$('fade').style.opacity=0;fading=false;toast((forced?'You nodded off outside. ':'')+night.msg+' New forage and dig spots are out. Game saved.',5);winterCheck();saveGame(true)},1500)},1150)}
+  setTimeout(()=>{$('fade').style.opacity=0;fading=false;winterCheck();const kept=saveGame(true);toast((forced?'You nodded off outside. ':'')+night.msg+' New forage and dig spots are out.'+(kept?' Game saved.':''),5)},1500)},1150)}
 
 // ---------- audio: placeholder sounds as 3D emitters + a soft cello tune (all synthesised, no files) ----------
 const AU=(()=>{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
@@ -1300,8 +1307,8 @@ function oldWinterCheck(){if(S.day<=AUTUMN_DAYS||S.winterShown)return;S.winterSh
  $('wtBody').innerHTML=`<p>${ok?'The woodpile is stacked high and the cottage will stay warm.':`The woodpile has ${S.wood} of the ${WINTER_GOAL} logs it needs. Winter nights burn 4 logs each.`}</p>
  <div class="wtStats"><span><b>${S.wood}</b>logs stacked</span><span><b>${S.filled}</b>orders filled</span><span><b>${stars(S.standing)}</b>standing</span><span><b>${S.coins}</b>pennies</span></div><p>${S.mill>=4?'Down by the weir, the old mill is turning, and Bram has bread to share all winter.':'Down by the weir, the old mill still stands idle. You can keep working on it.'}</p>`;
  $('winter').style.display='flex'}
-function openWinter(){if(S.dlg)closeDlg();S.dlg='winter';$('winter').style.display='flex'}
-$('wtGo').onclick=()=>{if(S.dlg==='winter')closeDlg();else $('winter').style.display='none';canvas.focus()};$('wtNew').onclick=()=>{const b=$('wtNew');if(!b._sure){b._sure=1;b.textContent='Erase your save? Press again';setTimeout(()=>{b._sure=0;b.textContent='Start over'},4000);return}try{localStorage.removeItem('demesne_save_v1')}catch(e){}location.reload()};
+ openWinter()}
+$('wtNew').onclick=()=>{const b=$('wtNew');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Press again to erase this farm';return}window.__noSave=true;try{localStorage.removeItem('demesne_save_v1');sessionStorage.setItem('demesne_fresh','1')}catch(e){}location.reload()};
 newOrders();drawWood();
 
 // ---------- juice for hits, mining, brambles, tall grass, animals you can pet, wildlife, controller ----------
@@ -1430,7 +1437,8 @@ function pollPad(dt){const gs=navigator.getGamepads?navigator.getGamepads():[];l
  let ax=gp.axes[0]||0,az=gp.axes[1]||0;if(b(14))ax=-1;if(b(15))ax=1;if(b(12))az=-1;if(b(13))az=1;const m=Math.hypot(ax,az);PAD.mx=m>.2?ax:0;PAD.mz=m>.2?az:0;PAD.m=m>.2?m:0;
  const menu=root=>{const bs=[...root.querySelectorAll('button:not([disabled]),input[type=range]')].filter(e=>e.offsetParent!==null);if(!bs.length)return;let i=bs.indexOf(document.activeElement);const ae=document.activeElement;if(ae&&ae.type==='range'&&i>=0){const st=press(15)?5:press(14)?-5:0;if(st){ae.value=Math.max(0,Math.min(100,+ae.value+st));ae.dispatchEvent(new Event('input',{bubbles:true}));return}}const dn=press(13)||press(15)||(az>.6&&!PAD.ny),up=press(12)||press(14)||(az<-.6&&!PAD.ny);
   if(dn){i=(i+1)%bs.length;bs[i].focus()}else if(up){i=(i-1+bs.length)%bs.length;bs[i].focus()}else if(press(0)){if(i<0)bs[0].focus();else bs[i].click()}};
- if($('start').style.display!=='none'){if(PAD.con===false){}if(press(0)||press(9))$('go').click()}
+ if(window.__blocked){if(press(0)||press(9))location.reload();PAD.mx=PAD.mz=PAD.m=0}
+ else if($('start').style.display!=='none'){const nq=S.dlg==='newq',r=$(nq?'newq':'start');if(!r.contains(document.activeElement))$(nq?'nqNo':'go').focus();if(nq&&press(1))$('nqNo').click();else if(!nq&&press(9))$('go').click();else menu(r);PAD.mx=PAD.mz=PAD.m=0}
  else if(CINE.on){if(press(0)||press(1)||press(9))skipCine();PAD.mx=PAD.mz=PAD.m=0}
  else if($('winter').style.display==='flex'){if(press(1)||press(9))$('wtGo').click();else menu($('winter'));PAD.mx=PAD.mz=PAD.m=0}
  else if(S.boardOpen){if(press(1))closeBoard();else menu($('board'));PAD.mx=PAD.mz=PAD.m=0}
@@ -2017,6 +2025,11 @@ $('go').disabled=false;if(hasSave()){$('go').textContent='Continue';$('goNew').h
 $('bMus').onclick=e=>{if(AU)e.currentTarget.classList.toggle('off',!AU.toggleMusic())};$('bSnd').onclick=e=>{if(AU)e.currentTarget.classList.toggle('off',!AU.toggleSound())};
 $('bTest').onclick=()=>{for(const k in ITEMS)S[k]=(S[k]||0)+500;S.coins+=500;S.wood+=500;for(const k in S.seeds)S.seeds[k]+=500;S.energy=100;SND('coin');toast('Test: +500 of everything',2.4);hud();canvas.focus()};
 
+// a notice that stops play and saving until the page is reloaded
+function __block(title,msg){if(window.__blocked)return;window.__blocked=true;window.__noSave=true;running=false;setInterval(()=>{running=false},200);
+ const d=document.createElement('div');d.id='block';d.setAttribute('role','alertdialog');d.innerHTML=`<div><h2>${title}</h2><p>${msg}</p><button id="blockGo">Reload</button></div>`;document.body.appendChild(d);$('blockGo').onclick=()=>location.reload();$('blockGo').focus();
+ addEventListener('keydown',e=>{e.stopImmediatePropagation();if(e.key==='Enter'||e.key===' '){e.preventDefault();location.reload()}},true)}
+
 // ---------- saving: the game keeps itself every morning and when you leave the page ----------
 const SAVEK='demesne_save_v1',SAVEX=[];
 function saveGame(quiet){if(!running||CINE.on||fading&&!quiet)return false;try{
@@ -2025,8 +2038,8 @@ function saveGame(quiet){if(!running||CINE.on||fading&&!quiet)return false;try{
  for(const k in S){if(/^(act|busy|dlg|boardOpen)$/.test(k))continue;o.S[k]=S[k]}
  choppable.forEach((t,i)=>{if(!t.alive)o.trees.push([i,t.regrow===undefined?-1:t.regrow,t.stump?1:0])});
  for(const f of SAVEX)f.save&&f.save(o);
- localStorage.setItem(SAVEK,JSON.stringify(o));if(!quiet)toast('Game saved',1.6);return true}catch(e){console.log('save failed',e);return false}}
-function hasSave(){try{return !!localStorage.getItem(SAVEK)}catch(e){return false}}
+ localStorage.setItem(SAVEK,JSON.stringify(o));window.__saveFailed=false;if(!quiet)toast('Game saved',1.6);return true}catch(e){window.__saveFailed=true;console.log('save failed',e);return false}}
+function hasSave(){try{return !!localStorage.getItem('demesne_save_v1')}catch(e){return false}}
 function loadGame(){let o;try{o=JSON.parse(localStorage.getItem(SAVEK))}catch(e){return false}if(!o||o.v!==1)return false;
  Object.assign(S,o.S);S.act=null;S.dlg=null;S.boardOpen=false;
  tiles.forEach((t,i)=>{const a=o.tiles[i];if(!a)return;t.tilled=!!a[0];t.crop=a[1];t.type=a[2]||t.type;t.wet=!!a[3];drawTile(t)});
@@ -2043,12 +2056,12 @@ function loadGame(){let o;try{o=JSON.parse(localStorage.getItem(SAVEK))}catch(e)
  refreshMill();if(S.bridge)drawBridge();drawWood();renderHot();setTool(S.tool);
  if(o.pos&&!collide(o.pos[0],o.pos[1]))player.position.set(o.pos[0],hgt(o.pos[0],o.pos[1]),o.pos[1]);else player.position.set(DOOR.x,hgt(DOOR.x,DOOR.z+.8),DOOR.z+.8);
  camera.position.copy(player.position).add(camOff);camera.lookAt(player.position);tickStream(0,true);hud();renderDaily();return true}
-function continueGame(){if(!loadGame()){beginGame();return}if(AU)AU.init();applyVol();$('start').style.display='none';const w=S.weather;morningSpots();S.weather=w;canvas.focus();
+function continueGame(){if(!loadGame()){if(window.__loadFailed)__loadFailed();return}if(AU)AU.init();applyVol();$('start').style.display='none';if(!window.__spotsLoaded){const w=S.weather;S.weather='clear';morningSpots();S.weather=w}canvas.focus();
  const fd=$('fade');fd.innerHTML='';fd.style.transition='none';fd.style.opacity=1;setTimeout(()=>{fd.style.transition='opacity 1.2s ease';fd.style.opacity=0;setTimeout(()=>fd.style.transition='',1300)},120);
  running=true;TUT.on=false;banner('Welcome back',`Day ${S.day}. Everything is as you left it`,'#F3B85A')}
 function newGame(){try{localStorage.removeItem(SAVEK)}catch(e){}beginGame()}
 addEventListener('visibilitychange',()=>{if(document.hidden)saveGame(true)});addEventListener('pagehide',()=>saveGame(true));
-$('goNew').onclick=()=>{if(!hasSave()||confirm('Start a new game? Your saved game will be replaced.'))newGame()};
+$('goNew').onclick=()=>{if(hasSave())openDlg('newq');else newGame()};$('nqNo').onclick=()=>{closeDlg();$('goNew').focus()};$('nqYes').onclick=()=>{closeDlg();newGame()};
 $('go').addEventListener('click',()=>hasSave()?continueGame():beginGame());
 // ---------- three seasons, the lord's charter and the Spring Fair ----------
 const END_DAY=42,SN=['Autumn','Winter','Spring'];
@@ -2102,8 +2115,13 @@ function showSeasonCard(si){const prev=CHARTER.filter(g=>g.s===si-1),nxt=CHARTER
   :'The snow is melting off the fields and the days are milder. Nights burn only a log or two now.';
  $('wtBody').innerHTML=`<p>${intro}</p><p class="chh">Last season’s charter</p>${chList(prev)}<p class="chh">This season</p>${chList(nxt)}
  <div class="wtStats"><span><b>${S.wood}</b>logs stacked</span><span><b>${S.filled}</b>orders filled</span><span><b>${stars(S.standing)}</b>standing</span><span><b>${S.coins}</b>pennies</span></div>`;
+<<<<<<< HEAD
  openWinter()}
 function showFinale(){S.ended=true;const n=CHARTER.filter(g=>S.charter[g.id]).length;
+=======
+ $('winter').style.display='flex'}
+function showFinale(){if(S.day>END_DAY)window.__cardSeen=()=>{S.ended=true};const n=CHARTER.filter(g=>S.charter[g.id]).length;
+>>>>>>> worktree-agent-afaf5ed44fdeb36b3
  const title=n>=8?'the Lord’s Steward':n>=6?'Yeoman of Hollins End':n>=4?'Freeholder':'Cottar';
  if(S.fairIn&&!S.fairPaid){S.fairPaid=1;S.coins+=S.fairPrize===1?300:150}
  $('wtTitle').textContent='The Spring Fair';
@@ -2118,7 +2136,7 @@ function applySeason(){if(seasonIdx(S.day)===2&&!greenDone){greenDone=true;const
 function seasonCheck(){if(S.ended&&S.day<=END_DAY)S.ended=false; // older saves were marked finished by the mill
  if(S.winterShown&&S.seasonShown===undefined)S.seasonShown=1;charterTick();applySeason();
  if(S.day>END_DAY&&!S.ended){showFinale();return}
- const si=seasonIdx(S.day);if(si>(S.seasonShown||0)){S.seasonShown=si;S.winterShown=true;showSeasonCard(si);return}
+ const si=seasonIdx(S.day);if(si>(S.seasonShown||0)){window.__cardSeen=()=>{S.seasonShown=si;S.winterShown=true};showSeasonCard(si);return}
  if(S.day===END_DAY&&!S.fairBan){S.fairBan=1;setTimeout(()=>banner('The Spring Fair is today',S.fairIn?'Your basket is entered. Judging is tonight':'Bring your basket to the board before bed','#F2C25A'),2600)}
  else if(S.day===27&&!S.tithe)setTimeout(()=>banner('The tithe is due tomorrow','Pay it at the board by the end of day 28','#F2C25A'),2600)}
 // snowy days in winter
@@ -2570,7 +2588,8 @@ window.__padGift=()=>{const b=$('tkGift');if(b&&!b.disabled&&b.offsetParent!==nu
 window.__padBag=()=>openBag();window.__padMap=()=>openMap();window.__padEat=()=>eatBest();
 
 // mods: functions pushed to window.DEMESNE_MODS by mods/*.js are re-evaluated here so they see everything in this scope
-(window.DEMESNE_MODS||[]).forEach(f=>{try{eval('('+f.toString()+')')()}catch(e){console.error('mod failed',f.name,e)}});
+(window.DEMESNE_MODS||[]).forEach(f=>{try{eval('('+f.toString()+')')()}catch(e){console.error('mod failed',f.name,e);DEMESNE_MODFAIL.push(f.name)}});
+if(DEMESNE_MODFAIL.length)__block('Please reload','Part of the game did not load. Nothing will be saved until you reload, so your farm is safe.');
 window.__game={sleep:(f)=>sleep(f),finish:(T,P)=>finishAct({T,k:actKind(T),pos:P||{x:0,y:0,z:0}}),resetQ:()=>openDlg('resetq'),
 openMap,drawMap,fogReveal,FW,FH,
 newOrders:()=>newOrders(),ITEMS,

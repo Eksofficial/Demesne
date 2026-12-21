@@ -123,7 +123,8 @@ DEMESNE_MODS.push(function progress() {
   saveGame = function (q) {
     let prev = null; try { prev = localStorage.getItem(SK) } catch (e) { }
     const r = _sg(q);
-    if (r && prev) { try { const b1 = localStorage.getItem(BAK); if (b1) localStorage.setItem(BAK2, b1); localStorage.setItem(BAK, prev) } catch (e) { } }
+    // backups move at most once per in-game day, so they are a day old rather than seconds old
+    if (r && prev) { try { const b1 = localStorage.getItem(BAK); if (!b1 || JSON.parse(prev).S.day !== S.day) { if (b1) localStorage.setItem(BAK2, b1); localStorage.setItem(BAK, prev) } } catch (e) { } }
     return r;
   };
   const ok = o => o && o.v === 1 && o.S && typeof o.S.day === 'number' && Array.isArray(o.tiles);
@@ -139,14 +140,18 @@ DEMESNE_MODS.push(function progress() {
   const _lg = loadGame;
   loadGame = function () {
     let raw = null; try { raw = localStorage.getItem(SK) } catch (e) { }
+    const tryLoad = () => { try { return _lg() } catch (e) { console.log('load failed', e); return false } };
     let good = false; try { good = ok(JSON.parse(raw)) } catch (e) { }
-    let r = good ? _lg() : false;
-    if (!r) {
+    let r = good ? tryLoad() : false;
+    if (!r && raw !== null) {
+      // keep the unreadable save for rescue before anything writes over it
+      try { localStorage.setItem('demesne_save_corrupt', raw) } catch (e) { }
       for (const k of [BAK, BAK2]) {
         let b = null; try { b = localStorage.getItem(k); if (!ok(JSON.parse(b))) continue } catch (e) { continue }
         try { localStorage.setItem(SK, b) } catch (e) { continue }
-        r = _lg(); if (r) { setTimeout(() => toast('Your last save was damaged. Restored the one before it.', 6), 1500); break }
+        r = tryLoad(); if (r) { setTimeout(() => toast('Your last save was damaged. Restored an earlier one.', 6), 1500); break }
       }
+      if (!r) try { localStorage.setItem(SK, raw) } catch (e) { }
     }
     if (r) { try { migrate() } catch (e) { console.log('migrate', e) } }
     return r;
