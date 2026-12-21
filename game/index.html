@@ -797,7 +797,7 @@ const DUR={chop:1.05,dig:.95,plant:.75,harvest:.8,water:1.1,bin:.7,fire:1.6,door
 const SWING={0:'chop',1:'dig',3:'water',5:'mine',6:'slash'};
 function toolSwing(){const k=SWING[S.tool];if(k==='slash'&&!S.sword)return;const p=player.position,f={x:Math.sin(player.rotation.y),z:Math.cos(player.rotation.y)},at={x:p.x+f.x*1.1,z:p.z+f.z*1.1};
  S.combo=0;S.act={T:{kind:'swing',tool:S.tool},k,t:0,dur:{chop:.6,dig:.7,water:.85,mine:.6,slash:.5}[k],pos:{x:at.x,y:hgt(at.x,at.z),z:at.z},swing:1};
- if(k==='water')SND('water',S.act.pos,.8);else setTimeout(()=>SND(k==='slash'?'slash':'whoosh',S.act&&S.act.pos),k==='slash'?180:140)}
+ if(k==='water')SND('water',S.act.pos,.8);else if(k!=='slash')setTimeout(()=>SND('whoosh',S.act&&S.act.pos),140)}
 function whiff(A){const P=A.pos,k=A.k;
  if(k==='slash'){slash(P);return}
  if(k==='water'){emit({x:P.x,y:P.y+.5,z:P.z},14,['#BFE6F2','#FFFFFF','#8CC8DA'],{size:.06,up:.6,g:6,spread:.25,life:.6});return}
@@ -816,7 +816,7 @@ function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetIn
  const face=T.at||T.t||T.s||T.r||T.b||T.u||(T.a&&T.a.position)||(T.kind==='bridge'?{x:BX0+1,z:BZ}:T.kind==='bin'?BIN:T.kind==='door'?DOOR:T.kind==='stack'?WOOD:T.kind==='board'?BOARD:FIRE);player.rotation.y=Math.atan2(face.x-player.position.x,face.z-player.position.z);
  const k=actKind(T);if(k==='chop'||k==='mine'){const nw=performance.now()/1000;S.combo=nw-(S.lastHit||-9)<1.5?Math.min(5,(S.combo||0)+1):1}else if(k!=='slash')S.combo=0;
  S.act={T,k,t:0,dur:(DUR[k]||.6)*((k==='chop'||k==='mine')?Math.max(.62,1-.1*((S.combo||1)-1)):1),pos:{x:face.x,y:hgt(face.x,face.z),z:face.z}};
- if(k==='slash')setTimeout(()=>SND('slash',S.act&&S.act.pos),180);
+
  if(k==='water')SND('water',S.act.pos,DUR.water);if(k==='fire')SND('warm',S.act.pos);if(k==='build'||k==='mill')SND('chop',S.act.pos)}
 function bagValue(){let v=0;for(const k in ITEMS)if(!ITEMS[k].keep)v+=S[k]*PRICE(k);for(const k in S.finds)v+=S.finds[k]*FINDS[k].p;return v}
 function finishAct(A){const T=A.T;if(T.kind==='swing'){whiff(A);return}if(T.kind==='tree'&&!T.t.alive)return;if(T.kind==='spot'&&!T.s.alive)return;
@@ -1339,7 +1339,7 @@ function slash(P){const p=player.position,f={x:Math.sin(player.rotation.y),z:Mat
  for(const u of TUFTS){if(!u.alive)continue;const dx=u.x-p.x,dz=u.z-p.z,d=Math.hypot(dx,dz);if(d<2.2&&(dx*f.x+dz*f.z)/(d||1)>-.15){cutTuft(u);hit++}}
  for(const b of BRAMBLES){if(!b.alive)continue;const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);if(d<2.4&&(dx*f.x+dz*f.z)/(d||1)>.1){hitBramble(b);hit++}}
  for(const v of GOBS){if(!v.alive)continue;const dx=v.x-p.x,dz=v.z-p.z,d=Math.hypot(dx,dz);if(d<2.5&&(dx*f.x+dz*f.z)/(d||1)>-.2){gobHit(v,P);hit++}}
- if(hit){SND('snip',P);camShake=Math.max(camShake,.1)}if(hit>2)hitStop=Math.max(hitStop,.05)}
+ if(hit){SND('snip',P);camShake=Math.max(camShake,.1)}else SND('slash',P);if(hit>2)hitStop=Math.max(hitStop,.05)}   // the swing whoosh only when nothing was hit
 // ---- petting the farm animals ----
 function petAnimal(a){const u=a.userData,ap={x:a.position.x,y:a.position.y,z:a.position.z};SND('pet',ap);if(u.type==='Cow'&&rnd()<.5)setTimeout(()=>SND('moo',ap),300);punch(a,.07);
  for(let i=0;i<3;i++)setTimeout(()=>popText({x:ap.x+R(-.4,.4),y:ap.y-.2+i*.25,z:ap.z},'♥','#FF8FA8',true),i*150);sparkle({x:ap.x,y:ap.y+1,z:ap.z},16,'#FFB0C4',{r:.6,h:.6,up:1,life:1.1});
