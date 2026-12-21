@@ -38,6 +38,8 @@ DEMESNE_MODS.push(function day0Mod() {
   const step = t => TSTEPS.find(s => s.t === t);
   const walk = step('Take a walk'), chop = step('Chop down a tree'), harv = step('Harvest a ripe cabbage'), stack = step('Stack your logs');
   const later = TSTEPS.filter(s => s !== walk && s !== chop && s !== harv && s !== stack);
+  // nothing ripe left to pick (already harvested, or reloaded afterwards): the lesson is over
+  const harvDone = harv.done; harv.done = () => harvDone() || !tiles.some(t => t.crop >= 0 && ripe(t));
   harv.h = () => `Those are ripe cabbages. Walk up to the marked one and press ${useName()} to pick it with your hands.`;
   const chopH = chop.h; chop.h = () => on() ? `${pickTool(0)}, walk up to the marked tree and hold ${useName()}. It takes a few chops.` : chopH();
   const chopS = chop.start; chop.start = () => { unlock(0, 'Wood keeps the house warm'); chopS() };
@@ -60,7 +62,7 @@ DEMESNE_MODS.push(function day0Mod() {
   const day1Steps = later;
 
   const setSteps = list => { TSTEPS.length = 0; TSTEPS.push(...list) };
-  const begin = i => { TUT.on = true; TUT.i = i; TUT.wait = false; const s = TSTEPS[i]; s.start && s.start(); $('tut').style.display = 'block'; showTut() };
+  const begin = i => { delete S.tutNext; TUT.on = true; TUT.i = i; TUT.wait = false; const s = TSTEPS[i]; s.start && s.start(); $('tut').style.display = 'block'; showTut() };
 
   // skipping the lessons still hands you every tool
   const unlockAll = () => { if (on()) { S.unl = [0, 1, 2, 3, 4, 5, 6]; paintHot() } };
@@ -85,7 +87,7 @@ DEMESNE_MODS.push(function day0Mod() {
     if (on()) {
       S.day = 0; S.day0 = 0; delete S.unl; S.tutDay = 1; paintHot(); body();
       const redo = TUT.on; TUT.on = false; $('tut').style.display = 'none'; tmk.visible = false;
-      setSteps(day1Steps);
+      setSteps(day1Steps); if (redo) S.tutNext = day1Steps[0].t;
       const r = _sl(forced);
       // the second half of the lessons waits for morning
       const wait = setInterval(() => {
@@ -101,15 +103,21 @@ DEMESNE_MODS.push(function day0Mod() {
   const restore = () => {
     body(); paintHot();
     if (on()) { setSteps(day0Steps); if (!unl().includes(S.tool)) setTool(4) }
+    else if (S.tutDay === 1) setSteps(day1Steps);
   };
   const _cg = continueGame;
   continueGame = function () {
     const r = _cg();
+    if (!running) return r;
     restore();
-    if (S.day0) {
-      const have = unl(), next = !have.includes(1) ? 1 : !have.includes(2) ? 2 : !have.includes(3) ? 3 : !have.includes(0) ? 5 : !have.includes(5) ? 7 : 8;
-      setTimeout(() => begin(next), 800);
+    // the saved lesson title ('' once finished or skipped); older saves have none, so guess day 0 from the tools
+    let at = window.__tutSaved;
+    if (at === undefined && S.day0) {
+      const have = unl();
+      at = day0Steps[!have.includes(1) ? 1 : !have.includes(2) ? 2 : !have.includes(3) ? 3 : !have.includes(0) ? 5 : !have.includes(5) ? 7 : 8].t;
     }
+    const i = at ? TSTEPS.findIndex(s => s.t === at) : -1;
+    if (i >= 0) { S.tutNext = at; setTimeout(() => begin(i), 800) }
     return r;
   };
 

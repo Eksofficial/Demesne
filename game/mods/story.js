@@ -123,6 +123,7 @@ DEMESNE_MODS.push(function storyMod() {
       if ((b.at === 'dawn' && dawn) || (b.at === 'dusk' && dusk)) {
         if (b.at === 'dawn' && S.day > b.day + 2) { g.beats[b.id] = -1; continue; } // slept through it: it simply happened offscreen
         if (b.at === 'dusk' && S.day > b.day + (b.id === 'harvest' ? 0 : 1)) { g.beats[b.id] = -1; continue; } // an evening scene missed by a night (the harvest feast is autumn's last night only)
+        saveGame(true); // saving is refused during a scene, and a reload before this flag is set replays it
         g.beats[b.id] = S.day; b.run(); break;
       }
     }
