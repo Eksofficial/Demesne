@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Demesne Audio Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="studio.css">
+</head><body>
+<div id="app">
+ <header id="top">
+  <b class="logo">DAU <span>Demesne Audio Studio</span></b>
+  <button id="bNew" title="New empty project">New</button>
+  <button id="bDefault" title="Reload the game's default (synth) project">Default</button>
+  <button id="bOpen" title="Open project JSON (Ctrl+O)">Open</button>
+  <button id="bSave" title="Download project JSON (Ctrl+S)">Save</button>
+  <button id="bImport" title="Import audio files (or drop them anywhere)">Import audio</button>
+  <button id="bGame" title="Store this project so the game page uses it on next load, and push it to a running game">Use in game</button>
+  <span class="sp"></span>
+  <span id="status" class="dim"></span>
+  <span id="link" class="pill off" title="BroadcastChannel link to the game (open index.html?studio=1)">game: not linked</span>
+  <button id="bAudio" class="accent">Start audio</button>
+  <button id="bPanic" title="Stop all sounds (Esc)">Stop all</button>
+  <canvas id="mMeter" width="90" height="16" title="Master"></canvas>
+  <input id="fileOpen" type="file" accept=".json,application/json" hidden>
+  <input id="fileAudio" type="file" accept="audio/*" multiple hidden>
+ </header>
+ <aside id="tree"><div class="tsearch"><input id="tq" placeholder="Filter (Ctrl+F)" spellcheck="false"></div><div id="treeBody"></div></aside>
+ <section id="center">
+  <nav class="tabs" id="ctabs"><button data-v="editor" class="on">Editor</button><button data-v="mixer">Mixer</button><button data-v="space">Space (live 3D)</button></nav>
+  <div id="vEditor" class="view on"></div>
+  <div id="vMixer" class="view"></div>
+  <div id="vSpace" class="view"></div>
+ </section>
+ <section id="bottom">
+  <nav class="tabs" id="btabs"><button data-v="transport" class="on">Transport</button><button data-v="profiler">Profiler</button><button data-v="log">Log</button></nav>
+  <div id="vTransport" class="view on"></div>
+  <div id="vProfiler" class="view"></div>
+  <div id="vLog" class="view"></div>
+ </section>
+ <div id="drop">Drop audio files to import. Drop onto a selected Sound to assign it (hold Shift to create a new Sound instead).</div>
+ <div id="menu" hidden></div>
+</div>
+<script src="dau.js"></script>
+<script src="studio.js"></script>
+</body></html>
