@@ -6,9 +6,13 @@ DEMESNE_MODS.push(function tutorialMod() {
   const at = i => TSTEPS.findIndex(s => s.t === i);
   const extra = [
     { t: 'Step inside the cottage', h: () => `Walk to the cottage door and press ${useName()}. Gran’s book is on the table.`,
-      at: () => ({ x: DOOR.x, y: hgt(DOOR.x, DOOR.z) + 3.2, z: DOOR.z }), done: () => !!(window.__interior && __interior.isIn()) },
+      at: () => ({ x: DOOR.x, y: hgt(DOOR.x, DOOR.z) + 3.2, z: DOOR.z }), done: () => !!(window.__interior && __interior.isIn(player.position.x, player.position.z)) },
     { t: 'Eat something', h: () => 'You are weak with hunger, so work is slow. Open your bag (B) and eat, or press F.',
-      start() { TUT.n0 = S.nour || 0 }, done: () => (S.nour || 0) > TUT.n0 }
+      start() {
+        TUT.n0 = S.nour || 0;
+        // nothing cooked yet on the first morning: Gran left one bowl behind
+        if (!DISHK.some(k => S[k] > 0)) { S.pottage = (S.pottage || 0) + 1; toast('There is still a bowl of Gran’s pottage by the hearth. It is in your bag.', 5) }
+      }, done: () => (S.nour || 0) > TUT.n0 }
   ];
   const k = at('Read the order board');
   TSTEPS.splice(k < 0 ? TSTEPS.length : k, 0, ...extra);

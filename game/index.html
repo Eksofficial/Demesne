@@ -1300,7 +1300,7 @@ function oldWinterCheck(){if(S.day<=AUTUMN_DAYS||S.winterShown)return;S.winterSh
  $('wtBody').innerHTML=`<p>${ok?'The woodpile is stacked high and the cottage will stay warm.':`The woodpile has ${S.wood} of the ${WINTER_GOAL} logs it needs. Winter nights burn 4 logs each.`}</p>
  <div class="wtStats"><span><b>${S.wood}</b>logs stacked</span><span><b>${S.filled}</b>orders filled</span><span><b>${stars(S.standing)}</b>standing</span><span><b>${S.coins}</b>pennies</span></div><p>${S.mill>=4?'Down by the weir, the old mill is turning, and Bram has bread to share all winter.':'Down by the weir, the old mill still stands idle. You can keep working on it.'}</p>`;
  $('winter').style.display='flex'}
-$('wtGo').onclick=()=>{$('winter').style.display='none';canvas.focus()};$('wtNew').onclick=()=>{try{localStorage.removeItem('demesne_save_v1')}catch(e){}location.reload()};
+$('wtGo').onclick=()=>{$('winter').style.display='none';canvas.focus()};$('wtNew').onclick=()=>{const b=$('wtNew');if(!b._sure){b._sure=1;b.textContent='Erase your save? Press again';setTimeout(()=>{b._sure=0;b.textContent='Start over'},4000);return}try{localStorage.removeItem('demesne_save_v1')}catch(e){}location.reload()};
 newOrders();drawWood();
 
 // ---------- juice for hits, mining, brambles, tall grass, animals you can pet, wildlife, controller ----------
@@ -1806,8 +1806,8 @@ function millFinale(){running=false;const M=MILL,y=hgt(M.x,M.z);
     VILL.forEach((v,i)=>{v.cheer=true;v.x=M.x-1.8+i*1.6;v.z=M.z+4.6+(i===1?.6:0);v.g.rotation.y=Math.PI});
     player.position.set(M.x+.4,hgt(M.x+.4,M.z+5.4),M.z+5.4);player.rotation.y=Math.PI;S.act={T:{kind:'cheer'},k:'cheer',t:0,dur:3,pos:{x:M.x,y,z:M.z}};fw();SND('level')}},
   {d:3.6,a:V3(M.x+1,8,M.z+15),b:()=>V3(player.position.x+camOff.x,player.position.y+camOff.y,player.position.z+camOff.z),la:V3(M.x+.5,2.2,M.z),lb:()=>V3(player.position.x,player.position.y+.5,player.position.z),cap:'The mill turns again.'}],
-  ()=>{running=true;VILL.forEach(v=>{v.cheer=false;vAnim(v,'Idle',{force:1})});banner('The mill turns again!','Bram will share 40 pennies with you every morning','#FFD27A');showFinale()})}
-function showFinale(){const n=Object.keys(S.seen).length,fr=Object.values(S.fr).reduce((a,b)=>a+b,0);
+  ()=>{running=true;VILL.forEach(v=>{v.cheer=false;vAnim(v,'Idle',{force:1})});banner('The mill turns again!','Bram will share 40 pennies with you every morning','#FFD27A');showMillFinale()})}
+function showMillFinale(){const n=Object.keys(S.seen).length,fr=Object.values(S.fr).reduce((a,b)=>a+b,0);
  $('fnBody').innerHTML=`<p>You mended the old mill on day ${S.day}. Bram will share 40 pennies with you every morning, and the village has bread again.</p>
  <div class="wtStats"><span><b>${S.day}</b>days on the farm</span><span><b>${S.filled}</b>orders filled</span><span><b>${n}</b>things discovered</span><span><b>${fr}</b>friendship</span></div>
  <p>${S.day<=AUTUMN_DAYS?`Winter still comes on day ${AUTUMN_DAYS+1}. Keep the woodpile growing.`:'The farm is yours to enjoy.'}</p>`;openDlg('finale')}
@@ -2114,7 +2114,8 @@ let greenDone=false,snapSnow=true,SNV=0;
 function applySeason(){if(seasonIdx(S.day)===2&&!greenDone){greenDone=true;const G=LEAFPAL.Green,c=new THREE.Color();
   for(const px of INSTS){if(!/Orange|Yellow/.test(px.material.name||''))continue;for(let i=0;i<px.cols.length/3;i++){c.set(G[Math.floor(Math.random()*G.length)]).convertSRGBToLinear();c.toArray(px.cols,i*3)}fillInst(px)}
   choppable.forEach(t=>{if(t.g)t.g.traverse(o=>{if(o.isMesh&&/Orange|Yellow/.test(o.material.name))o.material.color=C(G[Math.floor(Math.random()*G.length)])});if(t.leaf!==LEAFPAL.Pine)t.leaf=G})}}
-function seasonCheck(){if(S.winterShown&&S.seasonShown===undefined)S.seasonShown=1;charterTick();applySeason();
+function seasonCheck(){if(S.ended&&S.day<=END_DAY)S.ended=false; // older saves were marked finished by the mill
+ if(S.winterShown&&S.seasonShown===undefined)S.seasonShown=1;charterTick();applySeason();
  if(S.day>END_DAY&&!S.ended){showFinale();return}
  const si=seasonIdx(S.day);if(si>(S.seasonShown||0)){S.seasonShown=si;S.winterShown=true;showSeasonCard(si);return}
  if(S.day===END_DAY&&!S.fairBan){S.fairBan=1;setTimeout(()=>banner('The Spring Fair is today',S.fairIn?'Your basket is entered. Judging is tonight':'Bring your basket to the board before bed','#F2C25A'),2600)}
