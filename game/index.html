@@ -475,6 +475,11 @@ const PC={};function mparts(n){if(PC[n])return PC[n];const sc=MD[n].scene,b=mbox
 // trees between the camera and the farmer fade out with a soft dither, so they never block the view
 const FADE={value:12},PLU={value:new THREE.Vector3(0,-99,0)};function camFade(m){m.onBeforeCompile=sh=>{sh.uniforms.uFade=FADE;sh.uniforms.uPl=PLU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 fw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nfw=instanceMatrix*fw;\n#endif\nvFW=(modelMatrix*fw).xyz;}');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;uniform float uFade;uniform vec3 uPl;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n{float fd=distance(vFW,cameraPosition);vec2 q=mod(floor(gl_FragCoord.xy),4.);float th=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(smoothstep(uFade-.6,uFade+.6,fd)<th+.03)discard;vec3 ab=uPl-cameraPosition;float tt=clamp(dot(vFW-cameraPosition,ab)/dot(ab,ab),0.,1.);float dl=distance(vFW,cameraPosition+ab*tt);if(tt<.93&&vFW.y>uPl.y+.25&&smoothstep(2.5,3.4,dl)<th+.03)discard;}')};m.customProgramCacheKey=()=>'camfade'}
+const FINE_R=15,FINE={off:false,t:0,n:0,slow:0};
+// the finer close-up models are a luxury: if the frame rate sits under 55 for a while they are dropped for the rest of the visit
+function watchFine(now){const f=FINE;if(f.off||window.__keepFine)return;const d=now-(f.last||now);f.last=now;if(d<=0||d>1500||document.hidden){f.t=f.n=f.slow=0;return}
+ f.t+=d;f.n++;if(f.t<2000)return;const fps=f.n*1000/f.t;f.t=f.n=0;f.age=(f.age||0)+1;if(f.age<4)return;f.slow=fps<55?f.slow+1:0;if(f.slow>=3){f.off=true;CULL.dirty=true}}
+(function wf(now){watchFine(now);requestAnimationFrame(wf)})(performance.now());
 const CHS=24,CHUNKS=new Map(),INSTS=[];let VISK=new Set(),NEARK=new Set(),visGen=0;
 function chunkOf(x,z){const i=Math.floor(x/CHS),j=Math.floor(z/CHS),k=i+','+j;let c=CHUNKS.get(k);if(!c){c={k,x:(i+.5)*CHS,z:(j+.5)*CHS};CHUNKS.set(k,c)}return c}
 // one instanced mesh per model part, but it only holds the copies that can be seen: in chunks near the camera, and then
@@ -492,15 +497,18 @@ function instSeen(M,o,bs,cast){if(!CULL.on||!CULL.ready)return true;
  const L=CULL.L,t=Math.max(0,(y+r-CULL_FLOOR)/Math.max(.05,L.y)),ex=x-L.x*t,ey=y-L.y*t,ez=z-L.z*t;
  for(q=0;q<6;q++){const n=P[q].normal,w=P[q].constant;if(n.x*x+n.y*y+n.z*z+w<-r&&n.x*ex+n.y*ey+n.z*ez+w<-r)return false}
  return true}
-function fillInst(px){const im=px.im,lo=px.lo,MA=im.instanceMatrix.array,CA=im.instanceColor.array,M=px.mats,CO=px.cols;let k=0,j=0;px.slot.fill(-1);
+function fillInst(px){const im=px.im,lo=px.lo,MA=im.instanceMatrix.array,CA=im.instanceColor.array,M=px.mats,CO=px.cols;let k=0,j=0,q=0;px.slot.fill(-1);px.hslot.fill(-1);
+ const hi=px.hi,HM=hi&&hi.instanceMatrix.array,HC=hi&&hi.instanceColor.array,hbs=hi&&hi.geometry.boundingSphere,PP=player.position,fineR=hi&&CFG.q===2&&!FINE.off?FINE_R*FINE_R:0;
  const bs=im.geometry.boundingSphere,cast=im.castShadow,LM=lo&&lo.instanceMatrix.array,LC=lo&&lo.instanceColor.array,lbs=lo&&lo.geometry.boundingSphere;
  for(const key of VISK){const idx=px.by.get(key);if(!idx)continue;const near=!lo||NEARK.has(key);
   for(const i of idx){const o=i*16,c=i*3;
+   if(fineR){const dx=M[o+12]-PP.x,dz=M[o+14]-PP.z;if(dx*dx+dz*dz<fineR){if(!instSeen(M,o,hbs,cast))continue;for(let n=0;n<16;n++)HM[q*16+n]=M[o+n];HC[q*3]=CO[c];HC[q*3+1]=CO[c+1];HC[q*3+2]=CO[c+2];px.hslot[i]=q++;continue}}
    if(near){if(!instSeen(M,o,bs,cast))continue;for(let n=0;n<16;n++)MA[k*16+n]=M[o+n];CA[k*3]=CO[c];CA[k*3+1]=CO[c+1];CA[k*3+2]=CO[c+2];px.slot[i]=k++}
    else{if(!instSeen(M,o,lbs,false))continue;for(let n=0;n<16;n++)LM[j*16+n]=M[o+n];LC[j*3]=CO[c];LC[j*3+1]=CO[c+1];LC[j*3+2]=CO[c+2];j++}}}
  im.count=k;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;
+ if(hi){hi.count=q;hi.instanceMatrix.needsUpdate=true;hi.instanceColor.needsUpdate=true}
  if(lo){lo.count=j;lo.instanceMatrix.needsUpdate=true;lo.instanceColor.needsUpdate=true}}
-window.__cull={state:CULL,run:()=>cullInst(),insts:INSTS}; // test hook
+window.__fine=FINE;FINE.watch=watchFine;window.__cull={state:CULL,run:()=>cullInst(),insts:INSTS}; // test hook
 // called just before drawing, once the camera and sun are in place
 sun.shadow.camera.updateProjectionMatrix();
 function cullInst(){camera.updateMatrixWorld();camera.getWorldDirection(_cullD);_cullL.subVectors(sun.position,sun.target.position).normalize();const e=camera.projectionMatrix.elements,C0=CULL;
@@ -528,9 +536,11 @@ function instModel(n,list,o={}){const out=[];if(!list.length)return out;const c=
    const pal=o.pal&&o.pal[p.m.name];c.set(pal?pick(pal):jitter(base,o.jit===undefined?.08:o.jit)).convertSRGBToLinear();c.toArray(cols,i*3);im.setColorAt(i,c)});
   im.castShadow=o.shadow!==false;im.receiveShadow=true;im.frustumCulled=false;im.count=0;scene.add(im);
   let lo=null;if((o.lod||n+'_lo')&&MD[o.lod||n+'_lo']){const lp=mparts(o.lod||n+'_lo')[out.length];if(lp){if(!lp.g.boundingSphere)lp.g.computeBoundingSphere();const lm=lp.m.clone();lm.color.set(0xffffff);if(o.fade)camFade(lm);lo=new THREE.InstancedMesh(lp.g,lm,list.length);lo.setColorAt(0,c.set('#fff'));lo.castShadow=false;lo.receiveShadow=true;lo.frustumCulled=false;lo.count=0;scene.add(lo)}}
-  const px={im,mats,cols,by,slot:new Int32Array(list.length).fill(-1),material:m,getColorAt(i,col){return col.fromArray(cols,i*3)},
-   setMatrixAt(i,mx){mx.toArray(mats,i*16);const k=this.slot[i];if(k>=0){mx.toArray(im.instanceMatrix.array,k*16);im.instanceMatrix.needsUpdate=true}else CULL.dirty=true},instanceMatrix:{needsUpdate:false}};
-  if(lo)px.lo=lo;INSTS.push(px);if(VISK.size)fillInst(px);out.push(px)}return out}
+  // a finer copy for the few right beside her, where the model has one (see fillInst)
+  let hi=null;if(MD[n+'_hi']){const hp=mparts(n+'_hi')[out.length];if(hp){if(!hp.g.boundingSphere)hp.g.computeBoundingSphere();const hm=hp.m.clone();hm.color.set(0xffffff);if(o.fade)camFade(hm);if(/^Grass/.test(n))bendMat(hm);hi=new THREE.InstancedMesh(hp.g,hm,list.length);hi.setColorAt(0,c.set('#fff'));hi.castShadow=im.castShadow;hi.receiveShadow=true;hi.frustumCulled=false;hi.count=0;scene.add(hi)}}
+  const px={im,mats,cols,by,slot:new Int32Array(list.length).fill(-1),hslot:new Int32Array(list.length).fill(-1),material:m,getColorAt(i,col){return col.fromArray(cols,i*3)},
+   setMatrixAt(i,mx){mx.toArray(mats,i*16);const k=this.slot[i],h=this.hslot[i];if(k>=0){mx.toArray(im.instanceMatrix.array,k*16);im.instanceMatrix.needsUpdate=true}else if(h>=0){mx.toArray(hi.instanceMatrix.array,h*16);hi.instanceMatrix.needsUpdate=true}else CULL.dirty=true},instanceMatrix:{needsUpdate:false}};
+  if(lo)px.lo=lo;if(hi)px.hi=hi;INSTS.push(px);if(VISK.size)fillInst(px);out.push(px)}return out}
 // stream the world around where the camera is looking: only nearby chunks are drawn
 const _sv=new THREE.Vector3();let streamT=0;
 function tickStream(dt,force){streamT-=dt;if(streamT>0&&!force)return;streamT=.25;camera.getWorldDirection(_sv);const fl=Math.hypot(_sv.x,_sv.z)||1;
@@ -692,7 +702,7 @@ for(const nm in FOREST)INST[nm]=instModel(nm,FOREST[nm],{pal:palFor(nm),fade:tru
  const n=pick(['Rock_3','Rock_5','Rock_Moss_4','Rock_Moss_6']);const a=[x,hgt(x,z)-.4,z,R(2.2,5.5),R(0,6.28),R(.7,1.3)];if(passW(x,z,CUTS))a[3]=.001;(RK[n]=RK[n]||[]).push(a);k++}
  for(const n in RK)instModel(n,RK[n],{pal:{},jit:.1})}
 // grass, small plants, flowers and bushes
-{const GR={},put=(n,a)=>(GR[n]=GR[n]||[]).push(a);const GRASS=['#A7AE5C','#B3B062','#9CA65A','#BDB067','#8F9C52'];
+{const GR={},put=(n,a)=>(GR[n]=GR[n]||[]).push(a);const GRASS=['#BFAE52','#CCB257','#AEA650','#D4B45C','#A09A4A'];
  for(let k=0;k<Math.round(3400*DK);){const x=R(-28*WK,28*WK),z=R(-34*WK,16*WK);if(Math.abs(x-riverX(z))<RW+.6)continue;if(x>PX0-.2&&x<PX0+COLS+.2&&z>PZ0-.2&&z<PZ0+ROWS+.2)continue;if(((x-FIRE.x)/2.2)**2+((z-FIRE.z)/2)**2<1)continue;
   const y=hgt(x,z),nm=pick(['Grass','Grass_2','Grass_Short','Grass']);put(nm,[x,y-.03,z,R(.32,.55)*(nm==='Grass_Short'?1.6:1),R(0,6.28)]);
   if(rnd()<.12)put('Flowers',[x+.2,y-.02,z+.1,R(.4,.6),R(0,6.28)]);k++}
@@ -711,7 +721,7 @@ function makeTree(x,z,kind){const nm=pick(TREES[kind]),y=hgt(x,z);const g=model(
 WILD.forEach(w=>{const[x,,z]=w.a;const t={x,z,y:hgt(x,z),inst:w,rar:rarOf(x,z),hp:Math.round(TREEHP*RARHP[rarOf(x,z)]),alive:true,fall:0,dir:0,shake:0,kind:/Pine/.test(w.nm)?'pine':'round',r:.55,wild:true};choppable.push(t);solids.push(t)});
 const _m0=new THREE.Matrix4().makeScale(0,0,0),_col=new THREE.Color();
 function realize(t){if(t.g)return;const w=t.inst,ims=INST[w.nm],parts=mparts(w.nm),[x,y,z,s,ry,ys]=w.a;const g=new THREE.Group(),inner=new THREE.Group();
- parts.forEach((p,k)=>{const im=ims[k];im.getColorAt(w.i,_col);const m=im.material.clone();camFade(m);m.color.copy(_col);const me=new THREE.Mesh(p.g,m);me.castShadow=true;me.receiveShadow=true;inner.add(me);
+ parts.forEach((p,k)=>{const im=ims[k],geo=im.hi&&im.hslot[w.i]>=0?im.hi.geometry:p.g;im.getColorAt(w.i,_col);const m=im.material.clone();camFade(m);m.color.copy(_col);const me=new THREE.Mesh(geo,m);me.castShadow=true;me.receiveShadow=true;inner.add(me);
   if(/Green|Orange|Yellow/.test(p.m.name)){const h='#'+_col.clone().convertLinearToSRGB().getHexString();t.leaf=[h,jitter(h,.12),jitter(h,.2)]}
   im.setMatrixAt(w.i,_m0);im.instanceMatrix.needsUpdate=true});
  inner.scale.set(s,s*(ys||1),s);inner.rotation.y=ry||0;g.add(inner);g.userData.inner=inner;g.position.set(x,y,z);scene.add(g);t.g=g;if(!t.leaf)t.leaf=LEAFPAL.Green}

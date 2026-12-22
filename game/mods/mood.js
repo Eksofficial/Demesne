@@ -61,7 +61,7 @@ DEMESNE_MODS.push(function mood() {
   function tickMine() {
     const ck = typeof caveK === 'number' ? caveK : 0;
     if (!mask) buildMask(); mask.visible = ck > .02; mask.material.opacity = Math.min(1, ck * 1.6);
-    const hide = ck > .45; if (hide !== vegHidden) { vegHidden = hide; for (const px of INSTS) px.im.visible = !hide; for (const px of INSTS) if (px.lo) px.lo.visible = !hide }
+    const hide = ck > .45; if (hide !== vegHidden) { vegHidden = hide; for (const px of INSTS) px.im.visible = !hide; for (const px of INSTS) if (px.lo) px.lo.visible = !hide; for (const px of INSTS) if (px.hi) px.hi.visible = !hide }
     { const L2 = window.__life2; if (L2) { const out = ck < .05; for (const o of L2.mist) o.visible = out; if (!out) L2.leaves.visible = false } }
     if (ck > .01) {
       sun.intensity *= 1 - .97 * ck; hemi.intensity *= 1 - .9 * ck;

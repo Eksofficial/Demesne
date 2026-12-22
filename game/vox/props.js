@@ -160,10 +160,10 @@ function bark(x, y, z, base) {
 // leafMode: 'G' -> class1 'Green'; 'O' -> 'Orange' (+ some 'Yellow' blobs); fams as FAMS indices
 function oak(seed, P) {
   P = P || {};
-  const Q = P.Q || .54, q = n => n * Q;
+  const fine = !!window.__hi, Q = fine ? .74 : P.Q || .54, q = n => n * Q;   // fine = the close-up variant
   const R = mulberry(seed * 977 + 13), v = new Vox(36, 44, 36), cx = 18, cz = 18;
-  const th = Math.round(q((P.th || 15) + (R() * 4 | 0))), wob = R() * TAU, thick = P.thick || 1;
-  const tp = y => [cx + Math.sin(y * .2 + wob) * 1.1, cz + Math.cos(y * .18 + wob) * 1.1];
+  const th = Math.round(q((P.th || 15) + (R() * 4 | 0))), wob = R() * TAU, thick = P.thick || 1, bend = fine ? 2.3 : 1.1;
+  const tp = y => [cx + Math.sin(y * .2 + wob) * bend, cz + Math.cos(y * .18 + wob) * bend];
   for (let y = 0; y <= th; y++) {
     const t = y / th, [tx, tz] = tp(y);
     const r = Math.max(1.6, q(4.3 - 1.7 * t + (y < 4 ? (4 - y) * .6 : 0)) * thick);
@@ -192,6 +192,7 @@ function oak(seed, P) {
     const cls = auto && i % 3 === 2 ? 2 : 1;
     v.blob(b.cx, b.cy, b.cz, b.rx, b.ry, b.rz, (x, y, z, d) => {
       if (d > .7 && hash3(x * 3 + 1, y * 3, z * 3 + seed) < .1) return 0;
+      if (fine && d > .45 && hash3(x, y, z + seed) < .2) return 0;   // a ragged, leafy edge
       return leafV(x, y, z, b, d, seed, cls, fams);
     }, .55, seed * 7 + i);
   });
@@ -202,7 +203,7 @@ function oak(seed, P) {
   }
   const cl = [null, LEAF(auto ? 'Orange' : 'Green'), LEAF('Yellow')];
   litPass(v);
-  return build(v, { jit: .07, classes: cl, h: P.h || 2.6, down: window.__treeDown === undefined ? 0 : window.__treeDown, soft: window.__treeSoft === undefined ? 2 : window.__treeSoft });
+  return build(v, { jit: .07, classes: cl, h: P.h || 2.6, down: window.__treeDown === undefined ? 0 : window.__treeDown, soft: fine ? 0 : window.__treeSoft === undefined ? 2 : window.__treeSoft });
 }
 // glb heights: 2.48,3.12,3.46,2.78,2.53 ; autumn 2.48,3.12,3.46,2.78
 const OAKV = [
@@ -353,6 +354,15 @@ function grass(seed, n, hmin, hmax, hm) {
   return boxesGroup(bx, [null, { name: 'Green', color: 0xFFFFFF, gain: 1.6 }], hm);
 }
 reg('Grass', () => grass(1, 5, 8, 14, 1.01)); reg('Grass_2', () => grass(2, 5, 9, 17, 1.2)); reg('Grass_Short', () => grass(3, 4, 3, 6, .4));
+function grassFine(seed, n, hmin, hmax, hm) {
+  const R = mulberry(seed * 37 + 1), bx = [], shade = [0x6A7A4A, 0xC8C49A, 0xFFF6D0];
+  for (let i = 0; i < n; i++) {
+    const a = R() * TAU, d = Math.sqrt(R()) * 3.4, x = Math.cos(a) * d * .1, z = Math.sin(a) * d * .1, h = (hmin + R() * (hmax - hmin)) * .1, lx = (R() - .5) * .12, lz = (R() - .5) * .1, w = .05;
+    for (let k = 0; k < 3; k++) bx.push({ cls: 1, x: x + lx * k, y: h * k / 3, z: z + lz * k, w, d: w, h: h / 3, lo: shade[k], hi: shade[k] });
+  }
+  return boxesGroup(bx, [null, { name: 'Green', color: 0xFFFFFF, gain: 1.6 }], hm);
+}
+reg('Grass_hi', () => grassFine(1, 9, 7, 15, 1.01)); reg('Grass_2_hi', () => grassFine(2, 9, 8, 18, 1.2)); reg('Grass_Short_hi', () => grassFine(3, 7, 3, 7, .4));
 function flowers() {
   const R = mulberry(5), C = [0xE86C9A, 0xF2E3A5, 0xB59ADB, 0xF0A646, 0x6FB7E0], bx = [];
   for (let i = 0; i < 3; i++) {
@@ -552,6 +562,11 @@ reg('cr_Mushroom_2', mushroom);
 ['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_4','CommonTree_5','CommonTree_Autumn_1','CommonTree_Autumn_2','CommonTree_Autumn_3','CommonTree_Autumn_4','BirchTree_Autumn_1','PineTree_1','PineTree_3','PineTree_Autumn_2','Bush_1','Bush_2','BushBerries_1','Rock_3','Rock_5','Rock_Moss_4','Rock_Moss_6'].forEach(n => {
   const f = VOXGEN[n]; if (!f) return;
   VOX.reg(n + '_lo', () => { window.__lod = 1; try { return f() } finally { window.__lod = 0 } });
+});
+// the close-up trees: finer cubes, a bending trunk and a ragged crown
+['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_4','CommonTree_5','CommonTree_Autumn_1','CommonTree_Autumn_2','CommonTree_Autumn_3','CommonTree_Autumn_4'].forEach(n => {
+  const f = VOXGEN[n]; if (!f) return;
+  VOX.reg(n + '_hi', () => { window.__hi = 1; try { return f() } finally { window.__hi = 0 } });
 });
 VOXP.R3 = R3; VOXP.chA = chA; VOXP.tintC = tintC; VOXP.LEAF = LEAF; VOXP.leafV = leafV; VOXP.bark = bark; VOXP.reg = reg; VOXP.CM = CM; VOXP.meshC = meshC;
 })();
