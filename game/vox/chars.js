@@ -36,6 +36,15 @@
     return o;
   }
 
+  // Halfway between the usual figure and one twice as fine: the 4x rounded grid sampled at 3x, mirrored about the middle so
+  // eyes and hands stay even. Used for the player only.
+  function finer(v) {
+    const f = refine(refine(v)), n = [f.w, f.h, f.d].map(k => Math.max(1, Math.round(k * .75))), o = new Vox(n[0], n[1], n[2]);
+    const src = (x, m, k) => x < m / 2 ? Math.floor((x + .5) * k / m) : k - 1 - Math.floor((m - 1 - x + .5) * k / m);
+    for (let y = 0; y < n[1]; y++) for (let z = 0; z < n[2]; z++) for (let x = 0; x < n[0]; x++) { const c = f.get(src(x, n[0], f.w), src(y, n[1], f.h), src(z, n[2], f.d)); if (c) o.a[o.idx(x, y, z)] = c; }
+    return { v: o, s: [n[0] / v.w, n[1] / v.h, n[2] / v.d] };
+  }
+
   // ---------------------------------------------------------------- rig builder
   function mkRig() {
     const R = { bones: {}, order: [], par: {}, rest: {}, parts: [], alias: {}, fine: window.VOXFINE !== false };
@@ -52,12 +61,12 @@
       const idx = {}; R.order.forEach((n, i) => idx[n] = i);
       const acc = { lit: { p: [], n: [], c: [], i: [], s: [] }, glow: { p: [], n: [], c: [], i: [], s: [] } };
       for (const pt of R.parts) {
-        const fs = R.fine ? .5 : 1;
-        const g = R.fine ? meshVox(refine(pt.vox), { ox: pt.pivot[0] * 2, oy: pt.pivot[1] * 2, oz: pt.pivot[2] * 2, jit: pt.jit * .8 }) : meshVox(pt.vox, { ox: pt.pivot[0], oy: pt.pivot[1], oz: pt.pivot[2], jit: pt.jit }), w = wp[pt.bone], bi = idx[pt.bone];
+        const F = R.mid ? finer(pt.vox) : null, sc = F ? F.s : R.fine ? [2, 2, 2] : [1, 1, 1], grid = F ? F.v : R.fine ? refine(pt.vox) : pt.vox;
+        const g = meshVox(grid, { ox: pt.pivot[0] * sc[0], oy: pt.pivot[1] * sc[1], oz: pt.pivot[2] * sc[2], jit: R.fine ? pt.jit * .8 : pt.jit }), w = wp[pt.bone], bi = idx[pt.bone];
         if (bi === undefined) throw new Error('vox rig: no bone ' + pt.bone);
         for (const k of ['lit', 'glow']) {
           const G = g[k]; if (!G) continue; const A = acc[k], base = A.p.length / 3, P = G.attributes.position.array, N = G.attributes.normal.array, C = G.attributes.color.array, I = G.index.array;
-          for (let i = 0; i < P.length; i += 3) { A.p.push((P[i] * fs + w[0]) * VS, (P[i + 1] * fs + w[1]) * VS, (P[i + 2] * fs + w[2]) * VS); A.n.push(N[i], N[i + 1], N[i + 2]); A.c.push(C[i], C[i + 1], C[i + 2]); A.s.push(bi); }
+          for (let i = 0; i < P.length; i += 3) { A.p.push((P[i] / sc[0] + w[0]) * VS, (P[i + 1] / sc[1] + w[1]) * VS, (P[i + 2] / sc[2] + w[2]) * VS); A.n.push(N[i], N[i + 1], N[i + 2]); A.c.push(C[i], C[i + 1], C[i + 2]); A.s.push(bi); }
           for (let i = 0; i < I.length; i++) A.i.push(I[i] + base);
           G.dispose();
         }
@@ -109,7 +118,7 @@
   function makePerson(o) {
     o = Object.assign({ skin: SKINS[0], tunic: 0xC8932E, hose: 0x6B4A2E, hair: 0x6B4A2B, hat: null, beard: null, robe: 0, apron: 0, belt: 0x4A3220, staff: false, age: 30, W: 6, D: 4, belly: false, shoes: 0x2B2018, rolled: false, seed: 1, eyes: 0x1E1612 }, o);
     const W = o.W, D = o.D, skin = o.skin, old = o.age > 55;
-    const R = mkRig(); R.fine = o.fine !== false;
+    const R = mkRig(); R.fine = o.fine !== false; R.mid = !!o.mid;
     const lx = W > 6 ? 2 : 1.5, sx = W / 2 + (o.thin ? .5 : 1), lw = o.thin ? 2 : 3, aw = o.thin ? 1 : 2;
     const sk = (x, y, z) => J(skin, x, y, z, .06);
     const hem = shadec(o.tunic, .72);
@@ -397,7 +406,7 @@
 
   const flourSpeckle = (S, seed) => { for (let i = 0; i < 9; i++) { const x = 1 + Math.floor(hash3(i, seed, 1) * 7), z = 1 + Math.floor(hash3(i, seed, 2) * 7); S(x, 4 + (hash3(i, seed, 3) > .6 ? 1 : 0), z, 0xEDE8DC); } };
 
-  VOX.reg('Rogue_slim', () => makePerson({ fine: true, skin: 0xEBC9A8, tunic: 0xD8CBB0, hose: 0x4E3C2E, shoes: 0x3A2A1E, hair: 0xB8512A, longHair: true, thin: true, smallNose: true, W: 4, D: 3, rolled: true, belt: 0x5A4228, apron: 0x7A5434, age: 22, brows: 0x8A4A28, seed: 1, stride: 1.0, smile: true,
+  VOX.reg('Rogue_slim', () => makePerson({ fine: true, mid: true, skin: 0xEBC9A8, tunic: 0xD8CBB0, hose: 0x4E3C2E, shoes: 0x3A2A1E, hair: 0xB8512A, longHair: true, thin: true, smallNose: true, W: 4, D: 3, rolled: true, belt: 0x5A4228, apron: 0x7A5434, age: 22, brows: 0x8A4A28, seed: 1, stride: 1.0, smile: true,
     torsoFx: (v, T, g) => { T(1, 1, g.D, 0xA88858); T(1, 0, g.D, 0xA88858); T(2, -1, g.D, 0x5E7A5A); T(2, -2, g.D, 0x5E7A5A); T(1, 3, g.D, 0x9A7048); T(0, 2, 1, 0xE9DFC8); } }));
   VOX.reg('vMage', () => makePerson({ skin: SKINS[2], tunic: 0x6E5A8A, robe: 0x6E5A8A, robeHem: 0x4F4068, hose: 0x4A4036, hat: 'hood', hood: 0x75619A, hair: 0xB8B2B0, beard: 'long', beardCol: 0xD8D4D0, beardLen: true, belt: 0xB5A07A, age: 74, lean: .2, stride: .55, staff: true, brows: 0xE6E2DE, W: 6, D: 4, seed: 4, sleeve: 0x6A567E, cuff: 0x8F7BB0, smile: true,
     torsoFx: (v, T, g) => { for (let ty = 0; ty < 3; ty++) T(g.W / 2 - 1, ty, g.D, J(0xB5A07A, 1, ty, 1, .1)); T(g.W / 2 - 1, -1, g.D, 0x8F7BB0); T(g.W / 2 - 1, -2, g.D, 0xC9A24A); } }));
