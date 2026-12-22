@@ -268,6 +268,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <script src="mods/saves.js"></script>
 <script src="mods/shine.js"></script>
 <script src="mods/quests.js"></script>
+<script src="mods/polish.js"></script>
 <script src="mods/padui.js"></script>
 <script>
 loadModels(p=>{const b=document.getElementById('go');if(b)b.textContent='Loading… '+Math.round(p*100)+'%'},ks=>{const b=document.getElementById('go');if(b&&/Loading/.test(b.textContent))b.textContent=b.textContent.replace(/ ·.*$/,'')+' · waiting on '+ks.slice(0,2).join(', ')}).then(MODELS=>{
@@ -924,8 +925,8 @@ function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetIn
 // ---- selling at the crate: meals, and anything kept, are never listed ----
 function sellLines(){const l=[];for(const k in ITEMS)if(S[k]>0&&!isKept(k))l.push({k,n:S[k],p:PRICE(k),name:ITEMS[k].n[S[k]>1?1:0],ic:k});for(const k in S.finds)if(S.finds[k]>0)l.push({k,find:1,n:S.finds[k],p:FINDS[k].p,name:FINDS[k].n,ic:k});return l}
 function paid(v,msg){S.coins+=v;SND('coin');flyCoins(player.position,v);popText(player.position,`+${v} pennies`,'#F3B85A',true);ev('sell',v);if(msg)toast(msg);hud()}
-function sellSome(key,all){const l=sellLines().find(x=>(x.find?'find:':'')+x.k===key);if(!l)return;const n=all?l.n:1;if(l.find)S.finds[l.k]-=n;else S[l.k]-=n;paid(n*l.p)}
-function sellAll(){const v=bagValue();if(!v)return;for(const k in ITEMS)if(!isKept(k))S[k]=0;S.finds={};paid(v)}
+function sellSome(key,all){const l=sellLines().find(x=>(x.find?'find:':'')+x.k===key);if(!l)return;const n=all?l.n:1;if(l.find)S.finds[l.k]-=n;else S[l.k]-=n;paid(n*l.p,`Sold ${n} × ${l.find?l.name:ITEMS[l.k].n[n>1?1:0]} for ${n*l.p} pennies`)}
+function sellAll(){const v=bagValue();if(!v)return;for(const k in ITEMS)if(!isKept(k))S[k]=0;S.finds={};paid(v,`Sold the lot for ${v} pennies`)}
 function renderSell(){const l=sellLines(),v=bagValue(),el=$('slBody');
  el.innerHTML=(l.length?`<button class="slall" data-all="1">Sell everything · ${v} pennies</button>`+l.map(x=>{const key=(x.find?'find:':'')+x.k;return`<div class="ord"><div class="ck1">${icon(x.ic,30)}<div><b>${x.n} × ${x.name}</b><span>${x.p} each · ${x.n*x.p} for all</span></div></div><div class="slb"><button data-one="${key}">Sell 1</button>${x.n>1?`<button data-many="${key}">Sell ${x.n}</button>`:''}</div></div>`}).join(''):'<p>Nothing to sell just now. Meals and things you keep stay in your bag.</p>')}
 $('slBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all)sellAll();else sellSome(b.dataset.one||b.dataset.many,!!b.dataset.many);renderSell()});
@@ -1249,10 +1250,10 @@ function fly(k,pos,n=1){hud();const from=scr({x:pos.x,y:pos.y+1,z:pos.z});
  for(let j=0;j<Math.min(n,6);j++)setTimeout(()=>launch(icon(k,26),'',from.x+(Math.random()-.5)*30,from.y+(Math.random()-.5)*20,()=>$('it-'+k)||$('inv'),()=>{bump('it-'+k);SND('pop')}),j*80)}
 function flyCoins(pos,n){const from=scr({x:pos.x,y:pos.y+1,z:pos.z});for(let j=0;j<Math.min(8,Math.max(2,Math.round(n/25)));j++)setTimeout(()=>launch('','coinf',from.x+(Math.random()-.5)*40,from.y+(Math.random()-.5)*30,()=>document.querySelector('#coins .coin'),()=>bump('cv')),j*60)}
 const bq=[];let bOn=false,bT=0;
-function banner(title,sub,col='#F3B85A',ic=''){bq.push([title,sub,col,ic]);if(!bOn)nextBanner()}
+function banner(title,sub,col='#F3B85A',ic=''){if(bq.some(b=>b[0]===title&&b[1]===sub))return;bq.push([title,sub,col,ic]);if(!bOn)nextBanner()}
 function nextBanner(){const b=bq.shift();if(!b){bOn=false;return}bOn=true;const e=$('banner');e.innerHTML=`${b[3]?`<div class="bic">${b[3]}</div>`:''}<div><b style="color:${b[2]}">${b[0]}</b><span>${b[1]}</span></div>`;
  bT=0}
-function tickBanner(dt){if(!bOn)return;const e=$('banner');if(S.dlg||S.boardOpen||$('winter').style.display==='flex'){e.style.opacity=0;return}bT+=dt;const tin=Math.min(1,bT/.35),tout=Math.max(0,(bT-2.9)/.3);const sc=.6+.4*(1-Math.pow(1-tin,3))+.08*Math.sin(tin*Math.PI);
+function tickBanner(dt){if(!bOn)return;const e=$('banner');if(S.dlg||S.boardOpen||$('winter').style.display==='flex'){e.style.opacity=0;return}bT+=dt;const tin=Math.min(1,bT/.35),tout=Math.max(0,(bT-(bq.length?2.2:2.9))/.3);const sc=.6+.4*(1-Math.pow(1-tin,3))+.08*Math.sin(tin*Math.PI);
  e.style.opacity=Math.min(tin*2,1)*(1-tout);e.style.transform=`translate(-50%,-50%) scale(${sc-tout*.1})`;if(tout>=1){e.style.opacity=0;nextBanner()}}
 let camShake=0;
 // ---- skills ----
@@ -1336,7 +1337,7 @@ tiles.forEach(drawTile);renderSkills();
 $('shClose').onclick=closeDlg;$('jrClose').onclick=closeDlg;$('bJour').onclick=()=>S.dlg==='journal'?closeDlg():openDlg('journal');
 $('shBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=b.dataset.i;if(i===undefined)return;
  if(i==='can'){if(S.coins<220)return;S.coins-=220;S.can=2;SND('buy');banner('Copper watering can','Waters three crops in a row at once','#9FD0E8')}
- else{const[k,n,c]=SEEDSHOP[+i];if(S.coins<c)return;S.coins-=c;S.seeds[k]+=n;setSeed(k);SND('buy')}hud();renderShop()});
+ else{const[k,n,c]=SEEDSHOP[+i];if(S.coins<c)return;S.coins-=c;S.seeds[k]+=n;setSeed(k);SND('buy');toast(`Bought ${n} ${CROPS[k].name.toLowerCase()} seeds`)}hud();renderShop()});
 if(innerWidth<760)$('daily').classList.add('min');else $('bDay').classList.add('on');
 // ---------- the loop: woodpile, cold nights, order board, market day, winter ----------
 const WOOD={x:HOUSE.x-3.7,z:HOUSE.z-.4},BOARD={x:3.5*CK,z:-6.0*CK};const AUTUMN_DAYS=14,WINTER_GOAL=25;
@@ -2273,7 +2274,7 @@ renderShop=function(){const fl=S.skill.farm.lv,si=seasonIdx(Math.min(S.day,END_D
  if(ts.length)h+=`<p class="shh">Tools</p>`+ts.map(t=>{const nd=t.need&&t.need();return `<div class="ord"><div><b>${t.n}</b><span>${chCost(t.c)}</span><small>${nd||t.d}</small></div><button data-t="${t.id}" ${nd||!chCan(t.c)?'disabled':''}>Buy</button></div>`}).join('');
  $('shBody').innerHTML=h};
 $('shBody').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||b.disabled)return;const t=TOOLSHOP.find(x=>x.id===b.dataset.t);if(!t||!chCan(t.c))return;
- chPay(t.c);t.buy();SND('buy');banner(t.n,t.d,'#F3B85A');hud();renderShop()});
+ chPay(t.c);t.buy();SND('buy');toast(`Bought: ${t.n}`);banner(t.n,t.d,'#F3B85A');hud();renderShop()});
 // ---- cooking at the fire ----
 const RECIPES=[
  {k:'stew',in:{turnips:2,mushrooms:1},e:35},{k:'pie',in:{berries:3,nuts:1},e:30},{k:'pottage',in:{leeks:1,kale:1,garlic:1},e:45},

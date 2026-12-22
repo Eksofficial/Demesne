@@ -30,7 +30,7 @@ DEMESNE_MODS.push(function bioTutMod() {
   setInterval(() => {
     S.tips = S.tips || {};
     if (cur) { if (performance.now() > until || busy()) hide(); else $('tutH').textContent = cur.h(); return }
-    if (busy()) return;
+    if (busy() || bOn) return;   // one announcement at a time
     for (const tp of TIPS) if (!S.tips[tp.id] && (tp.early || S.day >= 3)) { let ok = false; try { ok = tp.when() } catch (e) { } if (ok) { show(tp); return } }
   }, 700);
   // a blocked swing is the best time to explain tiers
