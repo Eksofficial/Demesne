@@ -518,7 +518,7 @@ function bendMat(m){const prev=m.onBeforeCompile;m.onBeforeCompile=sh=>{if(prev)
  bm=modelMatrix*instanceMatrix;
  #endif
  vec3 bw=(bm*vec4(transformed,1.)).xyz;vec2 bd=bw.xz-uPB.xz;float bl=length(bd)+.001;float bk=smoothstep(1.7,.15,bl)*smoothstep(.0,.6,transformed.y)*step(abs(bw.y-uPB.y),2.5);
- vec3 pw=vec3(bd.x/bl,0.,bd.y/bl)*bk*.75;mat3 im=mat3(bm);vec3 lp=transpose(im)*pw/dot(im[0],im[0]);transformed.xz+=lp.xz;transformed.y-=bk*transformed.y*.28;}`)};
+ vec3 pw=vec3(bd.x/bl,0.,bd.y/bl)*bk*.075;mat3 im=mat3(bm);vec3 lp=transpose(im)*pw/dot(im[0],im[0]);transformed.xz+=lp.xz;transformed.y-=bk*transformed.y*.028;}`)};
  const pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>pk()+'bend'}
 function instModel(n,list,o={}){const out=[];if(!list.length)return out;const c=new THREE.Color(),d=new THREE.Object3D();
  const by=new Map();list.forEach((a,i)=>{const k=chunkOf(a[0],a[2]).k;let g=by.get(k);if(!g)by.set(k,g=[]);g.push(i)});

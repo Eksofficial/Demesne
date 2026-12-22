@@ -14,29 +14,29 @@ DEMESNE_MODS.push(function shineMod() {
   const geo = new THREE.PlaneGeometry(1, 1);
   const POOL = 9, beams = [];
   for (let i = 0; i < POOL; i++) {
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false, side: THREE.DoubleSide }));
     m.visible = false; m.renderOrder = 6; scene.add(m); beams.push({ m, key: null, a: 0, want: 0, x: 0, y: 0, z: 0, w: 1.6, h: 9, ph: i * 1.7, peak: .2, cave: false });
   }
   const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s) };
-  const underground = () => MFL.f > 1 || (typeof caveK === 'number' && caveK > .5);
+  const underground = () => (window.__caveK || 0) > .5;
 
   // where the beams should be just now
   function wanted() {
     const p = player.position, out = [];
     if (underground()) {
       // shafts through cracks in the roof, fixed to the floor of the mine
-      for (const [dx, dz, w] of [[-5.5, -3, 1.7], [4.5, 1.5, 1.3], [-1, 4.5, 1], [7, -4.5, 1.5]]) out.push({ key: `c${MFL.f}:${dx}`, x: MINE.x + dx, z: MINE.z + dz, w, h: 8, cave: true, col: MFL.f >= 3 ? 0x9fd8ff : 0xffe2b0, peak: .24 });
+      for (const [dx, dz, w] of [[-5.5, -3, 1.7], [4.5, 1.5, 1.3], [-1, 4.5, 1], [7, -4.5, 1.5]]) out.push({ key: `c${MFL.f}:${dx}`, x: MINE.x + dx, z: MINE.z + dz, w, h: 8, cave: true, col: MFL.f >= 3 ? 0x9fd8ff : 0xffe2b0, peak: .4 });
       return out;
     }
     const h = S.min / 60, low = h < 10.5 ? Math.min(1, (10.5 - h) / 2) : h > 16 && h < 19.6 ? Math.min(1, (h - 16) / 1.2, (19.6 - h) / .8) : 0;
     if (low <= 0 || S.weather === 'rain' || S.weather === 'snow') return out;
-    const peak = (S.weather === 'fog' ? .24 : .17) * low, col = h < 12 ? 0xfff0c4 : 0xffc078;
-    // one beam beside roughly every third tree nearby, always the same trees
-    for (const t of choppable) {
-      if (!t.alive) continue;
-      const d = (t.x - p.x) ** 2 + (t.z - p.z) ** 2; if (d > 560 || d < 6) continue;
-      const k = hash(t.x, t.z); if (k > .36) continue;
-      out.push({ key: `t${t.x.toFixed(1)},${t.z.toFixed(1)}`, x: t.x + (k * 7 - 1.2), z: t.z + 1.2, w: 1.2 + k * 4, h: 9 + k * 6, col, peak, d });
+    const peak = (S.weather === 'fog' ? .85 : .68) * low, col = h < 12 ? 0xfff0c4 : 0xffc078;
+    // fixed spots on a loose grid around her, so a shaft stays put as she walks past; about half the squares have one
+    const C = 6.5, ci = Math.round(p.x / C), cj = Math.round(p.z / C);
+    for (let i = ci - 2; i <= ci + 2; i++) for (let j = cj - 3; j <= cj; j++) {
+      const k = hash(i, j); if (k > .55) continue;
+      const x = (i + hash(j, i) - .5) * C, z = (j + hash(i + 7, j - 3) - .5) * C;
+      out.push({ key: `g${i},${j}`, x, z, w: 1.4 + k * 3, h: 10 + k * 7, col, peak, d: (x - p.x) ** 2 + (z - p.z + 4) ** 2 });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, POOL);
   }
@@ -45,7 +45,7 @@ DEMESNE_MODS.push(function shineMod() {
     for (const b of beams) { const w = b.key && byKey.get(b.key); if (w) { b.want = w.peak; b.m.material.color.setHex(w.col); byKey.delete(b.key) } else b.want = 0 }
     for (const w of byKey.values()) {
       const b = beams.find(b => !b.want && b.a < .005); if (!b) break;
-      Object.assign(b, { key: w.key, x: w.x, z: w.z, w: w.w, h: w.h, cave: !!w.cave, want: w.peak }); b.y = hgt(w.x, w.z); b.m.material.color.setHex(w.col);
+      Object.assign(b, { key: w.key, x: w.x, z: w.z, w: w.w, h: w.h, cave: !!w.cave, want: w.peak }); b.y = hgt(w.x, w.z); b.m.material.depthTest = b.cave; b.m.material.color.setHex(w.col);
     }
   }
 
