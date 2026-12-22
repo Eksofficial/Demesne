@@ -26,7 +26,7 @@ DEMESNE_MODS.push(function displayMod() {
     win: { S: [1.0, .86, 1.16], H: [.9, .95, 1.04], sat: 1.12, con: 1.0 },
     spr: { S: [.88, 1.0, 1.02], H: [1.0, 1.04, .96], sat: 1.05, con: 1.04 },
     dusk: { S: [.96, .88, 1.08], H: [1.15, .96, .76], sat: 1.14, con: 1.05 },
-    night: { S: [.78, .9, 1.24], H: [.92, .98, 1.14], sat: .9, con: 1.04 }
+    night: { S: [.66, .82, 1.34], H: [.82, .94, 1.22], sat: .82, con: 1.05 }
   };
   const mixA = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), sstp = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
   function gradeNow(nf) {
@@ -43,7 +43,7 @@ DEMESNE_MODS.push(function displayMod() {
   function apply() {
     qApply();
     const k = CFG.shd / 100, h = S.min / 60, nf = nightF(h);
-    { const g = gradeNow(nf), u = crt.uniforms; u.gS.value.set(...mixA([1, 1, 1], g.Sh, k)); u.gH.value.set(...mixA([1, 1, 1], g.Hi, k)); u.gC.value = 1 + (g.con - 1) * k; GR._sat = g.sat }
+    { const g = gradeNow(nf), u = crt.uniforms; const gk = k + (1 - k) * nf * .85; u.gS.value.set(...mixA([1, 1, 1], g.Sh, gk)); u.gH.value.set(...mixA([1, 1, 1], g.Hi, gk)); u.gC.value = 1 + (g.con - 1) * k; GR._sat = g.sat }
     crt.uniforms.fw.value = .17; crt.uniforms.fc.value = .5;
     const LK = LOOKS[CFG.look] || LOOKS[0];
     { const t = S.day - 1 + S.min / 1440, wn = sstp(13.5, 15, t) * (1 - sstp(27.5, 29, t)); crt.uniforms.pal.value = P0.pal * k * (1 - .9 * nf) * (1 - .85 * wn) * LK.pal; crt.uniforms.snap.value = LK.snap; crt.uniforms.toon.value = LK.toon * k; crt.uniforms.soft.value = LK.soft * k }          // the warm palette turns muddy in the dark, so it fades out at night
