@@ -17,6 +17,18 @@ DEMESNE_MODS.push(function biomesMod() {
     wispglass: { n: ['jar of wisp-light', 'jars of wisp-light'], p: 90, c: '#BFFFE0' }
   };
   Object.assign(ITEMS, NEW);
+  Object.assign(NEWICON, {
+    bogiron: '<path d="M2 15 L5 8 L11 5 L17 9 L18 15 L10 18z" fill="#8A6A52"/><path d="M5 8 L11 5 L13 10 L7 11z" fill="#B48A68"/><circle cx="12" cy="13" r="1.6" fill="#D0703A"/>',
+    silver: '<path d="M2 16 L4 10 L10 8 L17 11 L16 17z" fill="#8E867C"/><path d="M6 11 L9 3 L12 11z" fill="#E8EEF6"/><path d="M11 12 L15 5 L17 13z" fill="#B8C4D2"/>',
+    frostglass: '<path d="M10 1 L15 8 L10 19 L5 8z" fill="#8FD8F2"/><path d="M10 1 L10 19 L5 8z" fill="#C8F0FF"/>',
+    willow: '<path d="M4 17 L13 3 M7 18 L15 5 M10 18 L17 8" stroke="#9DB06A" stroke-width="2.2" fill="none"/><path d="M6 13 L14 16" stroke="#8A6A3A" stroke-width="2.4"/>',
+    frostwood: '<rect x="2" y="7" width="14" height="8" rx="2" fill="#8FA4B8"/><ellipse cx="15.5" cy="11" rx="2.6" ry="4" fill="#DCEAF4"/><path d="M4 9 h8" stroke="#E8F4FF" stroke-width="1.4"/>',
+    cattails: '<path d="M7 19 V6 M13 19 V9" stroke="#6E9A4A" stroke-width="1.8"/><rect x="5.2" y="3" width="3.6" height="8" rx="1.8" fill="#8C6A3C"/><rect x="11.4" y="6" width="3.2" height="7" rx="1.6" fill="#A87E48"/>',
+    bogberries: '<path d="M10 9 L8 2 M10 9 L14 4" stroke="#6E8A4A" stroke-width="1.5" fill="none"/><circle cx="6.5" cy="13" r="4" fill="#C2394E"/><circle cx="13.5" cy="12" r="4" fill="#A82A40"/><circle cx="10" cy="16" r="3.4" fill="#D8506A"/><circle cx="5.5" cy="11.5" r="1" fill="#fff8"/>',
+    snowcaps: '<rect x="8" y="10" width="4" height="8" fill="#C8B8A0"/><path d="M2 11 Q10 -1 18 11z" fill="#E6EEF5"/><path d="M5 9 Q10 6 15 9" stroke="#9AB4CC" stroke-width="1.4" fill="none"/>',
+    wispglass: '<rect x="5" y="6" width="10" height="12" rx="3" fill="#BFFFE0" opacity=".55"/><rect x="7" y="3" width="6" height="3" fill="#A8784C"/><circle cx="10" cy="12" r="3" fill="#F0FFF8"/>'
+  });
+  for (const k in NEW) pixelate(iconSvg(k), 20).then(u => { if (u) PXI[k] = u }).catch(() => { });
   const ensure = () => { for (const k in NEW) if (typeof S[k] !== 'number') S[k] = 0; S.gate = S.gate || { marsh: 0, frost: 0 }; S.bioSeen = S.bioSeen || {} };
   ensure();
   Object.assign(FORAGE, { cattails: 'cattail shoots', bogberries: 'bog cranberries', snowcaps: 'snowcap mushrooms' });

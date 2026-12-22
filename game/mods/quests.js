@@ -66,17 +66,24 @@ body.cine #offarrow{display:none!important}`;
   function paint() {
     const on = !!(shown && running && !S.day0 && !TUT.on);
     document.body.classList.toggle('qon', on); document.body.classList.toggle('qfold', on && !!folded);
-    card.style.display = on ? 'block' : 'none'; if (!on) return;
-    let h = `<h4>Quests <span>${folded ? '▸' : '▾'}</span></h4>`;
-    if (!folded) {
-      for (const [title, fn] of [['Goals', goalRows], ['Charter', charterRows], ['Requests', requestRows], ['Today', dailyRows]]) {
-        try { h += sec(title, fn()) } catch (e) { }
-      }
+    card.style.display = on ? 'block' : 'none'; if (!on) { const k = $('keyhints'); if (k) k.style.visibility = ''; return }
+    const lists = folded ? [] : [['Goals', goalRows], ['Charter', charterRows], ['Requests', requestRows], ['Today', dailyRows]].map(([title, fn]) => { try { return [title, fn()] } catch (e) { return [title, []] } });
+    const build = max => `<h4>Quests <span>${folded ? '▸' : '▾'}</span></h4>` + lists.map(([title, rows]) => sec(title, rows.slice(0, max))).join('') +
+      (lists.some(([, rows]) => rows.length > max) ? '<h5>More in the journal</h5>' : '');
+    const h = build(9), key = [h, innerWidth, innerHeight, document.documentElement.style.getPropertyValue('--uiz'), card.getBoundingClientRect().top | 0].join('|');
+    if (key !== last) {
+      last = key;
+      // large text or a short window: fewer rows of each kind, so the list never runs off the screen
+      for (let max = 9; max >= 1; max--) { card.innerHTML = build(max); if (card.getBoundingClientRect().bottom <= innerHeight - 12) break }
     }
-    if (h !== last) { last = h; card.innerHTML = h }
+    const kh = $('keyhints');
+    if (kh) { const k = kh.getBoundingClientRect(), c = card.getBoundingClientRect(); kh.style.visibility = k.height && c.bottom > k.top - 6 && c.right > k.left ? 'hidden' : '' }
   }
   setInterval(paint, 500);
 
+  // the task counter in the top bar opens and folds the list
+  const day = $('bDay');
+  if (day) { day.title = 'Quests'; day.setAttribute('aria-label', 'Quests'); day.addEventListener('click', () => { if (!shown) { shown = 1; folded = 0 } else folded = folded ? 0 : 1; write('dem_quests', shown); write('dem_qmin', folded); paint() }) }
   const _rs = renderSettings;
   renderSettings = function () {
     _rs();

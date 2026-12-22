@@ -98,12 +98,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 #daily{position:static;padding:8px 12px;width:auto;background:rgba(52,34,25,.62);border:0;border-radius:14px;box-shadow:none;pointer-events:auto}
 #daily.min{display:none}
 #skills{position:static;display:flex;gap:8px;padding:0;margin:4px 0 10px;background:none;border:0;box-shadow:none}#skills .sk{flex:1;width:auto;font-size:12px}
-#toast{top:62px}
+#toast{top:62px;width:max-content;max-width:calc(40vw / var(--uiz,1))}@media (max-width:760px){#toast{max-width:calc(80vw / var(--uiz,1))}}
 #hot{background:rgba(52,34,25,.78);border:1.5px solid rgba(255,214,150,.2)}
 @media (max-width:760px){#top{left:8px;right:8px;transform:none;flex-wrap:wrap;row-gap:4px;column-gap:10px;border-radius:18px;padding:6px 8px 6px 12px;justify-content:space-between}
  #top .sep{display:none}#inv{order:9;flex-basis:100%;justify-content:flex-start;min-height:0}#inv:empty{display:none}#wpile .tn{display:none}#bar{width:44px}#clock b{font-size:14px}#clock #time{font-size:11px}#coins{font-size:16px}
  #snd button{width:30px;height:30px}#snd #bDay{padding:0 7px}
- #side{top:auto;top:96px;left:8px;width:180px}#daily{padding:6px 9px}#toast{top:auto;bottom:150px}}
+ #side{top:auto;top:96px;left:8px;width:180px}#daily{padding:6px 9px}#toast{top:auto;bottom:215px}#skills .sk{font-size:10px}}
 
 #joy{position:fixed;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:rgba(52,34,25,.35);border:2px solid rgba(255,236,200,.35);display:none;z-index:7;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:rgba(255,236,200,.7);transform:translate(-50%,-50%)}
@@ -135,7 +135,7 @@ body.cine #top,body.cine #hot,body.cine #side,body.cine #prompt,body.cine #use,b
 #tut{position:fixed;right:14px;top:64px;width:250px;z-index:6;display:none;padding:10px 12px;border-radius:14px;background:rgba(52,34,25,.9);border:1.5px solid rgba(255,214,150,.35);box-shadow:0 6px 18px rgba(40,20,10,.28);transition:border-color .3s,background .3s}
 #tut.ok{border-color:#B8E07A;background:rgba(60,70,30,.92)}#tutN{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}#tutT{display:block;font-size:17px;color:var(--amber);margin:2px 0 4px}#tutH{font-size:13px;line-height:1.4;color:var(--cream);margin:0}
 #tutSkip{margin-top:8px;font:500 12px 'Fredoka',sans-serif;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
-@media (max-width:760px){#tut{right:8px;width:200px;padding:8px 10px}#tutT{font-size:15px}#tutH{font-size:12px}}
+@media (max-width:760px){#tut{right:8px;width:180px;padding:8px 10px}#tutT{font-size:15px}#tutH{font-size:12px}}
 .vbub{position:fixed;z-index:4;display:none;transform:translate(-50%,-100%);width:22px;height:22px;border-radius:50%;background:#F3B85A;color:#3A261C;font:700 15px/22px 'Fredoka',sans-serif;text-align:center;pointer-events:none;box-shadow:0 2px 0 #9A5A2A}
 #talk{left:50%;top:auto;bottom:118px;transform:translateX(-50%);width:min(620px,94vw);padding:12px 14px}
 #talk .tkW{display:flex;gap:14px;align-items:flex-start}#tkPic{width:96px;height:96px;image-rendering:pixelated;border-radius:12px;border:2px solid var(--amber);flex:none}
@@ -416,7 +416,9 @@ const cscene=new THREE.Scene();{const q=new THREE.Mesh(new THREE.PlaneGeometry(2
 const pscene=new THREE.Scene(),pcam=new THREE.Camera();{const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),post);q.frustumCulled=false;pscene.add(q)}
 function resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);PIX=((FX&&FX[FXMODE|0])||{}).pix||Math.min(3.2,Math.max(2,h/300));const W2=Math.ceil(w/PIX),H2=Math.ceil(h/PIX);
  renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);rt.setSize(W2,H2);rt2.setSize(W2,H2);post.uniforms.res.value.set(W2,H2);crt.uniforms.lres.value.set(W2,H2);crt.uniforms.dpx.value=PIX*dpr;camera.aspect=w/h;const asp=w/h;camera.fov=asp<1.35?Math.min(72,2*Math.atan(Math.tan(27*Math.PI/180)/asp)*180/Math.PI):40;camera.updateProjectionMatrix()}
-function placeSide(){const t=document.getElementById('top'),sd=document.getElementById('side');if(t&&sd)sd.style.top=(t.getBoundingClientRect().bottom+8)+'px'}
+// the left column drops below the top bar only where the two would collide. Rects are in screen pixels; styles are scaled by the text size
+function placeSide(){const t=document.getElementById('top'),sd=document.getElementById('side');if(!t||!sd)return;const r=t.getBoundingClientRect(),c=sd.getBoundingClientRect(),z=parseFloat(getComputedStyle(sd).zoom)||1;
+ const y=c.width&&r.left>c.right?'':(r.bottom+8)/z+'px';if(sd.style.top!==y)sd.style.top=y}
 addEventListener('resize',()=>{resize();placeSide()});resize();setTimeout(placeSide,50);
 
 // lights
@@ -816,13 +818,23 @@ renderHot();
 hot.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===2&&S.tool===2)cycleSeed();else setTool(i)});
 function setTool(i){S.tool=i;[...hot.children].forEach((b,k)=>b.classList.toggle('on',k===i));const tg=player.userData.tool;while(tg.children.length)tg.remove(tg.children[0]);tg.add(toolMesh(TOOLS[i].id))}
 setTool(1);
-let toastT=0;function toast(s,d=2.4){$('toast').textContent=s;$('toast').style.opacity=1;toastT=d}
+// messages sit just under the top bar, however tall it has grown (on a phone they sit at the bottom instead)
+function placeToast(){const el=$('toast'),r=$('top').getBoundingClientRect(),z=parseFloat(getComputedStyle(el).zoom)||1;el.style.top=innerWidth>760&&r.height?(r.bottom+8)/z+'px':''}
+// the tutorial and tip card drops below the top bar only where the two would collide (a narrow screen, or large text)
+setInterval(()=>{const el=$('tut');if(el.style.display==='none'||!el.offsetWidth)return;const c=el.getBoundingClientRect(),r=$('top').getBoundingClientRect(),z=parseFloat(getComputedStyle(el).zoom)||1;
+ const y=r.height&&c.left<r.right&&c.right>r.left?(r.bottom+8)/z+'px':'';if(el.style.top!==y)el.style.top=y},300);
+let toastT=0;function toast(s,d=2.4){placeToast();$('toast').textContent=s;$('toast').style.opacity=1;toastT=d}
+const INVT={n:{},at:{},c:0},INV_MAX=6;
 function hud(){placeSide();const h=Math.floor(S.min/60)%24,m=Math.floor(S.min%60);const ap=h<12?'am':'pm';const hh=((h+11)%12)+1;
  const wx=S.weather==='snow'?'Snow':S.weather==='rain'?'Rain':S.weather==='fog'?'Fog':'';const part=(h>=17&&h<19.5&&wx!=='Rain')?'Golden hour':wx?(h<12?`${wx} this morning`:h<20?`${wx} today`:`${wx} tonight`):h<9?'Misty morning':h<17?'Mild and bright':h<20?'Golden evening':'Clear night';
  $('time').textContent=`${hh}:${String(m).padStart(2,'0')} ${ap} · ${part}`;document.querySelector('#clock b').innerHTML=`Day ${S.day} <span>· ${seasonName(S.day)}</span>`;{const md=marketDay(S.day),l=md-S.day;$('cal').textContent=(l?`Market day in ${l} day${l>1?'s':''}`:'Market day today')+nextSeasonTxt()}
  $('wpv').textContent=S.wood;$('wpg').textContent=S.day<=AUTUMN_DAYS?` / ${WINTER_GOAL}`:'';$('tn').textContent=coldNeed(S.day);
  $('cv').textContent=S.coins.toLocaleString();$('ev').textContent=`${Math.round(S.energy)} / 100`;$('eb').style.width=S.energy+'%';$('cnt2').textContent=S.seeds[S.seedSel];
- const bag=Object.keys(ITEMS).filter(k=>S[k]>0).map(k=>`<span id="it-${k}" title="${ITEMS[k].n[1]}">${icon(k,17)}<b>${S[k]}</b></span>`);const nf=Object.values(S.finds).reduce((a,b)=>a+b,0);if(nf)bag.push(`<span id="it-finds" title="finds to sell">${icon('penny',17)}<b>${nf}</b></span>`);
+ // the bar keeps to the last few things picked up: a full list swallows the screen late in the game
+ const have=Object.keys(ITEMS).filter(k=>S[k]>0);for(const k in ITEMS){const n=S[k]||0;if(n>(INVT.n[k]||0))INVT.at[k]=++INVT.c;INVT.n[k]=n}
+ const top=new Set([...have].sort((a,b)=>(INVT.at[b]||0)-(INVT.at[a]||0)).slice(0,INV_MAX));
+ const bag=have.filter(k=>top.has(k)).map(k=>`<span id="it-${k}" title="${ITEMS[k].n[1]}">${icon(k,17)}<b>${S[k]}</b></span>`);const nf=Object.values(S.finds).reduce((a,b)=>a+b,0);if(nf)bag.push(`<span id="it-finds" title="finds to sell">${icon('penny',17)}<b>${nf}</b></span>`);
+ if(have.length>top.size)bag.push(`<span class="more">+${have.length-top.size} in bag</span>`);
  const ih=bag.length?bag.join(''):'<em>Your bag is empty</em>';if($('inv')._h!==ih){$('inv').innerHTML=ih;$('inv')._h=ih}}
 
 // ---------- interaction ----------
@@ -1876,7 +1888,7 @@ EXTRA_T.push((R_,d2)=>{let b=null,bd=5.3;for(const v of VILL){if(v.asleep)contin
 function tickMill(dt,time){if(S.mill>=4){MILLG.wheel.rotation.x-=dt*1.1;MILLG.gear.rotation.x+=dt*2.2;tickMill._t=(tickMill._t||0)-dt;if(tickMill._t<0){tickMill._t=.22;const y=hgt(MILL.x,MILL.z);emit({x:MILL.x+2.45+R(-.2,.2),y:y-.1,z:MILL.z+.2+R(-.9,.9)},3,['#DDEEFF','#B8D8F0','#FFFFFF'],{size:.07,up:2.2,spread:.2,sp:1.2,life:.7})}}
  else if(S.mill===3)MILLG.gear.rotation.x+=dt*.25}
 function tickP8(dt,time){tickStream(dt);tickGobs(dt,time);tickVill(dt,time);tickTalk(dt);tickTut(dt,time);tickMill(dt,time);crt.uniforms.tm.value=time;if(CINE.on)post.uniforms.wfog.value=Math.min(post.uniforms.wfog.value,-.9);
- if(TUT.on&&!(time-tickP8._t<.5)){tickP8._t=time;const t=$('top');if(t){const y=(t.getBoundingClientRect().bottom+8)+'px';if($('tut').style.top!==y)$('tut').style.top=y}}
+
  else if(!TUT.on)tickP8._t=undefined}
 
 // ---------- old tales: places that hint at hidden things ----------
