@@ -56,8 +56,10 @@ DEMESNE_MODS.push(function day0Mod() {
   const mine = { t: 'Break a rock', h: () => `${pickTool(5)}, walk up to the marked rock and hold ${useName()}. Stone is for building.`,
     start() { unlock(5, 'For rocks, and later for ore'); TUT.n0 = S.today.mine || 0 },
     at: () => { const r = nearest(ROCKS, r => r.alive && r.kind === 'stone'); return r && mark(r.x, r.z, 2.2) }, done: () => (S.today.mine || 0) > TUT.n0 };
-  const bed = { t: 'Call it a day', h: () => `That is every tool. Walk to the cottage door, press ${useName()} and sleep.`,
-    at: () => mark(DOOR.x, DOOR.z, 3.2), done: () => !S.day0 };
+  // the door leads inside; sleeping is done at the bed
+  const indoors = () => !!(window.__interior && __interior.isIn(player.position.x, player.position.z));
+  const bed = { t: 'Call it a day', h: () => indoors() ? `That is every tool. Walk to your bed, press ${useName()} and sleep.` : `That is every tool. Walk to the cottage door, press ${useName()} to go in, then sleep in your bed.`,
+    at: () => indoors() ? { x: __interior.INT.x - 2.35, y: 1.6, z: __interior.INT.z - 1.9 } : mark(DOOR.x, DOOR.z, 3.2), done: () => !S.day0 };
   const day0Steps = [walk, harv, hoe, sow, water, chop, stack, mine, bed];
   const day1Steps = later;
 
@@ -66,7 +68,7 @@ DEMESNE_MODS.push(function day0Mod() {
 
   // skipping the lessons still hands you every tool
   const unlockAll = () => { if (on()) { S.unl = [0, 1, 2, 3, 4, 5, 6]; paintHot() } };
-  $('tutSkip').addEventListener('click', () => { if (S.day0 && !TUT.on) { unlockAll(); toast('All your tools are in hand. Sleep at the cottage door when you are ready.', 5) } });
+  $('tutSkip').addEventListener('click', () => { if (S.day0 && !TUT.on) { unlockAll(); toast('All your tools are in hand. Sleep in your bed in the cottage when you are ready.', 5) } });
 
   // ----- start and end of day 0 -----
   const body = () => document.body.classList.toggle('day0', on());

@@ -153,7 +153,7 @@ DEMESNE_MODS.push(function cookingMod() {
     const top = window.__cap ? window.__cap() : 100;
     const newBuff = !S.buff || (!keepBuff && S.buff.k !== r.buff);
     // full up, and nothing to gain from it: leave the plate
-    if (S.energy >= top && !newBuff) { toast('You are full, and this would add nothing new'); return false }
+    if (S.energy >= top && !newBuff && !(window.__canFeed && __canFeed())) { toast('You are full, and this would add nothing new'); return false }
     const q = S.fine[k] > 0 ? 3 : S.good[k] > 0 ? 2 : 1;
     const E = S.energy; if (E >= 100) S.energy = 99.9;
     // the effect starts with the first mouthful, so a Vigour dish can fill the higher bar at once
@@ -168,7 +168,7 @@ DEMESNE_MODS.push(function cookingMod() {
   // the quick-eat key never throws away an effect you already have
   eatBest = function () {
     const top = window.__cap ? window.__cap() : 100, need = top - S.energy;
-    if (need <= 0) { toast('You are full of energy'); return }
+    if (need <= 0 && !(window.__canFeed && __canFeed())) { toast('You are full of energy'); return }
     keepBuff = true;
     try {
       const own = RECIPES.filter(r => S[r.k] > 0);
