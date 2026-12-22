@@ -125,7 +125,7 @@ DEMESNE_MODS.push(function fishingMod() {
   const SPOTLABEL = { marsh: 'Fish from the old jetty', frost: 'Drop a line through the ice', cave: 'Fish in the dark pool' };
   EXTRA_T.push((R_, d2, p) => {
     const s = nearSpot(p); if (!s) return;
-    if (!S.rod) R_({ label: 'Something stirs in there. A rod from the crate would catch it', none: true }); else R_({ kind: 'fish', at: { x: s.x, z: s.z }, label: SPOTLABEL[s.place], tool: 4, cost: 0 });
+    if (!S.rod) R_({ label: 'Something stirs in there. A rod from the seed stall would catch it', none: true }); else R_({ kind: 'fish', at: { x: s.x, z: s.z }, label: SPOTLABEL[s.place], tool: 4, cost: 0 });
   });
 
   // ---------- what bites ----------

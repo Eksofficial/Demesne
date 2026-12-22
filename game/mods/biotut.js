@@ -8,7 +8,7 @@ DEMESNE_MODS.push(function bioTutMod() {
   const TIPS = [
     { id: 'folk', t: 'Folk of Hollins End', h: () => 'Everyone keeps a weekly timetable. Market day is every 7th day at the board, fire night is the 6th day after dusk. Talk to people every day and they will warm to you, and a gift on their birthday counts double.',
       when: () => S.day >= 3 && VILL.some(v => v.plan && !v.stay && Math.hypot(v.x - player.position.x, v.z - player.position.z) < 5 && S.met[v.id]) },
-    { id: 'tiers', t: 'Better tools, better finds', h: () => 'Tougher trees and ores need a better tool: a sharper axe for uncommon trees, the copper pickaxe for copper and bog iron, the iron pickaxe for gold and silver. Upgrades are sold at the crate and the board.',
+    { id: 'tiers', t: 'Better tools, better finds', h: () => 'Tougher trees and ores need a better tool: a sharper axe for uncommon trees, the copper pickaxe for copper and bog iron, the iron pickaxe for gold and silver. Upgrades are sold at the seed stall and the board.',
       when: () => !!S.__gated || S.day >= 4 },
     { id: 'gate', t: 'A way through', h: () => `This pass is closed. Gather what the sign asks for, stand at the barrier and press ${U()} to open it. Hold the button to keep working.`,
       when: () => window.__biomes && Object.entries(__biomes.GATE).some(([id, G]) => !S.gate[id] && near(G, 13)) },

@@ -69,7 +69,7 @@ DEMESNE_MODS.push(function guideMod() {
   const _fh = window.__fh;
   window.__fh = function (dt, time) { if (_fh) _fh(dt, time); reeve(dt) };
 
-  // ---------- day 1: selling and buying at the crate ----------
+  // ---------- day 1: selling at the crate, buying at the seed stall ----------
   const _ev = ev;
   ev = function (k, n) { if (k === 'sell') S.sold = (S.sold || 0) + 1; return _ev.apply(this, arguments) };
   const seedSum = () => Object.values(S.seeds).reduce((a, b) => a + (b || 0), 0);
@@ -77,14 +77,15 @@ DEMESNE_MODS.push(function guideMod() {
   $('shop').addEventListener('click', () => { before = seedSum() }, true);
   $('shop').addEventListener('click', () => { if (seedSum() > before) S.bought = (S.bought || 0) + 1 });
   const crate = () => ({ x: BIN.x, y: hgt(BIN.x, BIN.z) + 2.4, z: BIN.z });
+  const stall = () => { const m = window.__stall; return { x: m.x, y: hgt(m.x, m.z) + 3, z: m.z } };
   // neither lesson can get stuck: an empty bag is given something to sell, an empty purse the price of a packet
   const stock = () => { if (!bagValue()) { S.turnips = (S.turnips || 0) + 3; toast('You find three turnips of Gran’s still sound in the shed. They are in your bag.', 5) } };
   const steps = [
     { t: 'Sell at the crate', at: crate,
-      h: () => { stock(); return `Walk to the shipping crate and press ${useName()}. Everything in your bag is sold for pennies, except meals and things you keep.` },
+      h: () => { stock(); return `Walk to the shipping crate, press ${useName()} and sell something. You choose what goes.${PAD.con ? ' Circle closes it.' : ''}` },
       start() { TUT.sold0 = S.sold || 0; stock() }, done: () => (S.sold || 0) > TUT.sold0 },
-    { t: 'Buy some seeds', at: crate,
-      h: () => { if (S.coins < 20) S.coins = 20; return `Use the crate again (${useName()}) to open it, then buy a packet of seeds.${PAD.con ? ' Circle closes it.' : ''}` },
+    { t: 'Buy some seeds', at: stall,
+      h: () => { if (S.coins < 20) S.coins = 20; return `Now walk to the seed stall, press ${useName()} and buy a packet of seeds.${PAD.con ? ' Circle closes it.' : ''}` },
       start() { TUT.bought0 = S.bought || 0 }, done: () => (S.bought || 0) > TUT.bought0 }
   ];
   const insert = list => { if (!list) return; const k = list.findIndex(s => s.t === 'Read the order board'); list.splice(k < 0 ? list.length : k, 0, ...steps) };
@@ -93,7 +94,7 @@ DEMESNE_MODS.push(function guideMod() {
 
   // ---------- copper for the mill gears ----------
   // Copper rocks need the copper pickaxe, which is meant to be dear. So while the gears are still to be fitted
-  // a tinker leaves a few lumps at the crate every day, at well over what they sell for.
+  // a tinker leaves a few lumps at the seed stall every day, at well over what they sell for.
   const CU = { n: 4, c: 150 };
   const _rs = renderShop;
   renderShop = function () {
@@ -113,7 +114,7 @@ DEMESNE_MODS.push(function guideMod() {
   if (window.__biotut) window.__biotut.TIPS.unshift(
     { id: 'hunger', early: 1, t: 'Hungry', h: () => `While the orange Hungry mark shows, your energy stops early and work is slow. A meal helps most, berries or nuts a little. ${eatKey()}`, when: hungry },
     { id: 'charter', early: 1, t: 'The lord’s charter', h: () => `Your tasks and their dates are at the top of the journal (${PAD.con ? 'Triangle' : keyName(BIND.journal).toUpperCase()}). The next date is shown under the calendar.`, when: () => !!S.reeveTold },
-    { id: 'copper', early: 1, t: 'Copper for the gears', h: () => `A tinker sells a few lumps at the shipping crate every day (${useName()} at the crate). Goblins in the old mine carry some too, if you have the sword.`, when: () => S.mill === 2 && S.copper < 12 }
+    { id: 'copper', early: 1, t: 'Copper for the gears', h: () => `A tinker sells a few lumps at the seed stall every day (${useName()} at the stall). Goblins in the old mine carry some too, if you have the sword.`, when: () => S.mill === 2 && S.copper < 12 }
   );
   window.__guide = { steps, paintDeadline, paintHunger };
 });

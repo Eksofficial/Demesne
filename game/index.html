@@ -186,6 +186,7 @@ body.cine #top,body.cine #hot,body.cine #side,body.cine #prompt,body.cine #use,b
 .bgf{color:var(--muted);font-size:12px;margin:6px 0}#bag.dlg,#chest.dlg{width:min(520px,94vw)}
 #map.dlg{width:min(800px,96vw)}#mapCv{max-width:100%;max-height:calc(100vh - 230px);width:auto;height:auto;margin-left:auto!important;margin-right:auto!important;border-radius:10px;display:block;margin:6px 0 10px;box-shadow:inset 0 0 0 2px rgba(80,50,20,.4)}
 button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
+#slBody .slall{width:100%;margin-bottom:8px;padding:9px}#slBody .ord{align-items:center}#slBody .ck1{display:flex;gap:8px;align-items:center}#slBody .ck1 span{display:block}#slBody .slb{display:flex;gap:5px;flex:0 0 auto!important}#slBody .slb button{min-width:62px;padding:5px 8px}#sell .close{position:sticky;bottom:-16px;z-index:2}
 </style>
 </head>
 <body>
@@ -210,7 +211,8 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <div id="ring"></div>
 <div id="board" class="p" role="dialog" aria-label="Order board"><h2>Order board</h2><p id="bdSub"></p><div id="bdCh"></div><div id="bdList"></div><div id="bdFoot"></div><button id="bdClose">Close</button></div>
 <div id="winter"><div class="card"><h2 id="wtTitle"></h2><div id="wtBody"></div><button class="go" id="wtGo">Keep playing</button><button id="wtNew">Start over</button></div></div>
-<div id="shop" class="p dlg" role="dialog" aria-label="Shipping crate"><h2>Shipping crate</h2><p>Put what you have grown in the crate and it is sold for pennies. Here you can also buy seeds and tools. Turnips are quick, parsnips pay more, cabbages pay most.</p><div id="shBody"></div><button class="close" id="shClose">Close</button></div>
+<div id="sell" class="p dlg" role="dialog" aria-label="Shipping crate"><h2>Shipping crate</h2><p id="slHint">Sell one, or all of a kind, or the lot. Seeds and tools are sold at the seed stall.</p><div id="slBody"></div><button class="close" id="slClose">Close</button></div>
+<div id="shop" class="p dlg" role="dialog" aria-label="Seed stall"><h2>Seed stall</h2><p>Seeds and tools. Turnips are quick, parsnips pay more, cabbages pay most. Sell what you grow at the shipping crate.</p><div id="shBody"></div><button class="close" id="shClose">Close</button></div>
 <div id="journal" class="p dlg" role="dialog" aria-label="Journal"><h2>Field journal</h2><div id="skills"></div><div id="jrBody"></div><button class="close" id="jrClose">Close</button></div>
 <div id="resetq" class="p dlg" role="dialog" aria-label="Start over?"><h2>Start over?</h2><p>This wipes your farm, money, friendships and story, and starts a new game on day 1. Your settings and controls stay as they are. It can’t be undone.</p><div class="row2"><button class="close" id="rqNo">Keep playing</button><button id="rqYes" class="danger">Start over</button></div></div>
 <div id="newq" class="p dlg" role="dialog" aria-label="Start a new game?"><h2>Start a new game?</h2><p>Your saved farm will be replaced. It can’t be undone.</p><div class="row2"><button class="close" id="nqNo">Keep my farm</button><button id="nqYes" class="danger">Start new game</button></div></div>
@@ -219,7 +221,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <div id="lbT"></div><div id="lbB"></div><div id="cap"></div><button id="skip">Skip intro ▸</button>
 <div id="tut"><span id="tutN"></span><b id="tutT"></b><p id="tutH"></p><button id="tutSkip">Skip tutorial</button></div>
 <div id="talk" class="p dlg" role="dialog" aria-label="Conversation"><div class="tkW"><img id="tkPic" alt=""><div class="tkR"><b id="tkName"></b><p id="tkTxt"></p><button id="tkNext">Next</button><button id="tkGift" class="ghost">Give a gift</button></div></div></div>
-<div id="cook" class="p dlg" role="dialog" aria-label="Cooking"><h2>Cooking pot</h2><p>Cook over the fire, then eat meals for energy. Meals stay in your bag when you sell at the crate.</p><div id="ckBody"></div><button class="close" id="ckClose">Close</button></div>
+<div id="cook" class="p dlg" role="dialog" aria-label="Cooking"><h2>Cooking pot</h2><p>Cook over the fire, then eat meals for energy. Meals stay in your bag: the crate never takes them.</p><div id="ckBody"></div><button class="close" id="ckClose">Close</button></div>
 <div id="fish" class="p dlg" role="dialog" aria-label="Fishing"><h2 id="fiTitle">Fishing</h2><p id="fiTxt"></p><div id="fiBar"><div id="fiZone"></div><div id="fiMark"></div></div><div class="row2"><button class="close" id="fiDone">Done</button><button id="fiGo">Reel in</button></div></div>
 <div id="gift" class="p dlg" role="dialog" aria-label="Give a gift"><h2 id="gfTitle">A gift</h2><p>Pick something from your bag. Everyone has favourites, and one gift a day each.</p><div id="gfBody"></div><button class="close" id="gfClose">Close</button></div>
 <div id="bag" class="p dlg" role="dialog" aria-label="Bag"><h2>Your bag</h2><div id="bgBody"></div><button class="close" id="bgClose">Close</button></div>
@@ -261,7 +263,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <script src="mods/villagers.js"></script><script src="mods/routines.js"></script>
 <script src="mods/ui.js"></script>
 <script src="mods/cooking.js"></script><script src="mods/fishing.js"></script><script src="mods/caves.js"></script>
-<script src="mods/audio_bridge.js"></script><script src="mods/guide.js"></script>
+<script src="mods/audio_bridge.js"></script><script src="mods/market.js"></script><script src="mods/guide.js"></script>
 <script src="mods/lightpool.js"></script>
 <script src="mods/saves.js"></script>
 <script src="mods/quests.js"></script>
@@ -855,10 +857,10 @@ function targetInfo(){const C=[];const R_=x=>{C.push(x)};const p=player.position
  const near=(list,max,pos=a=>a)=>{let b=null,bd=max;for(const a of list){if(a.alive===false)continue;const d=d2(pos(a));if(d<bd){bd=d;b=a}}return b?[b,bd]:null};
  const ahead=(o,bd,lim)=>{const dx=o.x-p.x,dz=o.z-p.z,l=Math.hypot(dx,dz)||1;return (dx*f.x+dz*f.z)/l>.2||bd<lim};
  {const n=near(choppable,4);if(n&&ahead(n[0],n[1],1.4)){const need=1+(n[0].rar||0);if((S.axe||1)<need)R_({gate:1,none:true,label:need===2?'Too tough for your axe. A sharper axe fells uncommon trees':'Too tough for your axe. Only the iron axe fells a tree this old'});else R_({kind:'tree',t:n[0],label:'Chop the tree',tool:0,cost:S.skill.wood.lv>=3?1:2})}}
- {const n=near(ROCKS,3.4);if(n&&ahead(n[0],n[1],1.7)){const r=n[0],need={stone:1,copper:2,bogiron:2,gold:3,silver:3,frostglass:3}[r.kind]||1;if((S.pickT||1)<need)R_({gate:1,none:true,label:need===2?'Too hard for your pickaxe. A copper pickaxe mines this ore'+(S.mill===2&&r.kind==='copper'?'. For the gears, try the crate’s tinker or the goblins':''):'Too hard for your pickaxe. Only the iron pickaxe mines this ore'});else R_({kind:'rock',r,label:r.kind==='stone'?'Mine the rock':`Mine the ${r.kind} ore`,tool:5,cost:S.skill.mine.lv>=3?1:2})}}
+ {const n=near(ROCKS,3.4);if(n&&ahead(n[0],n[1],1.7)){const r=n[0],need={stone:1,copper:2,bogiron:2,gold:3,silver:3,frostglass:3}[r.kind]||1;if((S.pickT||1)<need)R_({gate:1,none:true,label:need===2?'Too hard for your pickaxe. A copper pickaxe mines this ore'+(S.mill===2&&r.kind==='copper'?'. For the gears, try the seed stall’s tinker or the goblins':''):'Too hard for your pickaxe. Only the iron pickaxe mines this ore'});else R_({kind:'rock',r,label:r.kind==='stone'?'Mine the rock':`Mine the ${r.kind} ore`,tool:5,cost:S.skill.mine.lv>=3?1:2})}}
  {const n=near(BRAMBLES,3.6);if(n)R_(S.sword?{kind:'bramble',b:n[0],label:'Hack through the brambles',tool:6,cost:1}:{label:'Thick brambles. Something sharp would cut through',none:true})}
  {const n=near(sheep,3.6,a=>a.position);if(n){const a=n[0],u=a.userData;R_({kind:'pet',a,label:u.gift?`${u.name} has something for you`:u.petToday?`Pet ${u.name} again`:`Pet ${u.name}`,tool:4})}}
- if(d2(BIN)<3.6){const v=bagValue();R_({kind:'bin',label:v?`Shipping crate: sell your bag for ${v} pennies`:'Shipping crate: buy seeds and tools',tool:4})}
+ if(d2(BIN)<3.6){const v=bagValue();R_({kind:'bin',label:v?`Shipping crate: sell (bag worth ${v} pennies)`:'Shipping crate: nothing to sell',tool:4})}
  if(d2(BOARD)<4.4)R_({kind:'board',label:'Read the order board',tool:4});
  if(d2(DOOR)<3)R_({kind:'door',label:`Sleep (tonight burns ${Math.min(S.wood,coldNeed(S.day))} of ${coldNeed(S.day)} logs)`,tool:4});
  if(d2(FIRE)<4.5){if(S.fireDay!==S.day)R_({kind:'fire',label:S.min>=17*60?'Sit by the fire for the evening':'Sit by the fire',tool:4});else if(d2(FIRE)<2.6)R_({label:'You sat by the fire today. It will be ready again tomorrow',none:true})}
@@ -892,7 +894,8 @@ function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetIn
  if(T.kind==='board'){openBoard();return}if(T.kind==='cook'){openCook();return}if(T.kind==='chest'){openChestDlg();return}if(T.kind==='mladder'){useLadder(T.dir);return}if(T.kind==='mchest'){openChest();return}if(T.kind==='fish'){fishStart();return}
  if(T.kind==='shelf'){openDlg('journal');return}
  if(T.kind==='talk'){talkTo(T.v);return}
- if(T.kind==='bin'&&!bagValue()){openDlg('shop');return}
+ if(T.kind==='stall'){player.rotation.y=Math.atan2(T.at.x-player.position.x,T.at.z-player.position.z);openDlg('shop');return}
+ if(T.kind==='bin'){player.rotation.y=Math.atan2(BIN.x-player.position.x,BIN.z-player.position.z);openDlg('sell');return}
  if(T.kind==='tree'){realize(T.t);T.t.max=Math.max(T.t.max||0,T.t.hp)}
  if(T.kind==='pet'){const a=T.a,u=a.userData;u.hold=2.8;a.rotation.y=Math.atan2(player.position.x-a.position.x,player.position.z-a.position.z);beastAnim(a,'headlow')}
  const face=T.at||T.t||T.s||T.r||T.b||T.u||(T.a&&T.a.position)||(T.kind==='bridge'?{x:BX0+1,z:BZ}:T.kind==='bin'?BIN:T.kind==='door'?DOOR:T.kind==='stack'?WOOD:T.kind==='board'?BOARD:FIRE);player.rotation.y=Math.atan2(face.x-player.position.x,face.z-player.position.z);
@@ -900,6 +903,15 @@ function act(quiet){if(S.act||fading||S.dlg||S.boardOpen)return;const T=targetIn
  S.act={T,k,t:0,dur:(DUR[k]||.6)*((k==='chop'||k==='mine')?Math.max(.62,1-.1*((S.combo||1)-1)):1),pos:{x:face.x,y:hgt(face.x,face.z),z:face.z}};
 
  if(k==='water')SND('water',S.act.pos,DUR.water);if(k==='fire')SND('warm',S.act.pos);if(k==='build'||k==='mill')SND('chop',S.act.pos)}
+// ---- selling at the crate: meals, and anything kept, are never listed ----
+function sellLines(){const l=[];for(const k in ITEMS)if(S[k]>0&&!isKept(k))l.push({k,n:S[k],p:PRICE(k),name:ITEMS[k].n[S[k]>1?1:0],ic:k});for(const k in S.finds)if(S.finds[k]>0)l.push({k,find:1,n:S.finds[k],p:FINDS[k].p,name:FINDS[k].n,ic:k});return l}
+function paid(v,msg){S.coins+=v;SND('coin');flyCoins(player.position,v);popText(player.position,`+${v} pennies`,'#F3B85A',true);ev('sell',v);if(msg)toast(msg);hud()}
+function sellSome(key,all){const l=sellLines().find(x=>(x.find?'find:':'')+x.k===key);if(!l)return;const n=all?l.n:1;if(l.find)S.finds[l.k]-=n;else S[l.k]-=n;paid(n*l.p)}
+function sellAll(){const v=bagValue();if(!v)return;for(const k in ITEMS)if(!isKept(k))S[k]=0;S.finds={};paid(v)}
+function renderSell(){const l=sellLines(),v=bagValue(),el=$('slBody');
+ el.innerHTML=(l.length?`<button class="slall" data-all="1">Sell everything · ${v} pennies</button>`+l.map(x=>{const key=(x.find?'find:':'')+x.k;return`<div class="ord"><div class="ck1">${icon(x.ic,30)}<div><b>${x.n} × ${x.name}</b><span>${x.p} each · ${x.n*x.p} for all</span></div></div><div class="slb"><button data-one="${key}">Sell 1</button>${x.n>1?`<button data-many="${key}">Sell ${x.n}</button>`:''}</div></div>`}).join(''):'<p>Nothing to sell just now. Meals and things you keep stay in your bag.</p>')}
+$('slBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.all)sellAll();else sellSome(b.dataset.one||b.dataset.many,!!b.dataset.many);renderSell()});
+$('slClose').onclick=()=>closeDlg();
 function bagValue(){let v=0;for(const k in ITEMS)if(!ITEMS[k].keep)v+=S[k]*PRICE(k);for(const k in S.finds)v+=S.finds[k]*FINDS[k].p;return v}
 function finishAct(A){const T=A.T;if(T.kind==='swing'){whiff(A);return}if(T.kind==='tree'&&!T.t.alive)return;if(T.kind==='spot'&&!T.s.alive)return;
  S.energy=Math.max(0,S.energy-(T.cost||0));S.min+=T.cost?6:0;const P=A.pos;
@@ -933,7 +945,7 @@ function finishAct(A){const T=A.T;if(T.kind==='swing'){whiff(A);return}if(T.kind
  if(T.kind==='rock')hitRock(T.r,P);
  if(A.k==='slash')slash(P);
  if(T.kind==='pet')petAnimal(T.a);
- if(T.kind==='bin'){const v=bagValue();if(v){for(const k in ITEMS)if(!isKept(k))S[k]=0;S.finds={};S.coins+=v;SND('coin');flyCoins(P,v);popText(P,`+${v} pennies`,'#F3B85A',true);ev('sell',v);toast('Sold. Use the crate again to buy seeds')}}
+ if(T.kind==='bin')sellAll()
  if(T.kind==='fire'){S.fireDay=S.day;S.energy=Math.min(100,S.energy+15);S.min+=30;popText({x:FIRE.x,y:1.2,z:FIRE.z},'+15 energy','#FFC98A');sparkle({x:FIRE.x,y:.6,z:FIRE.z},24,'#FFB060',{r:.5,h:1.2,up:1.2,life:1.4,size:.09});setTimeout(openFireside,350)}
  if(T.kind==='door'){SND('door',P);askSleep()}
  if(T.kind==='stack'){const n=S.logs;S.wood+=n;S.logs=0;drawWood();SND('stack',P);emit({x:WOOD.x,y:hgt(WOOD.x,WOOD.z)+.6,z:WOOD.z},10,['#C89A6A','#8B5A3A'],{size:.07});popText({x:WOOD.x,y:hgt(WOOD.x,WOOD.z),z:WOOD.z},`Woodpile ${S.wood}`,'#FCEBD0',true);ev('stack',n)}
@@ -1239,7 +1251,7 @@ function renderJournal(){const n=Object.keys(S.seen).length,nx=MILES[S.miles];
  $('jrBody').innerHTML=`<p>${n} of ${JTOTAL} entries${nx?` · next reward at ${nx[0]}: ${nx[1]}`:' · complete'}</p><div class="jbar"><i style="width:${n/JTOTAL*100}%"></i></div>`+
  JOUR.map(([t,ks])=>`<h3>${t}</h3><div class="jgrid">${ks.map(k=>S.seen[k]?`<div class="jt"${FINDS[k]?` style="border-color:${RARC[FINDS[k].r]}"`:''}>${icon(k,30)}<small>${jName(k)}</small></div>`:`<div class="jt q"><b>?</b><small>Not found yet</small></div>`).join('')}</div>`).join('')}
 // ---- dialogs (shop, journal) ----
-function openDlg(id){if(S.dlg)closeDlg();S.dlg=id;if(id==='journal'){renderJournal();S.jNew=false;$('bJour').classList.remove('new')}if(id==='shop')renderShop();$(id).style.display='block'}
+function openDlg(id){if(S.dlg)closeDlg();S.dlg=id;if(id==='journal'){renderJournal();S.jNew=false;$('bJour').classList.remove('new')}if(id==='shop')renderShop();if(id==='sell')renderSell();$(id).style.display='block'}
 function closeDlg(){if(!S.dlg)return;$(S.dlg).style.display='none';S.dlg=null;canvas.focus()}
 function renderShop(){const fl=S.skill.farm.lv;
  $('shBody').innerHTML=SEEDSHOP.map(([k,n,c,lv],i)=>`<div class="ord"><div><b>${CROPS[k].name} seeds × ${n}</b><span>${c} pennies</span><small>${lv>fl?`Needs Farming level ${lv}`:`Ripe after ${CROPS[k].grow} watered night${CROPS[k].grow>1?'s':''} · sells for ${PRICE(CROPS[k].item)}`} · you have ${S.seeds[k]}</small></div><button data-i="${i}" ${lv>fl||S.coins<c?'disabled':''}>Buy</button></div>`).join('')+
@@ -1662,7 +1674,7 @@ const costTxt=c=>Object.keys(c).map(k=>`${c[k]} ${RNM[k][c[k]===1?0:1]}`).join('
 const haveTxt=c=>Object.keys(c).map(k=>`${S[k]} ${RNM[k][1]}`).join(', ');
 function millStage(P){const st=S.mill,need=MSTAGE[st];if(!need)return;for(const k in need.c)if(S[k]<need.c[k])return;for(const k in need.c)S[k]-=need.c[k];S.mill++;refreshMill();hud();
  const y=hgt(MILL.x,MILL.z);camShake=.25;emit({x:MILL.x+1.8,y:y+1.4,z:MILL.z+1.2},26,['#C89A6A','#E8C9A0','#A8A098','#8B5A3A'],{size:.15,up:4.2,spread:1.2,sp:3});sparkle({x:MILL.x+1,y:y+1,z:MILL.z+1.5},22,'#FFE39A',{r:2,h:2,life:1.4});SND('level');
- if(S.mill<4){const nx=MSTAGE[S.mill];setTimeout(()=>banner(S.mill===2?'The waterwheel is in':'The gears are fitted',`Next: ${nx.what.toLowerCase()}, ${costTxt(nx.c)}${nx.c.copper?'. The crate sells a little copper each day':''}`,'#9FD0E8'),400)}else setTimeout(millFinale,700)}
+ if(S.mill<4){const nx=MSTAGE[S.mill];setTimeout(()=>banner(S.mill===2?'The waterwheel is in':'The gears are fitted',`Next: ${nx.what.toLowerCase()}, ${costTxt(nx.c)}${nx.c.copper?'. The seed stall sells a little copper each day':''}`,'#9FD0E8'),400)}else setTimeout(millFinale,700)}
 // ---- villagers ----
 const VDATA=[
  {id:'wren',name:'Old Wren',m:'vMage',hide:/^(Spellbook|Spellbook_open|1H_Wand|2H_Staff|Mage_Hat)$/,tint:[1.04,1.0,.9],des:.7,coif:'#D9CEB6',home:{x:2.8*CK,z:-3.0*CK},rad:1.1,bg:'#6E5A8A'},
@@ -1808,7 +1820,7 @@ function vLines(v){const st=S.mill||0,met=S.met[v.id],w=S.weather;let L=[],after
  if(v.id==='ada'){
   if(!met)L=['Ada. I fix walls, chimneys and anything else made of stone. Mostly I fix other people’s mistakes.','That bridge east of here is no good. Mend it and there’s a quarry on the far side worth the walk.'];
   else if(st===1)L=['A waterwheel needs a stone footing, or the river takes it again. Bring Bram the stone and I’ll set it for free.'];
-  else if(st===2)L=['Gears want copper. That quarry vein is too hard for a plain pick, so don’t fret over it. The tinker leaves a few lumps at your crate every day.','Goblins in the old mine carry it too, if you have something sharp. So do the rock crabs further down.'];
+  else if(st===2)L=['Gears want copper. That quarry vein is too hard for a plain pick, so don’t fret over it. The tinker leaves a few lumps at the seed stall every day.','Goblins in the old mine carry it too, if you have something sharp. So do the rock crabs further down.'];
   else if(st===3)L=['Last job is the roof. Timber, and pennies for the thatcher. You’re nearly there.'];
   else if(st>=4)L=[vday(v,['Best footing I’ve ever laid, if I say so myself. And I do.','Now that the mill’s turning, maybe someone will fix my chimney. Oh wait, that’s me.'])];
   else L=[vday(v,['Swing from the hips, not the shoulders. Saves your back.','Stone is honest. It’s heavy every single day.','Rocks you mine grow back in a few days. The hill is generous.'])];
@@ -1817,7 +1829,7 @@ function vLines(v){const st=S.mill||0,met=S.met[v.id],w=S.weather;let L=[],after
   if(st===0){L=['Hello there. I’m Bram. That’s my mill, or it was, before the spring flood took the wheel.','I’m no good with an axe these days. If you help me rebuild it, I’ll share the flour money with you every morning.','First it needs a new wheel: 30 logs and 20 stone. Have a look at it when you’re ready.'];
    after=()=>{S.mill=1;refreshMill();setTimeout(()=>banner('New goal: mend the old mill','A new wheel needs 30 logs and 20 stone','#9FD0E8'),300)}}
   else if(st===1)L=[`The new wheel needs 30 logs and 20 stone. You have ${S.logs} logs and ${S.stone} stone. No rush, the river isn’t going anywhere.`];
-  else if(st===2)L=[`The wheel’s in! Now the gears. They need 12 copper ore, 10 stone and 250 pennies for the smith. No copper pick? The tinker sells a few lumps at your crate every day, and the goblins carry some.`];
+  else if(st===2)L=[`The wheel’s in! Now the gears. They need 12 copper ore, 10 stone and 250 pennies for the smith. No copper pick? The tinker sells a few lumps at the seed stall every day, and the goblins carry some.`];
   else if(st===3)L=['The gears turn by themselves in the breeze. It only needs a roof now: 25 logs and 650 pennies for the thatcher.'];
   else L=[vday(v,['Every morning I wake up and the wheel is still turning. Thank you, truly.','Your share is in your purse each morning. Don’t spend it all at the alehouse.','The weir used to sing when the wheel turned. It sings again now.'])];
   if(met&&st<4&&rnd()<.35)L.push(vday(v,['The weir used to sing when the wheel turned. I miss it.','Flour from this mill went as far as the coast once.']))}
@@ -1840,7 +1852,7 @@ const TSTEPS=[
  {t:'Chop down a tree',h:()=>`${PAD.con?'Take the axe with L1 or R1':'Pick the axe (1)'}, walk up to the marked tree and hold ${useName()}. It takes a few chops.`,start(){TUT.c0=S.today.chop||0;TUT.tree=nearestTree()},at:()=>{let t=TUT.tree;if(!t||!t.alive)t=TUT.tree=nearestTree();return t?{x:t.x,y:t.y+5.2,z:t.z}:null},done:()=>(S.today.chop||0)>TUT.c0},
  {t:'Harvest a ripe cabbage',h:()=>`${PAD.con?'Take your hands with L1 or R1':'Pick your hands (5)'} and use them on a ripe cabbage in the field.`,start(){TUT.c0=S.today.harvest||0},at:()=>{const p=player.position;let b=null,bd=1e9;for(const t of tiles)if(t.crop>=0&&ripe(t)){const d=(t.x-p.x)**2+(t.z-p.z)**2;if(d<bd){bd=d;b=t}}return b?{x:b.x,y:hgt(b.x,b.z)+1.7,z:b.z}:null},done:()=>(S.today.harvest||0)>TUT.c0},
  {t:'Stack your logs',h:()=>'Bring your logs to the woodpile beside the cottage. Each winter night burns some.',start(){TUT.c0=S.today.stack||0;if(!S.logs)S.logs=3},at:()=>({x:WOOD.x,y:hgt(WOOD.x,WOOD.z)+2.6,z:WOOD.z}),done:()=>(S.today.stack||0)>TUT.c0},
- {t:'Read the order board',h:()=>'Villagers pin orders here, and they pay better than the carter’s crate.',at:()=>({x:BOARD.x,y:hgt(BOARD.x,BOARD.z)+3.2,z:BOARD.z}),done:()=>S.boardOpen},
+ {t:'Read the order board',h:()=>'Villagers pin orders here, and they pay better than the shipping crate.',at:()=>({x:BOARD.x,y:hgt(BOARD.x,BOARD.z)+3.2,z:BOARD.z}),done:()=>S.boardOpen},
  {t:'Meet Bram at the old mill',h:()=>'Follow the river north, past the cottage.',at:()=>{const v=VILL.find(v=>v.id==='bram');return{x:v.x,y:hgt(v.x,v.z)+3,z:v.z}},done:()=>S.mill>=1}];
 function showTut(){const s=TSTEPS[TUT.i];$('tutN').textContent=`Step ${TUT.i+1} of ${TSTEPS.length}`;$('tutT').textContent=s.t;$('tutH').textContent=s.h();$('tut').classList.remove('ok')}
 function startTut(){TUT.on=true;TUT.i=0;TUT.wait=false;TSTEPS[0].start&&TSTEPS[0].start();$('tut').style.display='block';showTut()}
@@ -1883,7 +1895,7 @@ function daySub(){const a=[seasonName(S.day)];if(S.weather==='snow')a.push('Snow
 EXTRA_T.push((R_,d2)=>{const mp={x:MILL.x+.4,z:MILL.z+2.6};if(d2(mp)>5.5)return;const st=S.mill||0,need=MSTAGE[st];
  if(st===0)R_({label:'The old mill stands still. Bram the miller might know about it',none:true});
  else if(st>=4)R_({label:'The mill is turning again',none:true});
- else{const ok=Object.keys(need.c).every(k=>S[k]>=need.c[k]);R_(ok?{kind:'mill',at:{x:MILL.x,z:MILL.z+1},label:`${need.verb} (${costTxt(need.c)})`,tool:4,cost:8}:{label:`${need.what} needs ${costTxt(need.c)}. You have ${haveTxt(need.c)}`+(st===2&&S.copper<need.c.copper?'. Copper: the crate’s tinker sells some daily, and goblins and rock crabs drop it':''),none:true})}});
+ else{const ok=Object.keys(need.c).every(k=>S[k]>=need.c[k]);R_(ok?{kind:'mill',at:{x:MILL.x,z:MILL.z+1},label:`${need.verb} (${costTxt(need.c)})`,tool:4,cost:8}:{label:`${need.what} needs ${costTxt(need.c)}. You have ${haveTxt(need.c)}`+(st===2&&S.copper<need.c.copper?'. Copper: the seed stall’s tinker sells some daily, and goblins and rock crabs drop it':''),none:true})}});
 EXTRA_T.push((R_,d2)=>{let b=null,bd=5.3;for(const v of VILL){if(v.asleep)continue;const d=d2(v);if(d<bd){bd=d;b=v}}if(b)R_({kind:'talk',v:b,label:`Talk to ${b.name}`,tool:4})});
 function tickMill(dt,time){if(S.mill>=4){MILLG.wheel.rotation.x-=dt*1.1;MILLG.gear.rotation.x+=dt*2.2;tickMill._t=(tickMill._t||0)-dt;if(tickMill._t<0){tickMill._t=.22;const y=hgt(MILL.x,MILL.z);emit({x:MILL.x+2.45+R(-.2,.2),y:y-.1,z:MILL.z+.2+R(-.9,.9)},3,['#DDEEFF','#B8D8F0','#FFFFFF'],{size:.07,up:2.2,spread:.2,sp:1.2,life:.7})}}
  else if(S.mill===3)MILLG.gear.rotation.x+=dt*.25}
@@ -2221,7 +2233,7 @@ JTOTAL=JOUR.reduce((a,j)=>a+j[1].length,0);MILES[MILES.length-1][0]=JTOTAL;
 const inSeason=k=>!CSEA[k]||CSEA[k].includes(seasonIdx(Math.min(S.day,END_DAY)));
 const SEASONSEEDS=si=>Object.keys(CROPS).filter(k=>k!=='golden'&&CSEA[k].includes(si)).map(k=>CROPS[k].name.toLowerCase());
 seedPick=function(){if(S.seeds[S.seedSel]>0&&inSeason(S.seedSel))return S.seedSel;return Object.keys(CROPS).find(k=>k!=='golden'&&S.seeds[k]>0&&inSeason(k))};
-function noSeedTxt(){const si=seasonIdx(Math.min(S.day,END_DAY));if(Object.keys(CROPS).some(k=>S.seeds[k]>0))return `None of your seeds grow in ${SN[si].toLowerCase()}. The crate sells ${SN[si].toLowerCase()} seeds`;return 'Out of seeds. Buy more at the crate'}
+function noSeedTxt(){const si=seasonIdx(Math.min(S.day,END_DAY));if(Object.keys(CROPS).some(k=>S.seeds[k]>0))return `None of your seeds grow in ${SN[si].toLowerCase()}. The seed stall sells ${SN[si].toLowerCase()} seeds`;return 'Out of seeds. Buy more at the seed stall'}
 cycleSeed=function(){const ks=Object.keys(CROPS).filter(k=>S.seeds[k]>0&&inSeason(k));if(!ks.length){toast(noSeedTxt());return}const i=ks.indexOf(S.seedSel);setSeed(ks[(i+1)%ks.length]);toast(`${CROPS[S.seedSel].name} seeds selected (${S.seeds[S.seedSel]})`)};
 {const _sc=seasonCheck;seasonCheck=function(){const si=seasonIdx(S.day),shown=(S.winterShown&&S.seasonShown===undefined)?1:(S.seasonShown||0);let fr=0;
  if(si>shown&&S.day<=END_DAY){tiles.forEach(t=>{if(t.crop>=0&&!inSeason(t.type)&&!ripe(t)){t.crop=-1;t.wet=false;drawTile(t);fr++}})}
@@ -2275,7 +2287,7 @@ const FISHS=[{k:'perch',z:.3,sp:1.1,s:[0,1,2],w:4},{k:'trout',z:.24,sp:1.4,s:[0,
 let FI=null;const bobber=new THREE.Group();{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshStandardMaterial({color:0xD8443A,roughness:.5}));const w=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshStandardMaterial({color:0xF4ECD8}));w.position.y=.08;bobber.add(m,w)}
 bobber.visible=false;scene.add(bobber);
 function bankSpot(p){const rx=riverX(p.z),dx=p.x-rx;if(Math.abs(dx)<RW-.4||Math.abs(dx)>RW+2)return null;if(Math.abs(p.z-BZ)<3)return null;return{x:rx+Math.sign(dx)*(RW-1.1),z:p.z}}
-EXTRA_T.push((R_,d2,p)=>{const b=bankSpot(p);if(!b)return;if(!S.rod)R_({label:'Fish are rising in the river. A rod from the crate would catch them',none:true});else R_({kind:'fish',at:b,label:'Cast a line',tool:4})});
+EXTRA_T.push((R_,d2,p)=>{const b=bankSpot(p);if(!b)return;if(!S.rod)R_({label:'Fish are rising in the river. A rod from the seed stall would catch them',none:true});else R_({kind:'fish',at:b,label:'Cast a line',tool:4})});
 function pickFish(){const si=seasonIdx(Math.min(S.day,END_DAY)),night=S.min>=19*60;const L=FISHS.filter(f=>f.s.includes(si));let tot=0;const ws=L.map(f=>{const w=f.w*(f.night&&night?2.5:1);tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<L.length;i++){r-=ws[i];if(r<=0)return L[i]}return L[0]}
 function fishCast(){if(S.energy<3){toast('Too tired to fish. Sleep in the cottage');fishEnd();return}S.energy-=3;S.min+=10;
  const b=bankSpot(player.position)||{x:player.position.x,z:player.position.z};bobber.position.set(b.x,-.82,b.z);bobber.visible=true;player.rotation.y=Math.atan2(b.x-player.position.x,b.z-player.position.z);

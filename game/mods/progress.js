@@ -12,7 +12,7 @@ DEMESNE_MODS.push(function progress() {
   const GATES = [
     ['The Mill', 'm1', 'Meet Bram at the old mill', 'Follow the river north of the cottage.', () => P(S.met && S.met.bram ? 1 : 0, 1), () => { S.coins += 40 }, '40 pennies'],
     ['The Mill', 'm2', 'Set the new waterwheel', 'Bring logs and stone to the mill.', () => P(S.mill || 0, 2), () => { S.coins += 80 }, '80 pennies'],
-    ['The Mill', 'm3', 'Fit the gears', 'Copper, stone and pennies. The crate’s tinker sells copper.', () => P(S.mill || 0, 3), () => { S.coins += 120 }, '120 pennies'],
+    ['The Mill', 'm3', 'Fit the gears', 'Copper, stone and pennies. The seed stall’s tinker sells copper.', () => P(S.mill || 0, 3), () => { S.coins += 120 }, '120 pennies'],
     ['The Mill', 'm4', 'Roof the mill', 'The last coin sink. Bram will be glad.', () => P(S.mill || 0, 4), () => { S.coins += 250; S.standing = (S.standing || 0) + 1 }, '250 pennies and standing'],
     ['The Obligation', 't1', 'Fill five orders for the village', 'The order board by the cottage.', () => P(S.filled || 0, 5), () => { S.coins += 60 }, '60 pennies'],
     ['The Obligation', 't2', 'Pay the lord’s tithe', 'It is due by day 28. See the board.', () => P(S.tithe ? 1 : 0, 1), () => { S.standing = (S.standing || 0) + 1 }, 'the reeve opens the gold seam'],

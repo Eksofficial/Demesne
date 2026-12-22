@@ -54,7 +54,7 @@ DEMESNE_MODS.push(function padUiMod() {
   }
   // the item a dialog should start on
   const FIRST = { newq: 'nqNo', resetq: 'rqNo', fireside: 'fsStay', fish: 'fiGo', talk: 'tkNext', winter: 'wtGo', finale: 'fnGo', sleepq: 'sqYes', journal: 'jrClose', map: 'mapClose' };
-  const CLOSE = { newq: 'nqNo', shop: 'shClose', board: 'bdClose', chest: 'chClose', cook: 'ckClose', gift: 'gfClose', bag: 'bgClose', journal: 'jrClose', map: 'mapClose', winter: 'wtGo', resetq: 'rqNo' };
+  const CLOSE = { newq: 'nqNo', shop: 'shClose', sell: 'slClose', board: 'bdClose', chest: 'chClose', cook: 'ckClose', gift: 'gfClose', bag: 'bgClose', journal: 'jrClose', map: 'mapClose', winter: 'wtGo', resetq: 'rqNo' };
   function first(r) {
     if (!isOpen(r) || (r.contains(document.activeElement) && document.activeElement !== r)) return;
     let el;
