@@ -65,7 +65,7 @@ DEMESNE_MODS.push(function padUiMod() {
     if (!el) return;
     byMouse = false;
     scroller(r).scrollTop = 0;
-    focus(el, !FIRST[r.id]);
+    focus(el, !FIRST[r.id] && !r.querySelector('.ord,.jgrid'));   // long lists open at the top
   }
   for (const r of roots()) {
     let was = isOpen(r);

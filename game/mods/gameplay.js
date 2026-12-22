@@ -43,7 +43,7 @@ DEMESNE_MODS.push(function nourishMod() {
   const slow = () => S.nour < 30 ? 1.45 : S.nour < 55 ? 1.2 : S.nour < 80 ? 1.07 : 1;
   setInterval(() => {
     for (const k in BASE) if (k !== 'slash') DUR[k] = BASE[k] * slow();
-    if (S.energy > cap()) S.energy = cap();
+    if (S.energy > window.__cap()) S.energy = window.__cap();   // window.__cap: meals can raise it
   }, 400);
   const _ov = overnight;
   overnight = function (f) {

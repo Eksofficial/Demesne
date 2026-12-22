@@ -114,8 +114,28 @@ containers.marsh_life = SC(['frog', 'frog', 'bubble'], { interval: [.9, 4], radi
 containers.marsh_lights = SC(['chime'], { interval: [5, 12], radius: [4, 14], height: [1, 1.01], gate: [{ rtpc: 'marsh', min: .4 }, { rtpc: 'night', min: .5 }] });
 containers.frost_life = SC(['icecrack'], { interval: [4, 11], radius: [5, 18], height: [0, .01], gate: [{ rtpc: 'frost', min: .4 }] });
 
+// ---- the pot, the water and the caves ----
+snd('bite', [T(0, 880, .1, .2, 'sine', 1500), B(.03, .2, 'bandpass', 1800, .9, .5), T(.14, 1320, .18, .16, 'triangle')], UI);
+snd('reel', [Object.assign(T(0, [520, 600], .03, .12, 'square', 420), { rep: { n: 6, every: .05 }, filt: [{ type: 'bandpass', f: 1800, q: 3 }] })], UI);
+snd('catch', [B(0, .3, 'bandpass', 1500, .7, .45), T(.08, 784, .2, .14, 'triangle'), T(.18, 1175, .4, .14, 'triangle')], UI);
+snd('escape', [T(0, 520, .35, .14, 'triangle', 240), B(.05, .25, 'bandpass', 900, .8, .3)], UI);
+snd('legend', [...[392, 523, 659, 784, 1047].map((f, i) => T(i * .13, f, .8, .13, 'triangle')), ...[1047, 1319, 1568].map(f => T(.7, f, 1.6, .06, 'sine'))], UI);
+snd('chopk', [B(0, .05, 'bandpass', 1300, 1.6, .7, .002), T(0, 210, .07, .4, 'sine', 120)], TW);
+snd('perfect', [T(0, 1175, .14, .15, 'triangle'), T(.06, 1568, .3, .12, 'sine')], UI);
+snd('sizzle', [B(0, .9, 'highpass', 3800, .7, .22, .06), Object.assign(B(.05, .03, 'bandpass', [1500, 3000], 3, .35, .002), { rep: { n: 7, every: .11 } })]);
+snd('squish', [T(0, [160, 220], .22, .5, 'sine', 80), B(0, .14, 'lowpass', 500, 1.5, .5, .01)], TW);
+snd('swell', [{ t: 'osc', wave: 'sine', f: 120, f2: 380, T: .9, a: .2, d: .9, g: .28 }, B(.1, .8, 'bandpass', 600, 2, .2, .3)]);
+snd('puff', [B(0, .7, 'bandpass', 900, .5, .8, .01), B(.05, .5, 'lowpass', 300, .7, .6, .01)]);
+snd('rumble', [B(0, .8, 'lowpass', 140, .9, 1, .25), Object.assign(T(.1, 70, .08, .25, 'sawtooth', 50), { rep: { n: 7, every: .09 } })]);
+snd('roll', [B(0, .7, 'lowpass', 300, .8, .9, .02), Object.assign(B(0, .04, 'bandpass', [700, 1400], 2, .4, .002), { rep: { n: 9, every: .075 } })]);
+snd('orb', [T(0, 740, .35, .16, 'sine', 1480), T(.02, 370, .4, .1, 'triangle', 740)]);
+snd('roar', [{ t: 'osc', wave: 'sawtooth', f: 130, f2: 70, T: .9, a: .08, d: .9, g: .4, filt: [{ type: 'lowpass', f: 600, q: 3 }] }, B(0, .7, 'lowpass', 250, .8, .7, .1)], { att: ATT(4, 1) });
+snd('chest', [T(0, 150, .2, .3, 'sawtooth', 210), B(.12, .2, 'lowpass', 600, .7, .5), T(.28, 1047, .4, .12, 'triangle'), T(.4, 1568, .6, .1, 'triangle')]);
+snd('shrine', [...[523, 784, 1047, 1319].map((f, i) => T(i * .11, f, 1.5, .09, 'sine')), B(0, 1.2, 'highpass', 5000, .7, .04, .3)]);
+[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => snd('chime' + (i + 1), [T(0, f, 1, .22, 'sine'), T(0, f * 2.76, .35, .05, 'sine')]));
+
 // ---- events: one per old S entry, named after it ----
-const names = ['chop', 'fall', 'dig', 'plant', 'water', 'harvest', 'coin', 'buy', 'combo', 'thunder', 'warm', 'deny', 'door', 'pop', 'tick', 'level', 'find', 'mine', 'crack', 'slash', 'snip', 'thud', 'pet', 'moo', 'splash', 'quack', 'whoosh', 'clang', 'gob', 'gobhit', 'gobdie', 'hurt', 'stack', 'owl', 'rooster', 'drip', 'creak', 'bird', 'bleat', 'wisp', 'gate', 'bell'];
+const names = ['chop', 'fall', 'dig', 'plant', 'water', 'harvest', 'coin', 'buy', 'combo', 'thunder', 'warm', 'deny', 'door', 'pop', 'tick', 'level', 'find', 'mine', 'crack', 'slash', 'snip', 'thud', 'pet', 'moo', 'splash', 'quack', 'whoosh', 'clang', 'gob', 'gobhit', 'gobdie', 'hurt', 'stack', 'owl', 'rooster', 'drip', 'creak', 'bird', 'bleat', 'wisp', 'gate', 'bell', 'bite', 'reel', 'catch', 'escape', 'legend', 'chopk', 'perfect', 'sizzle', 'squish', 'swell', 'puff', 'rumble', 'roll', 'orb', 'roar', 'chest', 'shrine', 'chime1', 'chime2', 'chime3', 'chime4'];
 names.forEach(n => ev(n));
 ev('step'); ev('blip');
 for (const [e, t] of [['fire_loop', 'fire_loop'], ['mill_loop', 'mill_loop'], ['river_loop', 'river_loop'], ['mine_loop', 'mine_loop'], ['house_loop', 'house_loop'], ['wind_loop', 'wind_loop'], ['rain_loop', 'rain_loop'], ['crickets_loop', 'crickets_loop'], ['birds', 'birds_scatter'], ['owls', 'owls_scatter'], ['bleats', 'bleats_scatter'], ['mine_drips', 'mine_drips'], ['mill_creaks', 'mill_creaks'], ['marsh_loop', 'marsh_loop'], ['frost_loop', 'frost_loop'], ['aurora_loop', 'aurora_loop'], ['marsh_life', 'marsh_life'], ['marsh_lights', 'marsh_lights'], ['frost_life', 'frost_life']]) ev(e, t);
