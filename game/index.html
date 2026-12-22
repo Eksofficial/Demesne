@@ -1762,7 +1762,7 @@ function tickVill(dt,time){const p=player.position;for(const v of VILL){const dp
    if(bl){v.tx=v.x;v.tz=v.z;vAnim(v,'Idle')}else{v.x=nx;v.z=nz;const tr=Math.atan2(dx,dz);let dr=tr-v.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));v.g.rotation.y+=dr*Math.min(1,dt*8);vAnim(v,'Walking_A',{speed:.85})}}
   else if(v.cur==='Walking_A')vAnim(v,'Idle')}
  v.g.position.set(v.x,hgt(v.x,v.z),v.z);v.mixer.update(dt);
- if(vNews(v)&&running&&!CINE.on&&!S.dlg){const s=V3(v.x,hgt(v.x,v.z)+2.6+Math.sin(time*4)*.07,v.z).project(camera);if(s.z<1&&Math.abs(s.x)<1.1&&Math.abs(s.y)<1.1){v.bub.style.display='block';v.bub.style.left=((s.x+1)/2*innerWidth)+'px';v.bub.style.top=((1-s.y)/2*innerHeight)+'px'}else v.bub.style.display='none'}else v.bub.style.display='none'}}
+ if(vNews(v)&&v.g.visible&&running&&!CINE.on&&!S.dlg){const s=V3(v.x,hgt(v.x,v.z)+2.6+Math.sin(time*4)*.07,v.z).project(camera);if(s.z<1&&Math.abs(s.x)<1.1&&Math.abs(s.y)<1.1){v.bub.style.display='block';v.bub.style.left=((s.x+1)/2*innerWidth)+'px';v.bub.style.top=((1-s.y)/2*innerHeight)+'px'}else v.bub.style.display='none'}else v.bub.style.display='none'}}
 // pixel portraits, rendered from the villager models themselves
 const PORT={};
 function portrait(v){if(PORT[v.id]!==undefined)return PORT[v.id];PORT[v.id]='';try{const N=48;const prt=new THREE.WebGLRenderTarget(N,N);prt.texture.encoding=THREE.sRGBEncoding;
