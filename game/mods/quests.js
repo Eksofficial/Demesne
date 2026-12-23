@@ -88,7 +88,7 @@ body.cine #offarrow{display:none!important}`;
   renderSettings = function () {
     _rs();
     let box = $('questOpt');
-    if (!box) { box = document.createElement('div'); box.id = 'questOpt'; $('fxList').parentNode.insertBefore(box, $('fxList')) }
+    if (!box) { box = document.createElement('div'); box.id = 'questOpt'; $('setTop').parentNode.insertBefore(box, $('setTop')) }
     box.innerHTML = `<div class="krow"><span>Quest checklist</span><button data-quests="1" aria-pressed="${!!shown}">${shown ? 'Shown' : 'Hidden'}</button></div>`;
   };
   $('settings').addEventListener('click', e => {

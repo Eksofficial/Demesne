@@ -139,7 +139,7 @@ DEMESNE_MODS.push(function padUiMod() {
   renderSettings = function () {
     _rs();
     let box = $('comfort');
-    if (!box) { box = document.createElement('div'); box.id = 'comfort'; $('fxList').parentNode.insertBefore(box, $('fxList')) }
+    if (!box) { box = document.createElement('div'); box.id = 'comfort'; $('setTop').parentNode.insertBefore(box, $('setTop')) }
     box.innerHTML = '<h3>Comfort</h3><div class="krow"><span>Text size</span><div class="seg">' +
       [1, 1.25, 1.5].map(z => `<button data-uiz="${z}" class="${z === uiz ? 'on' : ''}" aria-pressed="${z === uiz}">${z * 100}%</button>`).join('') +
       `</div></div><div class="krow"><span>Camera shake</span><button data-shake="1" aria-pressed="${CFG.shake}">${CFG.shake ? 'On' : 'Off'}</button></div>` +

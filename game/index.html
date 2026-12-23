@@ -227,7 +227,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <div id="bag" class="p dlg" role="dialog" aria-label="Bag"><h2>Your bag</h2><div id="bgBody"></div><button class="close" id="bgClose">Close</button></div>
 <div id="chest" class="p dlg" role="dialog" aria-label="Storage chest"><h2>Storage chest</h2><p>Choose something to move all of it across. The crate never sells what’s in the chest.</p><p class="shh">In your bag</p><div id="chBag" class="bgg"></div><p class="shh">In the chest</p><div id="chStore" class="bgg"></div><div class="row2"><button class="close" id="chClose">Close</button><button id="chAll">Store everything but meals</button></div></div>
 <div id="map" class="p dlg" role="dialog" aria-label="Map"><h2>The demesne</h2><p id="mapSub"></p><canvas id="mapCv" width="760" height="600"></canvas><button class="close" id="mapClose">Close</button></div>
-<div id="settings" class="p dlg" role="dialog" aria-label="Settings"><h2>Settings</h2><div id="fxList" hidden></div><h3>Volume</h3><div id="volList"></div><h3>Controls</h3><div id="keyList"></div><button id="keyReset">Reset keys</button><button id="tutSkip2">Skip the tutorial</button><button id="resetBtn" class="danger">Start over from day 1</button><button class="close" id="setClose">Close</button></div>
+<div id="settings" class="p dlg" role="dialog" aria-label="Settings"><h2>Settings</h2><div id="setTop"></div><h3>Volume</h3><div id="volList"></div><h3>Controls</h3><div id="keyList"></div><button id="keyReset">Reset keys</button><button id="tutSkip2">Skip the tutorial</button><button id="resetBtn" class="danger">Start over from day 1</button><button class="close" id="setClose">Close</button></div>
 <div id="finale" class="p dlg" role="dialog" aria-label="The mill turns again"><h2>The mill turns again</h2><div id="fnBody"></div><button class="close" id="fnGo">Keep playing</button></div>
 <div id="toast"></div>
 <div id="fade"></div>
@@ -355,7 +355,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene();
 const fogCol=C('#D8C6E2');scene.background=fogCol.clone();
 const camera=new THREE.PerspectiveCamera(40,1,.5,260);
-let PIX=1;var FXMODE=0,EXTRA_T=[],BIND={up:'w',down:'s',left:'a',right:'d',use:' ',next:'e',prev:'q',journal:'j'};
+let PIX=1;var EXTRA_T=[],BIND={up:'w',down:'s',left:'a',right:'d',use:' ',next:'e',prev:'q',journal:'j'};
 const rt=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});rt.texture.encoding=THREE.sRGBEncoding;
 rt.depthTexture=new THREE.DepthTexture();rt.depthTexture.type=THREE.UnsignedIntType;
 const post=new THREE.ShaderMaterial({toneMapped:false,depthTest:false,depthWrite:false,
@@ -390,9 +390,9 @@ void main(){vec2 px=1./res;vec3 c=texture2D(tC,vUv).rgb;float z=vz(vUv);
 // CRT pass: each game pixel becomes a glowing cell with scanlines and a faint RGB mask
 const rt2=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});
 const crt=new THREE.ShaderMaterial({toneMapped:false,depthTest:false,depthWrite:false,
- uniforms:{tP:{value:rt2.texture},lres:{value:new THREE.Vector2(4,4)},dpx:{value:1},mode:{value:0},tm:{value:0},snap:{value:1},pal:{value:0},tilt:{value:0},satv:{value:1},vig:{value:.22},fc:{value:.5},fw:{value:.2},hq:{value:1},gS:{value:new THREE.Vector3(1,1,1)},gH:{value:new THREE.Vector3(1,1,1)},gC:{value:1},toon:{value:0},soft:{value:0}},
+ uniforms:{tP:{value:rt2.texture},lres:{value:new THREE.Vector2(4,4)},dpx:{value:1},mode:{value:0},tm:{value:0},snap:{value:1},pal:{value:0},tilt:{value:0},satv:{value:1},vig:{value:.22},fc:{value:.5},fw:{value:.2},hq:{value:1},gS:{value:new THREE.Vector3(1,1,1)},gH:{value:new THREE.Vector3(1,1,1)},gC:{value:1}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`uniform sampler2D tP;uniform vec2 lres;uniform float dpx;uniform float mode;uniform float tm;uniform float snap;uniform float pal;uniform float tilt;uniform float satv;uniform float vig;uniform float fc;uniform float fw;uniform float hq;uniform vec3 gS;uniform vec3 gH;uniform float gC;uniform float toon;uniform float soft;varying vec2 vUv;
+ fragmentShader:`uniform sampler2D tP;uniform vec2 lres;uniform float dpx;uniform float mode;uniform float tm;uniform float snap;uniform float pal;uniform float tilt;uniform float satv;uniform float vig;uniform float fc;uniform float fw;uniform float hq;uniform vec3 gS;uniform vec3 gH;uniform float gC;varying vec2 vUv;
 float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec3 tx(vec2 u){return texture2D(tP,u).rgb;}
 vec3 smp(vec2 u){return snap>.5?tx((floor(u*lres)+.5)/lres):tx(u);}
@@ -409,16 +409,15 @@ vec3 PAL(int i){
 vec3 nearestPal(vec3 c){float bd=9.;vec3 b=c;for(int i=0;i<20;i++){vec3 p=PAL(i);vec3 e=(c-p)*vec3(1.,1.25,.8);float d=dot(e,e);if(d<bd){bd=d;b=p;}}return b;}
 void main(){vec2 d=vUv-.5;float r2=dot(d,d);
  vec3 c=smp(vUv)*(snap>.5&&pal<.01?1.04:1.);
- if(soft>.01){vec3 acc=c;float ws=1.;for(int i=0;i<8;i++){float a=float(i)*.785398;vec3 s2=smp(vUv+vec2(cos(a),sin(a))*soft*1.5/lres);float w=exp(-dot(s2-c,s2-c)*16.);acc+=s2*w;ws+=w;}c=acc/ws;}
  if(tilt>.01){float dy=abs(vUv.y-fc),dx=abs(vUv.x-.5);float f=smoothstep(fw,fw+.34,dy+dx*dx*.5)*min(1.,tilt);if(f>0.){vec3 b=blur(vUv,3.5*f+.01);if(hq>.5)b=b*.5+blur(vUv,9.*f+.01)*.5;c=mix(c,b,f);}}
- c=sat(c,satv);if(toon>.01){float l=lum(c),b=l*4.,f=fract(b),sm=(floor(b)+smoothstep(.35,.65,f))/4.;float l2=mix(l,sm,toon*.7);c*=l2/max(l,.02);c=mix(c,vec3(1.,.96,.9),.07*toon);}
+ c=sat(c,satv);
  {float l=lum(c);c*=mix(gS,gH,smoothstep(.1,.8,l));c=(c-.5)*gC+.5;}if(tilt>.01){c=(c-.5)*(1.+.08*tilt)+.5;c*=mix(vec3(1.),vec3(1.03,1.01,.97),tilt);}
  if(pal>.01){vec3 q=nearestPal(clamp(c+bayer(vUv*lres)*.07,0.,1.));c=mix(c,q,pal);}
  c*=1.-vig*smoothstep(0.,.45,r2)*(tilt>.01?1.:.5)-(tilt>.01?0.:vig*.5*r2);
  gl_FragColor=vec4(c,1.);}`});
 const cscene=new THREE.Scene();{const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),crt);q.frustumCulled=false;cscene.add(q)}
 const pscene=new THREE.Scene(),pcam=new THREE.Camera();{const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),post);q.frustumCulled=false;pscene.add(q)}
-function resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);PIX=((FX&&FX[FXMODE|0])||{}).pix||Math.min(3.2,Math.max(2,h/300));const W2=Math.ceil(w/PIX),H2=Math.ceil(h/PIX);
+function resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);PIX=(LOOK&&LOOK.pix)||Math.min(3.2,Math.max(2,h/300));const W2=Math.ceil(w/PIX),H2=Math.ceil(h/PIX);
  renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);rt.setSize(W2,H2);rt2.setSize(W2,H2);post.uniforms.res.value.set(W2,H2);crt.uniforms.lres.value.set(W2,H2);crt.uniforms.dpx.value=PIX*dpr;camera.aspect=w/h;const asp=w/h;camera.fov=asp<1.35?Math.min(72,2*Math.atan(Math.tan(27*Math.PI/180)/asp)*180/Math.PI):40;camera.updateProjectionMatrix()}
 // the left column drops below the top bar only where the two would collide. Rects are in screen pixels; styles are scaled by the text size
 function placeSide(){const t=document.getElementById('top'),sd=document.getElementById('side');if(!t||!sd)return;const r=t.getBoundingClientRect(),c=sd.getBoundingClientRect(),z=parseFloat(getComputedStyle(sd).zoom)||1;
@@ -1630,29 +1629,21 @@ const btnName=(kb,pad)=>PAD.con?pad:kb;
 // menu navigation and focus live in mods/padui.js
 let uiNav=()=>{},uiBack=()=>false;
 // ---- settings ----
-var FX=[{n:'Crisp pixels',d:'Clean, sharp pixel art with no scanlines',pix:0,snap:1,pal:0,tilt:0,sat:1,vig:.22,dith:1},
- {n:'Miniature',d:'Blurred edges and rich colour, like a tiny model village',pix:1.15,snap:0,pal:0,tilt:1,sat:1.35,vig:.4,dith:0},
- {n:'Harvest palette',d:'Finer pixels in a rich, hand-picked palette of warm colours',pix:1.7,snap:1,pal:1,tilt:0,sat:1.02,vig:.18,dith:0},
- {n:'Harvest miniature',d:'The warm palette, with the model-village blur at the top and bottom',pix:1.6,snap:1,pal:1,tilt:.85,sat:1.22,vig:.35,dith:0},
- {n:'Pixel diorama',d:'Big crisp pixels with the model-village blur and stronger colour',pix:0,snap:1,pal:0,tilt:.55,sat:1.3,vig:.35,dith:1},
- {n:'Chunky harvest',d:'Big crisp pixels in the warm palette, like an old game cartridge',pix:2.6,snap:1,pal:1,tilt:0,sat:1.05,vig:.22,dith:0},
- {n:'Toy village',d:'All three together: crisp pixels, warm palette and a soft model-village blur',pix:2.1,snap:1,pal:.85,tilt:.6,sat:1.25,vig:.35,dith:0},
- {n:'Soft harvest',d:'A light touch of the warm palette on smooth, detailed colour',pix:1.3,snap:0,pal:.45,tilt:.5,sat:1.15,vig:.3,dith:0}];
-const CFG={fx:6,vol:{master:100,music:100,sfx:100,amb:100}};
+// the one screen look (mods/display.js scales it with the Shader slider)
+var LOOK={pix:2.1,snap:1,pal:.85,tilt:.6,sat:1.25,vig:.35,dith:0};
+const CFG={vol:{master:100,music:100,sfx:100,amb:100}};
 const BIND_DEF={up:'w',down:'s',left:'a',right:'d',use:' ',next:'e',prev:'q',journal:'j'};
 const BINDN={up:'Move up',down:'Move down',left:'Move left',right:'Move right',use:'Use or act',next:'Next tool',prev:'Previous tool',journal:'Journal'};
 try{const s=JSON.parse(localStorage.getItem('ff_settings')||'null');if(s){if(s.vol)for(const k in CFG.vol)if(typeof s.vol[k]==='number')CFG.vol[k]=Math.max(0,Math.min(100,s.vol[k]));if(s.bind)for(const k in BIND_DEF)if(typeof s.bind[k]==='string'&&s.bind[k])BIND[k]=s.bind[k]}}catch(e){}
-function saveCfg(){try{localStorage.setItem('ff_settings',JSON.stringify({fx:6,fxv:4,vol:CFG.vol,bind:BIND}))}catch(e){}}
+function saveCfg(){try{localStorage.setItem('ff_settings',JSON.stringify({vol:CFG.vol,bind:BIND}))}catch(e){}}
 function applyVol(){if(AU&&AU.setVol)AU.setVol({master:CFG.vol.master/100,music:CFG.vol.music/100,sfx:CFG.vol.sfx/100,amb:CFG.vol.amb/100})}
-function setFx(i,quiet){i=6;CFG.fx=i;FXMODE=i;crt.uniforms.mode.value=i;const P=FX[i];crt.uniforms.snap.value=P.snap;crt.uniforms.pal.value=P.pal;crt.uniforms.tilt.value=P.tilt;crt.uniforms.satv.value=P.sat;crt.uniforms.vig.value=P.vig;post.uniforms.dith.value=P.dith;resize();saveCfg();if(!quiet){renderSettings();toast(`Screen effect: ${FX[i].n}`,1.6)}}
+function applyLook(){crt.uniforms.snap.value=LOOK.snap;crt.uniforms.pal.value=LOOK.pal;crt.uniforms.tilt.value=LOOK.tilt;crt.uniforms.satv.value=LOOK.sat;crt.uniforms.vig.value=LOOK.vig;post.uniforms.dith.value=LOOK.dith;resize()}
 let capt=null;
 function renderSettings(){
- $('fxList').innerHTML=FX.map((f,i)=>`<button class="fxb${i===CFG.fx?' on':''}" data-fx="${i}"><span>${f.n}</span><small>${f.d}</small></button>`).join('');
  $('volList').innerHTML=[['master','Everything'],['music','Music'],['sfx','Effects'],['amb','Ambience']].map(([k,n])=>`<label class="vrow"><span>${n}</span><input type="range" min="0" max="100" step="5" value="${CFG.vol[k]}" data-vol="${k}"><b>${CFG.vol[k]}</b></label>`).join('');
  $('keyList').innerHTML=Object.keys(BIND_DEF).map(k=>`<div class="krow"><span>${BINDN[k]}</span><button data-key="${k}" class="${capt===k?'wait':''}">${capt===k?'Press a key':keyName(BIND[k])}</button></div>`).join('')+
   `<p class="knote">Arrow keys always move, and 1 to 7 always pick tools. Escape opens this menu.</p>`;
  $('tutSkip2').style.display=TUT.on?'block':'none'}
-$('fxList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFx(+b.dataset.fx)});
 $('volList').addEventListener('input',e=>{const r=e.target;if(!r.dataset||!r.dataset.vol)return;CFG.vol[r.dataset.vol]=+r.value;const b=r.parentNode&&r.parentNode.querySelector('b');if(b)b.textContent=r.value;applyVol();saveCfg()});
 $('keyList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;capt=capt===b.dataset.key?null:b.dataset.key;renderSettings()});
 $('keyReset').onclick=()=>{Object.assign(BIND,BIND_DEF);capt=null;saveCfg();renderSettings();toast('Keys reset',1.4)};
@@ -1663,7 +1654,7 @@ function captKey(e){if(!capt)return false;e.preventDefault();const k=e.key.toLow
  if(/^[1-7]$/.test(k)||k.startsWith('arrow')){toast('That key is already used for tools or moving',1.8);return true}
  for(const a in BIND)if(BIND[a]===k&&a!==capt)BIND[a]=BIND[capt];BIND[capt]=k;capt=null;saveCfg();renderSettings();return true}
 const _openDlg=openDlg;openDlg=function(id){_openDlg(id);if(id==='settings'){capt=null;renderSettings()}};
-setFx(CFG.fx,true);
+applyLook();
 // ---- cinematic camera, letterbox and captions ----
 const CINE={on:false,t:0,shots:null,onEnd:null,ci:-1,skip:true};const _cl=new THREE.Vector3();
 function playCine(shots,onEnd,skip=true){CINE.on=true;CINE.t=0;CINE.shots=shots;CINE.onEnd=onEnd;CINE.ci=-1;CINE.skip=skip;document.body.classList.add('cine');$('skip').style.display=skip?'block':'none';$('cap').style.opacity=0}
@@ -2052,7 +2043,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;const time=now
  const h=S.min/60;
  // light by time of day
  lerpC(sunCol,SUN,h);sun.color.copy(sunCol);const day=h<20?1:Math.max(.03,1-(h-20)/1.5);sun.intensity=1.7*day;hemi.intensity=.3+.4*day;
- lerpC(c1,FOG,h);scene.background.copy(c1);post.uniforms.fogTop.value.copy(c1).convertLinearToSRGB();post.uniforms.fogBot.value.copy(c1).convertLinearToSRGB().lerp(new THREE.Color('#E8D8C8'),.25*day);if(caveK>.01){const dk=new THREE.Color('#0C0A14'),k=Math.min(1,caveK);post.uniforms.fogTop.value.lerp(dk,k);post.uniforms.fogBot.value.lerp(dk,k)}post.uniforms.time.value=time;
+ lerpC(c1,FOG,h);scene.background.copy(c1);post.uniforms.fogTop.value.copy(c1).convertLinearToSRGB();post.uniforms.fogBot.value.copy(c1).convertLinearToSRGB().lerp(new THREE.Color('#E8D8C8'),.25*day);if(window.__interior&&__interior.isIn(player.position.x,player.position.z)){const dk=new THREE.Color('#241710');post.uniforms.fogTop.value.copy(dk);post.uniforms.fogBot.value.copy(dk)}if(caveK>.01){const dk=new THREE.Color('#0C0A14'),k=Math.min(1,caveK);post.uniforms.fogTop.value.lerp(dk,k);post.uniforms.fogBot.value.lerp(dk,k)}post.uniforms.time.value=time;
  const ang=(h-6)/14*Math.PI;sun.position.set(player.position.x+Math.cos(ang)*-18,6+Math.sin(Math.min(Math.PI,Math.max(0,ang)))*16,player.position.z-10);sun.target.position.copy(player.position);if(caveK>.01){sun.intensity*=1-.82*caveK;hemi.intensity*=1-.5*caveK}if(window.__interior&&__interior.isIn(player.position.x,player.position.z)){sun.intensity*=.5;hemi.intensity*=.72}
  fireL.intensity=(day<.9?3.2:2)+Math.sin(time*13)*.3+Math.sin(time*7.3)*.25;
  uWin.value=h<5.5?1.5:h<7.5?1.5-(h-5.5)*.475:h<17?.55:h<20?.55+(h-17)*.32:1.5;uTime.value=time; // voxel windows and lanterns glow at dusk; trees sway
@@ -2688,7 +2679,7 @@ openBag,renderBag,openChestDlg,moveItem,todaySpecials,SPECIALS,CHESTP,isKept,bag
 MFL,goFloor,foeHit,buildFloor,leaveDeepNow,useLadder,openChest,ROCKS,
 VTASTE,STORY,giveGift,newRequests,renderReqs,heartsHtml,openGift,
 RECIPES,cookIt,eatIt,fishStart,fishPress,fishEnd,FISHS,CSEA,openDlg,TOOLSHOP,inSeason,noSeedTxt,bankSpot,tiles,tileAction,renderShop,eatBest,drawTile,FI:()=>FI,
-CHARTER,seasonCheck,charterTick,showFinale,SNOWU,snowState:()=>SNV,saveGame,loadGame,hasSave,continueGame,AU,GOBS,MINE,gobHit,gobReset,MILL,VILL,talkTo,talkNext,TUT,TSTEPS,startTut,endTut,CINE,skipCine,beginGame,setFx,CFG,BIND,millStage,refreshMill,MILLG,portrait,crt,post,renderSettings,millFinale,scene,collide,openFireside,askSleep,FIRE,DOOR,camera,camOff,anim,sheep,ROCKS,BRAMBLES,TUFTS,realize,mtnH,PEN,hitRock,slash,petAnimal,renderHot,HOUSE,MD,S,tiles,choppable,act,targetInfo,player,setTool,sleep,overnight,openBoard,renderBoard,winterCheck,WOOD,BOARD,spots,morningSpots,openDlg,closeDlg,gainXP,gotFind,BRIDGE,BX0,BZ,drawBridge,ev,banner,emit,sparkle,bagValue};
+CHARTER,seasonCheck,charterTick,showFinale,SNOWU,snowState:()=>SNV,saveGame,loadGame,hasSave,continueGame,AU,GOBS,MINE,gobHit,gobReset,MILL,VILL,talkTo,talkNext,TUT,TSTEPS,startTut,endTut,CINE,skipCine,beginGame,CFG,BIND,millStage,refreshMill,MILLG,portrait,crt,post,renderSettings,millFinale,scene,collide,openFireside,askSleep,FIRE,DOOR,camera,camOff,anim,sheep,ROCKS,BRAMBLES,TUFTS,realize,mtnH,PEN,hitRock,slash,petAnimal,renderHot,HOUSE,MD,S,tiles,choppable,act,targetInfo,player,setTool,sleep,overnight,openBoard,renderBoard,winterCheck,WOOD,BOARD,spots,morningSpots,openDlg,closeDlg,gainXP,gotFind,BRIDGE,BX0,BZ,drawBridge,ev,banner,emit,sparkle,bagValue};
 }).catch(e=>{const b=document.getElementById('go');if(b)b.textContent='Could not load ('+(e&&e.message||'models')+')';console.error(e)});
 </script>
 </body>
