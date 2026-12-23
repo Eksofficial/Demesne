@@ -2128,7 +2128,8 @@ function hasSave(){try{return !!localStorage.getItem('demesne_save_v1')}catch(e)
 function loadGame(){let o;try{o=JSON.parse(localStorage.getItem(SAVEK))}catch(e){return false}if(!o||o.v!==1)return false;
  Object.assign(S,o.S);S.act=null;S.dlg=null;S.boardOpen=false;
  tiles.forEach((t,i)=>{const a=o.tiles[i];if(!a)return;t.tilled=!!a[0];t.crop=a[1];t.type=a[2]||t.type;t.wet=!!a[3];drawTile(t)});
- for(const[i,rg,st]of o.trees){const t=choppable[i];if(!t)continue;realize(t);t.alive=false;t.landed=true;t.fall=1;t.lt=0;t.g.visible=false;
+ // a felled tree with no regrow day (saved mid-fall, or an index from an older map) comes back in three days; cleared ones stay gone
+ for(const[i,rd,st]of o.trees){const t=choppable[i];if(!t||t.gone)continue;const rg=rd<0?S.day+3:rd;realize(t);t.alive=false;t.landed=true;t.fall=1;t.lt=0;t.g.visible=false;
   if(rg>=0){t.regrow=rg;t.r=.35;if(st){const s2=model('TreeStump',.42,{center:true});s2.position.set(t.x,t.y-.04,t.z);scene.add(s2);t.stump=s2}}}
  (o.rocks||[]).forEach((a,i)=>{const r=ROCKS[i];if(!r)return;if(!a[0]&&r.alive){r.alive=false;r.gone=true;r.back=a[2];scene.remove(r.g)}else if(a[0])r.hp=a[1]});
  (o.br||[]).forEach((a,i)=>{const b=BRAMBLES[i];if(b&&!a&&b.alive){b.alive=false;b.gone=true;scene.remove(b.g)}});
