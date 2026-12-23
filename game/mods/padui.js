@@ -65,7 +65,7 @@ DEMESNE_MODS.push(function padUiMod() {
     if (!el) return;
     byMouse = false;
     scroller(r).scrollTop = 0;
-    focus(el, !FIRST[r.id] && !r.querySelector('.ord,.jgrid'));   // long lists open at the top
+    focus(el, !FIRST[r.id] && !el.closest('.dlg>.close,.dlg>.row2') && !r.querySelector('.ord,.jgrid'));   // long lists open at the top (the footer is always in view)
   }
   for (const r of roots()) {
     let was = isOpen(r);
