@@ -372,7 +372,9 @@ void main(){vec2 px=1./res;vec3 c=texture2D(tC,vUv).rgb;float z=vz(vUv);
  float ln=lu(cn),ls=lu(cs),le=lu(ce),lw=lu(cw),lm=lu(c);float mx=max(max(ln,ls),max(max(le,lw),lm)),mi=min(min(ln,ls),min(min(le,lw),lm));
  // dark outline where something nearer sits next to this pixel (sprite-style edges)
  {float zn=min(min(vz(vUv+vec2(0.,px.y)),vz(vUv-vec2(0.,px.y))),min(vz(vUv+vec2(px.x,0.)),vz(vUv-vec2(px.x,0.))));
-  float e=smoothstep(.10,.22,(z-zn)/max(z,1.));c=mix(c,c*vec3(.30,.24,.28),e*.85);}
+  float e=smoothstep(.10,.22,(z-zn)/max(z,1.));c=mix(c,max(vec3(0.),mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.7))*.55,e*.85);}
+ // a warm light catches the top edge of each block, where something farther sits just above
+ {float zu=vz(vUv+vec2(0.,px.y*1.5));float hl=smoothstep(.02,.07,(zu-z)/max(z,1.))*(1.-smoothstep(30.,55.,z));c*=1.+hl*vec3(.55,.42,.24);}
   if(cld>.001){float d0=texture2D(tD,vUv).x;if(d0<.9999){vec4 w=ivp*vec4(vUv*2.-1.,d0*2.-1.,1.);w/=w.w;vec2 g=w.xz+vec2(time*.9,time*.35);float cm=nn(g*.04)*.65+nn(g*.1+3.)*.35;float sh=smoothstep(.5,.6,cm);c*=1.-cld*.34*sh;c+=vec3(-.01,.0,.02)*cld*sh;}}
  if(ao>.001&&z<70.){float acc=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;float zn=vz(vUv+vec2(cos(a),sin(a))*px*5.);float dz=z-zn;acc+=step(.08,dz)*clamp(dz/1.2,0.,1.)*(1.-smoothstep(1.2,3.,dz));}c*=1.-ao*.5*acc/8.;}
  if(bloom>.001){vec3 b=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 o=vec2(cos(a),sin(a))*px*7.;b+=max(texture2D(tC,vUv+o).rgb-vec3(.78),0.)+max(texture2D(tC,vUv+o*2.3).rgb-vec3(.78),0.)*.6;}c+=b*bloom*.12;}
@@ -381,6 +383,8 @@ void main(){vec2 px=1./res;vec3 c=texture2D(tC,vUv).rgb;float z=vz(vUv);
  vec2 wp=vUv*vec2(res.x/res.y,1.)*2.6+vec2(time*.015,time*.004);float m=nn(wp)*.6+nn(wp*2.3+7.)*.4;
  float pa=clamp((m-.45)*2.2,0.,1.)*clamp((z-18.)/12.,0.,1.)*.5;f=clamp(f+pa*(1.-f),0.,.95);
  c=mix(c,mix(fogBot,fogTop,vUv.y),f);
+ // warm light, cool shadow
+ c*=mix(vec3(1.),mix(vec3(.82,.88,1.16),vec3(1.14,1.03,.86),smoothstep(.18,.62,lu(c))),1.-.75*clamp(night,0.,1.));
  vec2 d=vUv-.5;c*=1.-.45*clamp(dot(d,d)-.08,0.,1.);
  // posterize with a 4x4 ordered dither, like hand-made pixel art
  if(dith>.5){vec2 q=mod(floor(vUv*res),4.);float b=mod(q.x*8.+q.y*4.+q.x*q.y*2.+q.y*q.y*1.,16.);
