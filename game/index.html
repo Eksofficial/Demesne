@@ -273,6 +273,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <script src="mods/plans.js"></script>
 <script src="mods/polish.js"></script>
 <script src="mods/padui.js"></script>
+<script>/* trial look, only with ?look=diorama in the address */if(/[?&]look=diorama(&|$)/.test(location.search))document.write('<script src="mods/diorama.js"><\/script>')</script>
 <script>
 loadModels(p=>{const b=document.getElementById('go');if(b)b.textContent='Loading… '+Math.round(p*100)+'%'},ks=>{const b=document.getElementById('go');if(b&&/Loading/.test(b.textContent))b.textContent=b.textContent.replace(/ ·.*$/,'')+' · waiting on '+ks.slice(0,2).join(', ')}).then(MODELS=>{
 const $=id=>document.getElementById(id);
