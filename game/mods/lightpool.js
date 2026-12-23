@@ -41,6 +41,8 @@ DEMESNE_MODS.push(function lightPool() {
       if (u.src) {
         if (want.has(u.src)) u.k = Math.min(1, u.k + dt * 5);
         const o = u.src; o.getWorldPosition(p.position); p.color.copy(o.color); p.distance = o.distance; p.decay = o.decay; p.intensity = o.intensity * u.k;
+        // lamplight on fresh snow burns out to white, so it is turned down as the snow lies (SNOWU.w is 0 underground and indoors)
+        p.intensity *= 1 - .88 * SNOWU.w;
       } else p.intensity = 0;
     }
   }

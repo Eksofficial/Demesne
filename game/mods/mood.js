@@ -80,7 +80,7 @@ DEMESNE_MODS.push(function mood() {
     tickMine();
     const inside = player.position.x < -1000, fl = .9 + .1 * Math.sin(time * 9) * Math.sin(time * 5.3);
     doorL.intensity = inside ? 0 : 1.7 * gloom * (.95 + .05 * Math.sin(time * 3));
-    pools.forEach((m, i) => { const camp_ = i >= 3; m.material.opacity = inside ? 0 : (camp_ ? .5 : .55) * gloom * (camp_ ? fl : 1) * (.94 + .06 * Math.sin(time * 2 + i)) });
+    pools.forEach((m, i) => { const camp_ = i >= 3; m.material.opacity = inside ? 0 : (camp_ ? .5 : .55) * gloom * (camp_ ? fl : 1) * (.94 + .06 * Math.sin(time * 2 + i)) * (1 - .8 * SNOWU.w) });
     if (campL) campL.intensity = inside ? 0 : (.9 + 1.4 * gloom) * fl;
   }
   const _fh = window.__fh; window.__fh = (dt, t) => { if (_fh) _fh(dt, t); try { tick(dt, t) } catch (e) { if (!window.__mde) { window.__mde = 1; console.log('mood', e) } } };

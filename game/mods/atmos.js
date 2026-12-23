@@ -87,7 +87,8 @@ DEMESNE_MODS.push(function atmosMod() {
     cmat.color.setRGB(.55 + .45 * day - .25 * rain, .55 + .45 * day - .25 * rain, .62 + .38 * day - .2 * rain); clouds.visible = ck < .3;
     stars.position.copy(player.position); stars.material.opacity = Math.max(0, nk - .3) * (1 - rain) * (1 - ck);
     // lamps come on at dusk, with a slow breath so they feel alive
-    lamps.forEach(o => { const f = Math.min(1, nk * 1.6), fl = 1 + .06 * Math.sin(t * 3.1 + o.ph) + .04 * Math.sin(t * 7.3 + o.ph); o.s.material.opacity = f * .9 * fl; o.p.material.opacity = f * .55 * fl; o.L.intensity = f * 1.1 * fl; o.lamp.material.color.setRGB(1, .72 + .2 * f, .35 + .2 * (1 - f)) });
+    const sn = 1 - .8 * SNOWU.w; // additive glow on snow goes flat white
+    lamps.forEach(o => { const f = Math.min(1, nk * 1.6), fl = 1 + .06 * Math.sin(t * 3.1 + o.ph) + .04 * Math.sin(t * 7.3 + o.ph); o.s.material.opacity = f * .9 * fl * (.4 + .6 * sn); o.p.material.opacity = f * .55 * fl * sn; o.L.intensity = f * 1.1 * fl; o.lamp.material.color.setRGB(1, .72 + .2 * f, .35 + .2 * (1 - f)) });
     // the stones wake at night: slow pulses, brighter on a full moon
     let full = 0; try { const m = __occult.moon(); full = m === 4 ? 1 : 0 } catch (e) { }
     stoneFx.forEach(o => { const f = Math.min(1, nk * 1.4) * (.55 + .45 * Math.sin(t * .9 + o.ph)) * (1 + .4 * full); o.s.material.opacity = .8 * f; o.p.material.opacity = .6 * f; o.L.intensity = 1.0 * f });
