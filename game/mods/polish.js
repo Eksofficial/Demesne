@@ -89,4 +89,16 @@ body.dlgopen #use{opacity:0;pointer-events:none}
 /* the satchel fits a phone */
 @media (max-width:700px){#bgBody .igrid,#bgBody .itools{grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}#bgBody .isl{width:100%;height:auto;aspect-ratio:1}}`;
   document.head.appendChild(css);
+
+  // ----- a faint outline of her through anything that stands in front: trunks, low branches, walls -----
+  // drawn after the world and before her, so it only shows where something else is nearer, never over her own body
+  { const meshes = []; player.traverse(o => { if (o.isMesh) meshes.push(o) });
+    const ghost = skin => new THREE.MeshBasicMaterial({ color: 0xFFE2B0, opacity: .34, skinning: skin, depthWrite: false,
+      depthFunc: THREE.GreaterDepth, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, fog: false });
+    for (const m of meshes) {
+      const g = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, ghost(true)) : new THREE.Mesh(m.geometry, ghost(false));
+      if (m.isSkinnedMesh) g.bind(m.skeleton, m.bindMatrix);
+      g.renderOrder = 1; m.renderOrder = 2; g.frustumCulled = false; g.name = 'ghost'; m.add(g);
+    }
+  }
 });

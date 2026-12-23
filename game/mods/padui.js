@@ -189,7 +189,7 @@ body:not(.hasbook) .kgrim,body:not(.hasbook) #moonHud{display:none!important}
 #bag.dlg{width:min(780px,calc(96vw / var(--uiz,1)))}#chest.dlg{width:min(520px,calc(94vw / var(--uiz,1)))}#map.dlg{width:min(800px,calc(96vw / var(--uiz,1)))}
 #talk{width:min(620px,calc(94vw / var(--uiz,1)))}#settings{width:min(380px,calc(92vw / var(--uiz,1)));max-height:calc(90vh / var(--uiz,1))}
 #grim{max-height:calc(84vh / var(--uiz,1))!important}
-#mapCv{max-height:calc(100vh / var(--uiz,1) - 230px)}
+#map.dlg{max-height:calc(96vh / var(--uiz,1))}#mapCv{max-height:calc((100vh - 32px) / var(--uiz,1) - 160px)}
 @media (max-height:760px){#board{padding:10px 14px}#board .ord{padding:5px 9px;margin-bottom:5px}#board .ord small{display:inline}}
 .dlg,#board,#winter .card,#top,#side,#prompt,#toast,#tut,#banner,#keyhints,#cap{zoom:var(--uiz,1)}
 #cap{max-width:calc(96vw / var(--uiz,1))}

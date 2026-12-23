@@ -167,11 +167,18 @@ DEMESNE_MODS.push(function progress() {
       if (!raw) { toast('Nothing to export yet.'); return }
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' })); a.download = 'demesne-day' + S.day + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     };
-    $('svImp').onclick = () => $('svFile').click();
+    // a file picker only opens for a real click or key press, which a controller button is not
+    const pick = b => { if (navigator.userActivation && !navigator.userActivation.isActive) { b.textContent = 'Click this with the mouse'; return } $('svFile').click() };
+    $('svImp').onclick = () => pick($('svImp'));
+    // the title screen offers it too: after the browser's data is cleared, that is where she lands
+    const tl = document.createElement('button'); tl.className = 'go2'; tl.id = 'goLoad'; tl.textContent = 'Load a saved file'; $('goNew').after(tl); tl.onclick = () => pick(tl);
     $('svFile').onchange = e => {
       const f = e.target.files[0]; if (!f) return;
       f.text().then(t => { let o = null; try { o = JSON.parse(t) } catch (x) { } if (!ok(o)) { toast('That file is not a Demesne save.', 4); return }
-        window.__noSave = true; try { localStorage.setItem(SK, t) } catch (x) { toast('Could not store it.'); return } toast('Save imported. Reloading…', 2); setTimeout(() => location.reload(), 900) });
+        window.__noSave = true;
+        // the farm being replaced is set aside, and its daily backups must not be "restored" over the loaded one
+        try { const old = localStorage.getItem(SK); if (old) localStorage.setItem('demesne_save_before_load', old); localStorage.removeItem(BAK); localStorage.removeItem(BAK2) } catch (x) { }
+        try { localStorage.setItem(SK, t) } catch (x) { window.__noSave = false; toast('Could not store it.'); return } toast('Save imported. Reloading…', 2); setTimeout(() => location.reload(), 900) });
     };
   }
   window.__progress = { check, pill, migrate };

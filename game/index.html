@@ -233,7 +233,7 @@ button.danger{background:#9A3A2A!important;color:#FFF1E6!important}
 <div id="fade"></div>
 <div id="start"><div class="card">
 <h1>Demesne</h1>
-<p>Hollins End Farm, autumn in the year 1340. Grow turnips, parsnips and cabbages, gather what sparkles in the woods, and dig for old finds to fill your journal. Mend the old bridge to reach the far bank. Over three seasons, work through the lord’s charter: wood for winter, the mill, the tithe, and a basket for the Spring Fair on day 42.</p><p class="keys">Move with WASD, or drag anywhere on a phone. Pick a tool with 1 to 6, Q and E, or the mouse wheel, then use it with Space, a click or the Use button. Hold it to keep going. J opens the journal. A PS5 or other controller works too: left stick to walk, Cross to use, L1 and R1 to change tools.</p>
+<p>Hollins End Farm, autumn in the year 1348. Grow turnips, parsnips and cabbages, gather what sparkles in the woods, and dig for old finds to fill your journal. Mend the old bridge to reach the far bank. Over three seasons, work through the lord’s charter: wood for winter, the mill, the tithe, and a basket for the Spring Fair on day 42.</p><p class="keys">Move with WASD, or drag anywhere on a phone. Pick a tool with 1 to 6, Q and E, or the mouse wheel, then use it with Space, a click or the Use button. Hold it to keep going. J opens the journal. A PS5 or other controller works too: left stick to walk, Cross to use, L1 and R1 to change tools.</p>
 <button class="go" id="go" disabled>Loading…</button>
 <button class="go2" id="goNew" hidden>New game</button><small>A cozy medieval farming game</small>
 </div></div>
@@ -1885,7 +1885,7 @@ function tickTut(dt,time){if(!TUT.on||!running){tmk.visible=false;return}const s
  else if(!TUT.wait&&Math.floor(time)!==tickTut._s){tickTut._s=Math.floor(time);$('tutH').textContent=s.h()}}
 // ---- opening scene ----
 function introShots(){const P=player.position,H=HOUSE,M=MILL;return[
- {d:5.4,a:V3(H.x+9,21,H.z+34),b:V3(H.x+5,14.5,H.z+25),la:V3(H.x+1,0,H.z+8),lb:V3(H.x,0,H.z+5),cap:'Autumn, in the year 1340. Hollins End Farm came to you, along with a note in Gran’s hand.'},
+ {d:5.4,a:V3(H.x+9,21,H.z+34),b:V3(H.x+5,14.5,H.z+25),la:V3(H.x+1,0,H.z+8),lb:V3(H.x,0,H.z+5),cap:'Autumn, in the year 1348. Hollins End Farm came to you, along with a note in Gran’s hand.'},
  {d:5.4,a:V3(M.x+10,7,M.z+7.5),b:V3(M.x+8,5,M.z+6),la:V3(M.x+.5,1.8,M.z),lb:V3(M.x+1,1.4,M.z+.3),cap:'“Keep the hearth warm, mind the animals, and see if you can’t get the old mill turning.”'},
  {d:4.8,a:()=>V3(P.x+6,P.y+12,P.z+15),b:()=>V3(P.x+camOff.x,P.y+camOff.y,P.z+camOff.z),la:()=>V3(P.x,P.y+1.2,P.z),lb:()=>V3(P.x,P.y+.5,P.z),cap:'Winter comes on day 15. Time to get to work.'}]}
 function beginGame(){if(AU)AU.init();applyVol();$('start').style.display='none';morningSpots();newDailies();canvas.focus();
@@ -2053,7 +2053,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;const time=now
  // light by time of day
  lerpC(sunCol,SUN,h);sun.color.copy(sunCol);const day=h<20?1:Math.max(.03,1-(h-20)/1.5);sun.intensity=1.7*day;hemi.intensity=.3+.4*day;
  lerpC(c1,FOG,h);scene.background.copy(c1);post.uniforms.fogTop.value.copy(c1).convertLinearToSRGB();post.uniforms.fogBot.value.copy(c1).convertLinearToSRGB().lerp(new THREE.Color('#E8D8C8'),.25*day);if(caveK>.01){const dk=new THREE.Color('#0C0A14'),k=Math.min(1,caveK);post.uniforms.fogTop.value.lerp(dk,k);post.uniforms.fogBot.value.lerp(dk,k)}post.uniforms.time.value=time;
- const ang=(h-6)/14*Math.PI;sun.position.set(player.position.x+Math.cos(ang)*-18,6+Math.sin(Math.min(Math.PI,Math.max(0,ang)))*16,player.position.z-10);sun.target.position.copy(player.position);if(caveK>.01){sun.intensity*=1-.82*caveK;hemi.intensity*=1-.5*caveK}
+ const ang=(h-6)/14*Math.PI;sun.position.set(player.position.x+Math.cos(ang)*-18,6+Math.sin(Math.min(Math.PI,Math.max(0,ang)))*16,player.position.z-10);sun.target.position.copy(player.position);if(caveK>.01){sun.intensity*=1-.82*caveK;hemi.intensity*=1-.5*caveK}if(window.__interior&&__interior.isIn(player.position.x,player.position.z)){sun.intensity*=.5;hemi.intensity*=.72}
  fireL.intensity=(day<.9?3.2:2)+Math.sin(time*13)*.3+Math.sin(time*7.3)*.25;
  uWin.value=h<5.5?1.5:h<7.5?1.5-(h-5.5)*.475:h<17?.55:h<20?.55+(h-17)*.32:1.5;uTime.value=time; // voxel windows and lanterns glow at dusk; trees sway
  flames.forEach((f,i)=>{const s=1+Math.sin(time*11+i*2)*.12;f.scale.y=f.userData.h*s;f.position.y=f.userData.y+f.userData.h*s/2;f.rotation.y=time*2+i});

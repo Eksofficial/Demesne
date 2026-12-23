@@ -6,7 +6,7 @@ DEMESNE_MODS.push(function interiorMod() {
   const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 1, metalness: 0 }, o));
   const geo = new THREE.BoxGeometry(1, 1, 1);
   const bx = (w, h, d, x, y, z, mat, shadow = true) => { const m = new THREE.Mesh(geo, mat); m.scale.set(w, h, d); m.position.set(x, y + h / 2, z); m.castShadow = shadow; m.receiveShadow = true; room.add(m); return m; };
-  const wood = M(0x8A6240), dark = M(0x5E4128), plank = tmat('planks.jpg', '#D0A878', { rep: 3 }), stone = M(0x8E867C), wall = M(0xCDB993), straw = M(0xD8BC70), cloth = M(0xA8483A), white = M(0xEEE6D2);
+  const wood = M(0x8A6240), dark = M(0x5E4128), plank = tmat('planks.jpg', '#A87E54', { rep: 3 }), stone = M(0x8E867C), wall = M(0xAC9270), straw = M(0xD8BC70), cloth = M(0xA8483A), white = M(0xEEE6D2);
   // void backdrop + floor
   const bg = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), M(0x1E140E)); bg.rotation.x = -Math.PI / 2; bg.position.y = -.05; room.add(bg);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 6.2), plank); floor.rotation.x = -Math.PI / 2; floor.position.set(0, .01, 0); floor.receiveShadow = true; room.add(floor);
