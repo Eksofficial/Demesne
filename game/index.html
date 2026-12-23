@@ -1548,7 +1548,7 @@ const goldenHour=()=>{const h=S.min/60;return h>=17&&h<19.5&&S.weather!=='rain'}
 function comboHit(pos){S.lastHit=performance.now()/1000;const c=S.combo||1,d=c>=3?2:1;if(c>=2){SND('combo',pos,c);popText({x:pos.x,y:(pos.y||0)+1.1,z:pos.z},c>=3?`Combo x${c}! Double hit`:`Combo x${c}`,c>=3?'#FFE07A':'#FFF2C8',c>=3);if(c>=3){hitStop=Math.max(hitStop,.08);ringFx(pos,1.9,'#FFE07A')}}return d}
 // sleep confirm
 function askSleep(){const n=coldNeed(S.day),b=Math.min(S.wood,n),h=S.min/60;
- $('sqTxt').textContent=(h<17?`It's only ${Math.floor(h)%12||12} ${h<12?'am':'pm'}. `:'')+(b<n?`Tonight needs ${n} logs and the woodpile has ${S.wood}, so it will be a cold night.`:`Tonight burns ${n} log${n>1?'s':''} from the woodpile.`)+' Watered crops grow while you sleep.';
+ $('sqTxt').textContent=(h<17?`It's only ${Math.floor(h)%12||12} ${h<12?'am':'pm'}. `:'')+(b<n?`Tonight needs ${n} log${n>1?'s':''} and the woodpile has ${S.wood}, so it will be a cold night.`:`Tonight burns ${n} log${n>1?'s':''} from the woodpile.`)+' Watered crops grow while you sleep.';
  openDlg('sleepq')}
 $('sqYes').onclick=()=>{closeDlg();sleep()};$('sqNo').onclick=closeDlg;
 // fireside evening
