@@ -22,7 +22,8 @@ DEMESNE_MODS.push(function leaftrees() {
  }
  gl_Position=projectionMatrix*mvPosition;`);
   function hook(m) { const prev = m.onBeforeCompile, fade = /uFade/.test(String(prev)); m.onBeforeCompile = sh => { if (prev) prev.call(m, sh); sh.uniforms.uT0 = T0; sh.vertexShader = (fade ? '#define LEAFHOLE\n' : '') + cardVS(sh.vertexShader); sh.fragmentShader = sh.fragmentShader.replace('if(tt<.93&&', 'if(tt<.985&&') }; m.customProgramCacheKey = () => 'leafcard' + (fade ? 1 : 0); m.needsUpdate = true }
-  const depthMat = map => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .5 }); d.onBeforeCompile = sh => { sh.uniforms.uT0 = T0; sh.vertexShader = cardVS(sh.vertexShader) }; d.customProgramCacheKey = () => 'leafcarddepth'; return d };
+  const depthMat = map => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .5 }); d.onBeforeCompile = sh => { sh.uniforms.uT0 = T0; sh.vertexShader = cardVS(sh.vertexShader).replace('mvPosition.xy+=off*cs', 'mvPosition.xy+=off*cs*(fract(sin(dot(position,vec3(12.9898,78.233,37.719)))*43758.5453)<.35?1.4:0.)') }; d.customProgramCacheKey = () => 'leafcarddepth'; return d };
+  // a third of the cards, drawn larger, cast the shadow: the same shape on the ground for far less drawing
   const LEAF_D = depthMat(LEAF_T), PINE_D = depthMat(PINE_T), LEAF_DI = depthMat(LEAF_T), PINE_DI = depthMat(PINE_T);   // instanced trees need their own: this three.js compiles a custom depth material once, for whichever kind it meets first
   { const old = camFade; camFade = function (m) { old(m); if (m.userData.leaf) hook(m) } }   // trees made later (a wild tree at its first axe swing) get the same leaves
   function cards(list) {   // [x,y,z, nx,ny,nz, half width, half height, shade, u0,u1]
