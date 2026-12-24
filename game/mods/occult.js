@@ -81,26 +81,50 @@ DEMESNE_MODS.push(function occultMod() {
   }
 
   // ---------- Second Sight ----------
-  const tint = document.createElement('div');
-  tint.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,rgba(120,90,200,0) 35%,rgba(70,40,140,.45) 100%);mix-blend-mode:screen;opacity:0;transition:opacity .6s';
-  document.body.appendChild(tint);
+  // Second Sight drains the world to black and white; what it shows is drawn over the top in soft blue
+  const BLUE = new THREE.MeshBasicMaterial({ color: 0x6FA6F2, depthTest: false, depthWrite: false, toneMapped: false, fog: false });
+  const glowScene = new THREE.Scene(), glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(90,150,255,.5)'); r.addColorStop(.45, 'rgba(70,125,255,.22)'); r.addColorStop(1, 'rgba(70,125,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })();
+  const glowMat = new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true, toneMapped: false, fog: false });
+  const mark = o => o && o.traverse(m => m.layers.enable(7));
+  function sightThings() {
+    const o = O(), list = [];
+    for (const s of o.spots) { const m = meshes.get(s.id); if (m) { mark(m); list.push([s.x, s.z, .4, 1.5]) } }
+    for (const v of VILL) { const st = o.ill[v.id]; if (st && (st.s === 'sick' || st.s === 'exposed') && v.g) { mark(v.g); list.push([v.x, v.z, 1, 2.6]) } }
+    for (const w of o.wards) list.push([w.x, w.z, .3, 2.8]);
+    if (typeof POI !== 'undefined' && POI.dig && !(S.myst && S.myst.dug)) list.push([POI.dig.x, POI.dig.z, .3, 2.4]);
+    return list;
+  }
+  window.__sightDraw = (dt, time) => {
+    const u = crt.uniforms.sight, on = running && O().sight;
+    u.value = Math.max(0, Math.min(1, u.value + (on ? 1 : -1) * dt * 2.5));
+    if (!on) return;
+    const list = sightThings(), pulse = 1 + Math.sin(time * 3) * .08;
+    while (glowScene.children.length < list.length) glowScene.add(new THREE.Sprite(glowMat));
+    glowScene.children.forEach((sp, i) => { const a = list[i]; sp.visible = !!a; if (a) { sp.position.set(a[0], hgt(a[0], a[1]) + a[2], a[1]); sp.scale.setScalar(a[3] * pulse) } });
+    mark(ringG);
+    const ac = renderer.autoClear, bg = scene.background, sh = renderer.shadowMap.autoUpdate, mask = camera.layers.mask;
+    renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; scene.background = null; scene.overrideMaterial = BLUE; camera.layers.set(7);
+    renderer.render(scene, camera);
+    scene.overrideMaterial = null; camera.layers.mask = mask; renderer.render(glowScene, camera);
+    scene.background = bg; renderer.shadowMap.autoUpdate = sh; renderer.autoClear = ac;
+  };
   const ringG = new THREE.Group(); scene.add(ringG);
   const ringMats = {}, ringGeos = {};
   const ringMat = c => ringMats[c] || (ringMats[c] = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false }));
   function ring(x, z, c, r = .9) { const m = new THREE.Mesh(ringGeos[r] || (ringGeos[r] = new THREE.RingGeometry(r * .8, r, 24)), ringMat(c)); m.rotation.x = -Math.PI / 2; m.position.set(x, hgt(x, z) + .08, z); ringG.add(m); }
   function sightSetup(on) {
-    O().sight = on; tint.style.opacity = on ? 1 : 0;
-    toast(on ? 'Second Sight: the valley shows what it keeps' : 'Second Sight closes');
+    O().sight = on;
+    toast(on ? 'Second Sight: the colour drains. What matters glows blue' : 'Second Sight closes');
     if (on) { SND && SND('warm', player.position); if (!O().sightSeen) { O().sightSeen = 1; O().lore++; note('I looked, the way Gran said I would one day. It is not a thing one sees with the eyes.'); } }
   }
   function refreshRings() {
     while (ringG.children.length) ringG.remove(ringG.children[0]);
     const o = O(); if (!o.sight) return;
-    for (const w of o.wards) ring(w.x, w.z, 0xE8C25A, 1.6);
-    for (const v of VILL) { const st = o.ill[v.id]; if (st && st.s === 'sick') ring(v.x, v.z, 0x7CFF6A, 1.1); else if (st && st.s === 'exposed') ring(v.x, v.z, 0xE8E060, 1.0) }
-    for (const s of o.spots) ring(s.x, s.z, HERBS[s.k].hidden ? 0xE8C25A : 0xB9A4F0, .6);
+    for (const w of o.wards) ring(w.x, w.z, 0xA9CFFF, 1.6);
+    for (const v of VILL) { const st = o.ill[v.id]; if (st && st.s === 'sick') ring(v.x, v.z, 0xA9CFFF, 1.1); else if (st && st.s === 'exposed') ring(v.x, v.z, 0xA9CFFF, 1.0) }
+    for (const s of o.spots) ring(s.x, s.z, 0xA9CFFF, .6);
     // Gran's digging spot, if you've not found it
-    if (typeof POI !== 'undefined' && POI.dig && !(S.myst && S.myst.dug)) ring(POI.dig.x, POI.dig.z, 0xFFFFFF, 1.2);
+    if (typeof POI !== 'undefined' && POI.dig && !(S.myst && S.myst.dug)) ring(POI.dig.x, POI.dig.z, 0xA9CFFF, 1.2);
   }
 
   // ---------- the disease ----------

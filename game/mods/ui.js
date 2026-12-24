@@ -21,15 +21,12 @@ DEMESNE_MODS.push(function uiMod() {
   function thought() {
     const o = S.occ || {}, g = S.story || {};
     const sick = o.ill && Object.keys(o.ill).filter(k => o.ill[k].s === 'sick');
+    // only warnings: what to do next is on the checklist
     let t = '';
     if (sick && sick.length) t = (sick[0] === 'wren' ? 'Wren' : sick[0] === 'ada' ? 'Ada' : 'Bram') + ' is ill. I know what Gran would brew.';
-    else if (S.day < 3) t = 'Get the fields turned before the cold. Gran’s note is in the house.';
-    else if (!S.bridge) t = 'The bridge is the way to everyone else.';
-    else if (S.day >= 12 && S.day < 15) t = 'The last night of autumn. Someone should light the fire.';
-    else if (S.logs < 6 && S.day >= 13) t = 'The woodpile is low for this cold.';
-    else if (o.pages && !Object.keys(o.pot || {}).length) t = 'Gran’s book says to start with yarrow and a pot of water.';
+    else if (S.logs < 6 && S.day >= 13 && S.day < 15) t = 'The woodpile is low for this cold.';
     else if (o.susp >= 5) t = 'People are watching the house. Be careful.';
-    else t = ['Look in on the neighbours.', 'The fields need tending.', 'There are herbs by the water, if the moon is right.'][S.day % 3];
+    th.style.display = t ? '' : 'none';
     if (th.textContent !== t) th.textContent = t;
   }
   setInterval(() => { if (running) thought() }, 1500);

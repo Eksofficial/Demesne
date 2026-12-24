@@ -34,10 +34,31 @@ body.cine #offarrow{display:none!important}`;
   const row = (text, note, state) => `<div class="q ${state || ''}"><i></i><span>${text}</span>${note ? `<em>${note}</em>` : ''}</div>`;
   const sec = (title, rows) => rows.length ? `<h5>${title}</h5>` + rows.join('') : '';
 
+  // the plain next steps: what the field needs, and what the mill is waiting for
+  function nowRows() {
+    const out = [], n = f => tiles.filter(f).length;
+    const pick = n(t => t.crop >= 0 && ripe(t)), dry = S.weather === 'rain' ? 0 : n(t => t.crop >= 0 && !t.wet && !ripe(t)), bare = n(t => t.tilled && t.crop < 0);
+    const seeds = Object.values(S.seeds || {}).reduce((a, b) => a + b, 0);
+    if (pick) out.push(row('Pick ripe crops with your hands', pick));
+    if (bare && seeds) out.push(row('Sow seeds in tilled soil', Math.min(bare, seeds)));
+    if (dry) out.push(row('Water your young plants', dry));
+    if (S.day <= 2 && !bare && !n(t => t.crop >= 0)) out.push(row('Till soil with the hoe and sow it', ''));
+    return out;
+  }
+  function millRows() {
+    const st = S.mill || 0, need = MSTAGE[st];
+    if (!need) return [];
+    const HOW = { logs: 'Chop logs with the axe', stone: 'Break stone with the pickaxe', copper: 'Get copper ore', coins: 'Earn pennies' };
+    const ks = Object.keys(need.c), have = k => Math.min(S[k] || 0, need.c[k]), ready = ks.every(k => have(k) >= need.c[k]);
+    const rows = ks.map(k => row(HOW[k], `${have(k)}/${need.c[k]}`, have(k) >= need.c[k] ? 'done' : ''));
+    rows.push(row(ready ? `Go to the mill: ${need.verb.toLowerCase()}` : 'Then take it all to the mill', '', ready ? 'rdy' : ''));
+    return rows;
+  }
+
   function goalRows() {
     const G = window.__gates; if (!G) return [];
     const open = G.GATES.filter(g => !G.done(g[1])), part = g => { const p = g[4](); return p[0] / p[1] };
-    const mill = open.find(g => g[0] === 'The Mill');
+    const mill = open.find(g => g[0] === 'The Mill' && !MSTAGE[S.mill || 0]);
     const other = open.filter(g => g[0] !== 'The Mill').sort((a, b) => part(b) - part(a))[0];
     return [mill, other].filter(Boolean).map(g => { const p = g[4](); return row(g[2], p[1] > 1 ? `${Math.min(p[0], p[1])}/${p[1]}` : '') });
   }
@@ -64,10 +85,10 @@ body.cine #offarrow{display:none!important}`;
 
   let last = '';
   function paint() {
-    const on = !!(shown && running && !S.day0 && !TUT.on);
+    const on = !!(shown && running && !S.day0);
     document.body.classList.toggle('qon', on); document.body.classList.toggle('qfold', on && !!folded);
     card.style.display = on ? 'block' : 'none'; if (!on) { const k = $('keyhints'); if (k) k.style.visibility = ''; return }
-    const lists = folded ? [] : [['Goals', goalRows], ['Charter', charterRows], ['Requests', requestRows], ['Today', dailyRows]].map(([title, fn]) => { try { return [title, fn()] } catch (e) { return [title, []] } });
+    const lists = folded ? [] : [['Do now', nowRows], ['The old mill', millRows], ['Goals', goalRows], ['Charter', S.day > 2 ? charterRows : () => []], ['Requests', requestRows], ['Today', dailyRows]].map(([title, fn]) => { try { return [title, fn()] } catch (e) { return [title, []] } });
     const build = max => `<h4>Quests <span>${folded ? '▸' : '▾'}</span></h4>` + lists.map(([title, rows]) => sec(title, rows.slice(0, max))).join('') +
       (lists.some(([, rows]) => rows.length > max) ? '<h5>More in the journal</h5>' : '');
     const h = build(9), key = [h, innerWidth, innerHeight, document.documentElement.style.getPropertyValue('--uiz'), card.getBoundingClientRect().top | 0].join('|');

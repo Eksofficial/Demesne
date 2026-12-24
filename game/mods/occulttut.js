@@ -11,7 +11,7 @@ DEMESNE_MODS.push(function occultTutMod() {
       at: () => { const s = nearestHerb(); return s ? { x: s.x, y: hgt(s.x, s.z) + 1.5, z: s.z } : null }, done: () => herbCount() > (S.otutH || 0) },
     { t: 'Open Gran’s grimoire', h: () => 'Press ' + btnName('G', 'L3') + '. Each herb is warm or cold, wet or dry, and has a nature: cool, ward, dream or staunch. Gran’s margins will tell you more.',
       done: () => S.dlg === 'grim' },
-    { t: 'Second Sight', h: () => 'Press ' + btnName('V', 'Square (with any tool but the seed bag)') + '. The world shows what is hidden: rare herbs, the sick, old wards. It drains your energy while it lasts, and ' + btnName('V', 'Square') + ' again stops it.',
+    { t: 'Second Sight', h: () => 'Press ' + btnName('V', 'Square (with any tool but the seed bag)') + '. The world turns black and white, and what is hidden glows blue: rare herbs, the sick, old wards. It drains your energy while it lasts, and ' + btnName('V', 'Square') + ' again stops it.',
       done: () => !!O().sight || !!O().sightSeen },
     { t: 'Brew at the cauldron', h: () => 'Take your herbs to the cauldron by the fire, press ' + btnName('G', 'L3') + ' there, pick up to three herbs and brew. Cool for fever, ward for the door, dream for sleep.',
       start() { const o = O(); if (!S.pot) { S.pot = 1; toast('Gran’s old pot still hangs over the fire.', 4) } if (!o.pages) o.pages = 1; S.otutK = Object.keys(o.known || {}).length + Object.values(o.pot || {}).reduce((a, b) => a + b, 0) },
