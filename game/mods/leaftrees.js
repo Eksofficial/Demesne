@@ -23,7 +23,7 @@ DEMESNE_MODS.push(function leaftrees() {
  gl_Position=projectionMatrix*mvPosition;`);
   function hook(m) { const prev = m.onBeforeCompile, fade = /uFade/.test(String(prev)); m.onBeforeCompile = sh => { if (prev) prev.call(m, sh); sh.uniforms.uT0 = T0; sh.vertexShader = (fade ? '#define LEAFHOLE\n' : '') + cardVS(sh.vertexShader); sh.fragmentShader = sh.fragmentShader.replace('if(tt<.93&&', 'if(tt<.985&&') }; m.customProgramCacheKey = () => 'leafcard' + (fade ? 1 : 0); m.needsUpdate = true }
   const depthMat = map => { const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .5 }); d.onBeforeCompile = sh => { sh.uniforms.uT0 = T0; sh.vertexShader = cardVS(sh.vertexShader) }; d.customProgramCacheKey = () => 'leafcarddepth'; return d };
-  const LEAF_D = depthMat(LEAF_T), PINE_D = depthMat(PINE_T);
+  const LEAF_D = depthMat(LEAF_T), PINE_D = depthMat(PINE_T), LEAF_DI = depthMat(LEAF_T), PINE_DI = depthMat(PINE_T);   // instanced trees need their own: this three.js compiles a custom depth material once, for whichever kind it meets first
   { const old = camFade; camFade = function (m) { old(m); if (m.userData.leaf) hook(m) } }   // trees made later (a wild tree at its first axe swing) get the same leaves
   function cards(list) {   // [x,y,z, nx,ny,nz, half width, half height, shade, u0,u1]
     const p = [], n = [], c = [], u = [], o = [], ix = [];
@@ -38,12 +38,17 @@ DEMESNE_MODS.push(function leaftrees() {
       L.push([ce.x + (x - ce.x) * k, ce.y + (y - ce.y) * k, ce.z + (z - ce.z) * k, dx / l, (dy + .25) / l, dz / l, hs, hs, (.62 + .62 * cl01(dy + .5) + RN(-.07, .07)) * (kind === 'pine' ? 2.1 : 1.05), fl ? 0 : 1, fl ? 1 : 0]) }
     const g = cards(L); g.boundingBox = b.clone().expandByScalar(s); g.boundingSphere = src.boundingSphere.clone(); g.boundingSphere.radius += s; crowns.set(src, g); crowns.set(g, g); return g }
   const isLeaf = m => /Green|Orange|Yellow|Pine|Leaves/.test((m && m.name) || '');
-  function leafMat(m, pine) { if (m.userData.leaf) return; m.userData.leaf = 1; m.map = pine ? PINE_T : LEAF_T; m.alphaTest = .5; m.vertexColors = true; hook(m) }
+  function leafMat(m, pine) { if (m.userData.leaf) return; m.userData.leaf = 1; m.map = pine ? PINE_T : LEAF_T; m.alphaTest = .5; m.vertexColors = true; m.shadowSide = THREE.DoubleSide; hook(m) }   // the cards have no back faces, which is all a shadow map draws by default
   const TREE = ['CommonTree_1', 'CommonTree_2', 'CommonTree_3', 'CommonTree_4', 'CommonTree_5', 'CommonTree_Autumn_1', 'CommonTree_Autumn_2', 'CommonTree_Autumn_3', 'CommonTree_Autumn_4', 'BirchTree_Autumn_1', 'PineTree_1', 'PineTree_3', 'PineTree_Autumn_2'], kindOf = n => /Pine/.test(n) ? 'pine' : 'round', leafGeo = new Map();
   for (const n of TREE) for (const e of ['', '_lo', '_hi']) if (MD[n + e]) { for (const p of mparts(n + e)) if (isLeaf(p.m)) { const g = crownOf(p.g, kindOf(n)); leafGeo.set(p.g, [g, kindOf(n)]); p.g = g } }
-  for (const px of INSTS) for (const im of [px.im, px.hi, px.lo]) { const e = im && leafGeo.get(im.geometry); if (!e) continue; im.geometry = e[0]; leafMat(im.material, e[1] === 'pine'); im.customDepthMaterial = e[1] === 'pine' ? PINE_D : LEAF_D }
-  const leafy = (root, kind, col) => root && root.traverse(o => { if (!o.isMesh || !isLeaf(o.material) || o.isInstancedMesh) return; if (!o.material.userData.leaf || !crowns.has(o.geometry) || crowns.get(o.geometry) !== o.geometry) { o.geometry = crownOf(o.geometry, kind); leafMat(o.material, kind === 'pine') } if (col) o.material.color.copy(C(col)); o.customDepthMaterial = kind === 'pine' ? PINE_D : LEAF_D });
-  for (const t of choppable) if (t.g) leafy(t.g, t.kind === 'pine' ? 'pine' : 'round');
+  for (const px of INSTS) for (const im of [px.im, px.hi, px.lo]) { const e = im && leafGeo.get(im.geometry); if (!e) continue; im.geometry = e[0]; leafMat(im.material, e[1] === 'pine'); im.customDepthMaterial = e[1] === 'pine' ? PINE_DI : LEAF_DI }
+  const leafy = (root, kind) => root && root.traverse(o => { if (!o.isMesh || !isLeaf(o.material) || o.isInstancedMesh) return; if (!o.material.userData.leaf || !crowns.has(o.geometry) || crowns.get(o.geometry) !== o.geometry) { o.geometry = crownOf(o.geometry, kind); leafMat(o.material, kind === 'pine') } o.customDepthMaterial = kind === 'pine' ? PINE_D : LEAF_D });
+  // the valleys' palettes were mixed for the old leaves: silver-green willows, and frost pines that keep their blue instead of burning out to white
+  const WILLOW = ['#87947A', '#7B8A70', '#929C82', '#727F6C'], tint = t => { const pal = t.kind === 'willow' && WILLOW; if (pal) t.leaf = pal; t.g.traverse(o => { if (!o.isMesh || !o.material.userData.leaf) return; if (pal) o.material.color.copy(C(pal[Math.floor(rr() * 4)])); else if (t.kind === 'frostpine') frost(o.material.color) }) };
+  const frost = c => { c.r *= .52; c.g *= .58; c.b *= .62; return c }, dress = t => { leafy(t.g, /pine/.test(t.kind) ? 'pine' : 'round'); tint(t) }, fc = new THREE.Color();
+  for (const t of choppable) if (t.g) dress(t);
+  for (const px of INSTS) if (crowns.get(px.im.geometry) === px.im.geometry) { let hit = false; for (let i = 0; i < px.cols.length / 3; i++) if (bioAt(px.mats[i * 16 + 12], px.mats[i * 16 + 14]) === 'frost') { frost(fc.fromArray(px.cols, i * 3)).toArray(px.cols, i * 3); hit = true } if (hit) fillInst(px) }
+  { const old = realize; realize = function (t) { const had = t.g; old(t); if (!had && t.g) leafy(t.g, /pine/.test(t.kind) ? 'pine' : 'round') } }   // a wild tree at its first swing keeps its leaf shadow
 
   const _fh = window.__fh; window.__fh = (dt, t) => { if (_fh) _fh(dt, t); T0.value = t };
   window.__leaftrees = { crowns: leafGeo.size, near: choppable.filter(t => t.g).length };

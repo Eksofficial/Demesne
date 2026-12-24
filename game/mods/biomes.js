@@ -117,6 +117,9 @@ DEMESNE_MODS.push(function biomesMod() {
     put('vx_Spike3', FROST, 50, { Petal: ['#9FD8F0', '#7EB8E8'] }, .8, 1.5, 3, false, 1.4);
     put('Plant_1', FROST, 60, { Green: ['#8FA89A', '#A8BEB2', '#7E9A8E'] }, .5, .9, 3, false, .8);
     for (const k in L) { const o = L[k]; const trees = /Pine/.test(o.nm); inst(o.nm, o.a, o.pal, trees || /Bush|Rock/.test(o.nm)) }
+    // the scrub's leaves are tinted here, not through a palette: a palette would draw differently from rnd() and move everything placed later
+    const berry = new Set(mparts('BushBerries_1').map(p => p.g)), scrub = ['#6A7448', '#77804E', '#5E6A44'].map(C);
+    for (const px of INSTS) if (px.material.name === 'Green' && berry.has(px.im.geometry)) { for (let i = 0; i < px.cols.length / 3; i++) { const c = scrub[i % 3]; px.cols[i * 3] *= c.r; px.cols[i * 3 + 1] *= c.g; px.cols[i * 3 + 2] *= c.b } fillInst(px) }
   }
 
   // ---------- what makes it a marsh: lily pads, duckweed, drowned snags and low mist ----------
@@ -222,7 +225,7 @@ DEMESNE_MODS.push(function biomesMod() {
   const mk = (src, tint, s) => { const g = protos[src].clone(); ownMats(g); g.traverse(o => { if (o.isMesh && o.material.color) o.material.color.multiplyScalar(1).lerp(C(tint), .55) }); return g };
   try {
     protos.cattails = (() => { const g = new THREE.Group(); for (let i = 0; i < 5; i++) { const m = model(['vx_Spike', 'vx_Spike2'][i % 2], .55, { center: true }); ownMats(m); m.position.set(RN(-.2, .2), 0, RN(-.2, .2)); g.add(m) } return g })();
-    protos.bogberries = model('BushBerries_1', .8, { center: true });
+    protos.bogberries = model('BushBerries_1', .8, { center: true, mats: { Green: '#6F8048' } });
     protos.snowcaps = mk('mushrooms', '#E8F0F8');
   } catch (e) { console.log('biome protos', e) }
   const bioSpot = (kind, r) => {

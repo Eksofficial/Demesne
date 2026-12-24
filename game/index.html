@@ -1316,7 +1316,7 @@ function cycleSeed(){const ks=Object.keys(CROPS).filter(k=>S.seeds[k]>0);if(!ks.
 const FORAGE={mushrooms:'mushroom',berries:'blackberries',nuts:'hazelnuts'};
 const protos={};{const capM=mat('#C8443A',{roughness:.5}),stemW=mat('#F2E6D2'),bushM=mat('#4F7A3A',{roughness:.85}),berM=mat('#3A1638',{roughness:.3}),nutM=tmat('bark.jpg','#E0A870',{rep:.5});
  const g1=new THREE.Group();for(const[x,z,s]of[[0,0,.34],[.2,.12,.24],[-.15,.17,.22]]){const m=model('cr_Mushroom_2',s,{center:true});m.position.set(x,0,z);m.rotation.y=x*9;g1.add(m)}protos.mushrooms=g1;
- const g2=model('BushBerries_1',.85,{center:true});protos.berries=g2;
+ const g2=model('BushBerries_1',.85,{center:true,mats:{Green:'#7C9A48'}});protos.berries=g2;
  const g3=new THREE.Group();for(const[x,z]of[[0,0],[.12,.06],[-.1,.08],[.03,-.12],[.08,.15]]){const n=mesh(G.sph,nutM,x,.06,z);n.scale.set(.07,.08,.07);g3.add(n)}const lf=mesh(CROPLEAF,leafMat('#C8742E'),0,0,0,false);lf.scale.set(.9,.4,.9);g3.add(lf);protos.nuts=g3;
  const g4=new THREE.Group();const md=model('vx_DigMound',0,{s:.8,center:true});g4.add(md);protos.dig=g4}
 const spots=[];
