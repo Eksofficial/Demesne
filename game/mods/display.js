@@ -1,7 +1,7 @@
 // mod: display. Settings sliders for the screen shader and pixel size, a cleaner night, and the dev teleport that goes both ways.
 DEMESNE_MODS.push(function displayMod() {
-  if (CFG.shd === undefined) CFG.shd = 20;
-  if (CFG.pxs === undefined) CFG.pxs = 1.0;   // 0 = automatic
+  if (CFG.shd === undefined) CFG.shd = 35;
+  if (CFG.pxs === undefined) CFG.pxs = 1.2;   // 0 = automatic
   const P0 = Object.assign({}, LOOK);
   const nightF = h => h >= 21 || h < 5 ? 1 : h >= 19 ? (h - 19) / 2 : h < 6.5 ? 1 - (h - 5) / 1.5 : 0;
   // ---- quality preset: 0 low, 1 medium, 2 high (stored in the browser)
@@ -45,7 +45,7 @@ DEMESNE_MODS.push(function displayMod() {
     crt.uniforms.vig.value = P0.vig * (.3 + .7 * k) + nf * .08;
     crt.uniforms.satv.value = 1 + (P0.sat - 1) * k * (1 - .35 * nf) + (GR._sat - 1) * k;
     post.uniforms.dith.value = P0.dith * k;
-    const sf = (CFG.sft === undefined ? 30 : CFG.sft) / 100; post.uniforms.ao.value = CFG.q === 0 ? 0 : .6 * sf; post.uniforms.bloom.value = CFG.q === 0 ? 0 : .8 * sf * (.6 + .6 * nf);
+    const sf = (CFG.sft === undefined ? 40 : CFG.sft) / 100; post.uniforms.ao.value = CFG.q === 0 ? 0 : .6 * sf; post.uniforms.bloom.value = CFG.q === 0 ? 0 : .8 * sf * (.6 + .6 * nf);
     // warm light bouncing back from the ground, on the side the sun does not reach
     const dx = sun.position.x - sun.target.position.x, dz = sun.position.z - sun.target.position.z;
     bounce.position.set(sun.target.position.x - dx * .8, 3, sun.target.position.z - dz * .8 - 4); bounce.target.position.copy(sun.target.position); bounce.intensity = .32 * sf * (1 - nf) * (sun.intensity > .05 ? 1 : 0);
@@ -65,7 +65,7 @@ DEMESNE_MODS.push(function displayMod() {
     wrap.innerHTML = '<h3>Screen</h3>' +
       `<label class="vrow"><span>Shader</span><input type="range" min="0" max="100" step="5" value="${CFG.shd}" data-disp="shd"><b>${CFG.shd}</b></label>` +
       `<label class="vrow"><span>Pixel size</span><input type="range" min="0" max="40" step="2" value="${Math.round((CFG.pxs || 0) * 10)}" data-disp="pxs"><b>${CFG.pxs > 0 ? CFG.pxs.toFixed(1) : 'auto'}</b></label>` +
-      `<label class="vrow"><span>Soft light</span><input type="range" min="0" max="100" step="5" value="${CFG.sft === undefined ? 30 : CFG.sft}" data-disp="sft"><b>${CFG.sft === undefined ? 30 : CFG.sft}</b></label>` +
+      `<label class="vrow"><span>Soft light</span><input type="range" min="0" max="100" step="5" value="${CFG.sft === undefined ? 40 : CFG.sft}" data-disp="sft"><b>${CFG.sft === undefined ? 40 : CFG.sft}</b></label>` +
       `<label class="vrow"><span>Camera</span><input type="range" min="70" max="200" step="5" value="${Math.round(CFG.camz * 100)}" data-disp="camz"><b>${CFG.camz.toFixed(2)}</b></label>` +
       `<label class="vrow"><span>Quality</span><input type="range" min="0" max="2" step="1" value="${CFG.q}" data-disp="q"><b>${['Low', 'Medium', 'High'][CFG.q]}</b></label>` +
       '<p class="knote">Shader: 0 is clean, 100 is the full look. Soft light adds contact shadows, glow and bounced light. Bigger pixels run faster on slow machines.</p>';

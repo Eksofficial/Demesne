@@ -1647,11 +1647,11 @@ let uiNav=()=>{},uiBack=()=>false;
 // ---- settings ----
 // the one screen look (mods/display.js scales it with the Shader slider)
 var LOOK={pix:2.1,snap:1,pal:.85,tilt:.6,sat:1.25,vig:.35,dith:0};
-const CFG={vol:{master:100,music:100,sfx:100,amb:100}};
+const CFG={vol:{master:60,music:100,sfx:100,amb:100}};
 const BIND_DEF={up:'w',down:'s',left:'a',right:'d',use:' ',next:'e',prev:'q',journal:'j'};
 const BINDN={up:'Move up',down:'Move down',left:'Move left',right:'Move right',use:'Use or act',next:'Next tool',prev:'Previous tool',journal:'Journal'};
-try{const s=JSON.parse(localStorage.getItem('ff_settings')||'null');if(s){if(s.vol)for(const k in CFG.vol)if(typeof s.vol[k]==='number')CFG.vol[k]=Math.max(0,Math.min(100,s.vol[k]));if(s.bind)for(const k in BIND_DEF)if(typeof s.bind[k]==='string'&&s.bind[k])BIND[k]=s.bind[k]}}catch(e){}
-function saveCfg(){try{localStorage.setItem('ff_settings',JSON.stringify({vol:CFG.vol,bind:BIND}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('ff_settings')||'null');if(s){if(s.vol&&(s.dv||Object.values(s.vol).some(v=>v!==100)))for(const k in CFG.vol)if(typeof s.vol[k]==='number')CFG.vol[k]=Math.max(0,Math.min(100,s.vol[k]));if(s.bind)for(const k in BIND_DEF)if(typeof s.bind[k]==='string'&&s.bind[k])BIND[k]=s.bind[k]}}catch(e){}
+function saveCfg(){try{localStorage.setItem('ff_settings',JSON.stringify({dv:2,vol:CFG.vol,bind:BIND}))}catch(e){}}
 function applyVol(){if(AU&&AU.setVol)AU.setVol({master:CFG.vol.master/100,music:CFG.vol.music/100,sfx:CFG.vol.sfx/100,amb:CFG.vol.amb/100})}
 function applyLook(){crt.uniforms.snap.value=LOOK.snap;crt.uniforms.pal.value=LOOK.pal;crt.uniforms.tilt.value=LOOK.tilt;crt.uniforms.satv.value=LOOK.sat;crt.uniforms.vig.value=LOOK.vig;post.uniforms.dith.value=LOOK.dith;resize()}
 let capt=null;

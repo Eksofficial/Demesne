@@ -130,7 +130,7 @@ DEMESNE_MODS.push(function padUiMod() {
   // ---- comfort settings ----
   const read = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : +v } catch (e) { return d } };
   const write = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } };
-  let uiz = [1, 1.25, 1.5].includes(read('dem_uiz', 1)) ? read('dem_uiz', 1) : 1;
+  let uiz = [1, 1.25, 1.5].includes(read('dem_uiz', 1.25)) ? read('dem_uiz', 1.25) : 1.25;
   CFG.shake = read('dem_shake', 1) !== 0;
   const applyZoom = () => document.documentElement.style.setProperty('--uiz', uiz);
   applyZoom();
