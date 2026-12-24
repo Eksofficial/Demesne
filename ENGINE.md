@@ -8,7 +8,7 @@ Scene graph, meshes/materials, cameras, `WebGLRenderer`, the GLTF loader and `Sk
 ## What the game code does itself (`game/index.html`)
 - **Loop.** One `requestAnimationFrame` callback. Each frame: read input → advance time of day/weather → update the player, villagers, animals, goblins → camera → render.
 - **State.** A single object `S` (day, minutes, coins, tiles, friendships, story flags, occult state…). `saveGame` serialises it to `localStorage` as JSON; loading restores it.
-- **World.** Procedural: a height function `hgt(x,z)` (layered noise) shapes terrain; trees, rocks, grass are generated and instanced in chunks around the player.
+- **World.** Procedural: a height function `hgt(x,z)` (layered noise) shapes terrain; trees, rocks, grass are generated and instanced in chunks around the player. Tree crowns are drawn as swaying, camera-facing leaf cards (`game/mods/leaftrees.js`) laid over the surface of the voxel crown.
 - **Collision.** Hand-written circles/boxes in a `solids` list; the player slides along them. No physics engine.
 - **Interaction.** Every frame `targetInfo()` asks each registered prompt function (`EXTRA_T`) whether something is in reach; the best one becomes the "Use" action. `act()` → `finishAct()` carries it out.
 - **Rendering.** The scene renders to an offscreen target; a custom depth pass adds fog, outlines and dithering, and a final pass adds tilt-shift / CRT effects. Pixel scale is set by render-target size.
