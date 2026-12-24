@@ -198,6 +198,16 @@ DEMESNE_MODS.push(function diorama() {
     inner.visible = false; q.position.y = .04; HOUSE.g.add(q); window.__diorama.house = { K: +K.toFixed(2), box: [bb.min.toArray(), bb.max.toArray()].flat().map(v => +v.toFixed(1)) };
   } catch (e) { console.error('diorama cottage failed', e) }
 
+  // ================= people and animals: the same blocky models, with colours that sit in the meadow's light =================
+  // whites come down to linen so they stop glaring, purples and blues are muted, other hues ease off a little, and everything leans slightly warm
+  {
+    const done = new Set();
+    for (const n of ['Rogue_slim', 'vMage', 'vKnight', 'vBarbarian', 'Cow', 'Alpaca', 'Donkey', 'Horse']) if (MD[n]) MD[n].scene.traverse(o => {
+      if (!o.isSkinnedMesh || o.name !== 'Body' || done.has(o.geometry)) return; done.add(o.geometry); const A = o.geometry.attributes.color, a = A.array;
+      for (let i = 0; i < a.length; i += 3) { const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, hi = cl01((l - .3) / .5), f = 1 - .5 * hi, m = a[i + 2] > a[i + 1] * 1.15 && a[i + 2] > a[i] ? .5 : .16; a[i] = (a[i] + (l - a[i]) * m) * f * 1.04; a[i + 1] = (a[i + 1] + (l - a[i + 1]) * m) * f; a[i + 2] = (a[i + 2] + (l - a[i + 2]) * m) * f * .9 }
+      A.needsUpdate = true });
+  }
+
   // ================= camera and light =================
   const inside = () => window.__interior && __interior.isIn(player.position.x, player.position.z);
   const off = camOff.clone(), want = new THREE.Vector3(), _fh = window.__fh;
