@@ -1,9 +1,6 @@
 // look: "painted meadow", a trial of the art direction. Loaded only when the address has ?look=diorama; the normal game never sees it.
 // Foliage is drawn as camera-facing cards with small pixel textures (deep swaying grass, flowers, leafy crowns), the ground is painted to
 // match the grass roots, the cottage is a crisp textured building, and the picture is soft: no outlines, warm haze, strong blur near and far.
-// the player keeps her face and hair, in a blue-grey dress and a linen apron so she stands out from straw and grass
-VOX.reg('Rogue_slim', () => VOXRIG.makePerson({ fine: true, mid: true, skin: 0xEBC9A8, tunic: 0x4C6488, hose: 0x4E3C2E, shoes: 0x3A2A1E, hair: 0xB8512A, longHair: true, thin: true, smallNose: true, W: 4, D: 3, rolled: true, belt: 0x5A4228, apron: 0xD9CBA8, age: 22, brows: 0x8A4A28, seed: 1, stride: 1, smile: true }));
-
 DEMESNE_MODS.push(function diorama() {
   const rr = mulberry(4177), RN = (a, b) => a + (b - a) * rr(), cl01 = t => Math.max(0, Math.min(1, t)), T0 = { value: 0 };
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
